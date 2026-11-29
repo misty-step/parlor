@@ -326,3 +326,20 @@ read the source version and changes included in this site build, and follow the
 same notes as Markdown or GitHub Releases. Before the first generated release,
 the page says no release has been generated, rather than inventing history.
 The version does not claim the private packages are published to npm.
+
+## Capability: Website — operations
+
+### US-015 [live] Check that the deployed site is up and which release it runs
+
+As a Misty Step operator or uptime monitor, I can request `GET` or `HEAD
+/api/health` on the site and receive HTTP 200 JSON, never cached
+(`Cache-Control: no-store`), with `status: "ok"`, `service: "parlor"`, the
+deployment `environment`, and the source `release`.
+
+1. `environment` is only ever one of `production`, `preview`, `staging`,
+   `development`, `test`, or `local` (`prod` and `dev` map to their full names);
+   any other configured value reports `development`.
+2. `release` is only ever a lowercased 7–40 character commit SHA or a clean
+   semantic version, otherwise the source package version. Configured URLs,
+   credentials, or other strings are never reflected.
+3. Every other route stays a static asset; Worker observability is enabled.

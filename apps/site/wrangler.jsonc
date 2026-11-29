@@ -3,20 +3,30 @@
   "name": "parlor-site",
   "account_id": "b069014f6a46558ea9146fb6c4ff8f6c",
   "compatibility_date": "2026-09-07",
+  // Static assets serve every route except /api/health, which the Worker answers.
+  "main": "./src/worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
+    "run_worker_first": ["/api/health"],
   },
+  "observability": { "enabled": true },
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "env": {
     "staging": {
       "name": "parlor-site-staging",
       "workers_dev": true,
+      "vars": { "ENVIRONMENT": "staging" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
     },
     "production": {
       "name": "parlor-site",
       "workers_dev": false,
       "routes": [{ "pattern": "parlor.mistystep.io", "custom_domain": true }],
+      "vars": { "ENVIRONMENT": "production" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
     },
   },
 }
