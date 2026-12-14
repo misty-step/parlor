@@ -224,12 +224,12 @@ h2 {
   display: grid;
   place-items: center;
   min-height: 15rem;
-  padding: clamp(2.2rem, 5vw, 4.3rem) clamp(1.2rem, 4vw, 3.8rem);
+  padding: 2.25rem clamp(1.2rem, 4vw, 3.8rem);
 }
 
 .oval-table {
   position: relative;
-  width: min(100%, 580px);
+  width: min(100%, 580px, 50vh);
   aspect-ratio: 1.65 / 1;
   border: clamp(0.7rem, 1.4vw, 1rem) solid #0a5451;
   border-radius: 50%;
@@ -396,6 +396,7 @@ h2 {
 
 .other-moves summary,
 .other-moves button {
+  min-height: 2.75rem;
   padding: 0.8rem 0;
   cursor: pointer;
   font-size: 0.9rem;
@@ -414,45 +415,6 @@ h2 {
 
 .other-moves button:hover {
   background: var(--soft-paper);
-}
-
-.spectator-transfer {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-top: 1rem;
-  padding: 0.75rem 0.9rem;
-  border-left: 4px solid var(--brass);
-  background: var(--soft-paper);
-}
-
-.spectator-transfer--seated {
-  border-left-color: var(--blue);
-}
-
-.transfer-glyph {
-  color: var(--brass);
-  font-family: "Fraunces", Georgia, serif;
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.spectator-transfer--seated .transfer-glyph {
-  color: var(--blue);
-}
-
-.spectator-transfer div {
-  display: grid;
-  gap: 0.14rem;
-}
-
-.spectator-transfer strong {
-  font-size: 0.85rem;
-}
-
-.spectator-transfer span:last-child {
-  color: var(--quiet-ink);
-  font-size: 0.75rem;
 }
 
 .ledger-panel {
@@ -585,6 +547,16 @@ h2 {
   to {
     opacity: 1;
     transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (min-width: 621px) and (max-height: 900px) {
+  .app-shell {
+    padding-top: 1.25rem;
+  }
+
+  .site-header {
+    margin-bottom: 1.25rem;
   }
 }
 

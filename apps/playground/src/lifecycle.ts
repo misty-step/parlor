@@ -74,14 +74,14 @@ export const STEPS = [
     label: "Finish the match",
     cue: "win",
     title: "First match finished",
-    detail: "The room code stays the same. Bea can start a rematch.",
+    detail: "Cal has a seat. Bea can start a rematch with the same code.",
   },
   {
     action: "begin-cycle-two",
     label: "Start the rematch",
     cue: "start",
     title: "Rematch started",
-    detail: "Bea and Cal are playing. Ari is still away.",
+    detail: "Bea and Cal are playing. Ari is still in the room, but away.",
   },
 ] as const;
 
@@ -152,8 +152,11 @@ export function applyLifecycleAction(
   }
 
   if (step?.action !== action) {
+    const attempted = STEPS.findIndex((move) => move.action === action);
     return fail(
-      step ? `Next in this rehearsal: “${step.label}”.` : "The rehearsal is complete.",
+      step
+        ? `That’s step ${attempted + 1}. You’re on step ${state.events.length + 1}.`
+        : "The rehearsal is complete.",
       "wrong-order",
     );
   }

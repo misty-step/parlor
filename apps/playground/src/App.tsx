@@ -36,9 +36,6 @@ export function App() {
   const activeMatch = getActiveMatch(state);
   const currentHost = getCurrentHost(state);
   const lineup = activeMatch ? getActiveParticipants(state) : state.members;
-  const spectator = state.members.find((member) => member.eligibleFromCycle > 1);
-  const seated = activeMatch && lineup.some((member) => member.playerId === spectator?.playerId);
-
   function handleAction(step: (typeof STEPS)[number]) {
     const result = applyLifecycleAction(state, step.action);
     setState(result.state);
@@ -133,7 +130,7 @@ export function App() {
                     ) : (
                       <PlayerToken
                         member={occupant}
-                        arrived={occupant === spectator}
+                        arrived={occupant.eligibleFromCycle > 1 && activeMatch !== undefined}
                         stale={isHostStale(occupant, state.clock)}
                       />
                     )}
@@ -154,6 +151,7 @@ export function App() {
             </p>
             {next ? (
               <button
+                id="next-move"
                 className="next-move"
                 type="button"
                 data-testid={next.action}
@@ -173,24 +171,28 @@ export function App() {
               </button>
             )}
           </div>
-          {spectator !== undefined && (
-            <div
-              className={`spectator-transfer spectator-transfer--${seated ? "seated" : "queued"}`}
-              data-testid="queued-spectator"
-              data-state={seated ? "seated" : "queued"}
-            >
-              <span className="transfer-glyph" aria-hidden="true">
-                {seated ? "↗" : "→"}
-              </span>
-              <div>
-                <strong>{spectator.displayName}</strong>
-                <span>
-                  {seated
-                    ? "Joined the rematch in seat three"
-                    : `Waiting for match ${spectator.eligibleFromCycle}`}
-                </span>
-              </div>
-            </div>
+          {next && (
+            <details className="other-moves" key={next.action}>
+              <summary>Try another move</summary>
+              <p className="ledger-intro">
+                This rehearsal follows a fixed order. Other games can choose a different sequence.
+              </p>
+              {state.lastError && (
+                <p className="failure-message" role="alert">
+                  {state.lastError.message} <a href="#next-move">Back to {next.label}</a>
+                </p>
+              )}
+              {STEPS.filter((step) => step !== next).map((step) => (
+                <button
+                  key={step.action}
+                  type="button"
+                  data-testid={step.action}
+                  onClick={() => handleAction(step)}
+                >
+                  {step.label}
+                </button>
+              ))}
+            </details>
           )}
         </section>
 
@@ -225,29 +227,6 @@ export function App() {
               {activeMatch ? `Match ${activeMatch.cycle} in progress` : "No match in progress"}
             </span>
           </div>
-          {next && (
-            <details className="other-moves">
-              <summary>Try another move</summary>
-              <p className="ledger-intro">
-                This rehearsal follows a fixed order. Other games can choose a different sequence.
-              </p>
-              {state.lastError && (
-                <p className="failure-message" role="alert">
-                  {state.lastError.message}
-                </p>
-              )}
-              {STEPS.filter((step) => step !== next).map((step) => (
-                <button
-                  key={step.action}
-                  type="button"
-                  data-testid={step.action}
-                  onClick={() => handleAction(step)}
-                >
-                  {step.label}
-                </button>
-              ))}
-            </details>
-          )}
         </aside>
       </main>
     </div>

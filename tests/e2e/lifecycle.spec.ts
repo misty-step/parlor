@@ -19,6 +19,8 @@ test("rehearses the locked party-room lifecycle", async ({ page }) => {
   await expect(soundToggle).toContainText("Sound on");
 
   const createRoomButton = page.getByTestId("create-room");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(createRoomButton).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(createRoomButton).toBeInViewport({ ratio: 1 });
   await page.getByText("Try another move").click();
@@ -43,8 +45,7 @@ test("rehearses the locked party-room lifecycle", async ({ page }) => {
   await expect(page.getByTestId("seat-2")).toContainText("Bea");
 
   await runAction(page, "add-late-spectator");
-  await expect(page.getByTestId("queued-spectator")).toHaveAttribute("data-state", "queued");
-  await expect(page.getByTestId("queued-spectator")).toContainText("Cal");
+  await expect(page.getByTestId("room-stage")).toHaveText("Cal is watching");
   await expect(page.getByTestId("seat-3")).toHaveAttribute("aria-label", "Seat 3, open");
 
   await runAction(page, "make-host-stale");
@@ -62,7 +63,7 @@ test("rehearses the locked party-room lifecycle", async ({ page }) => {
 
   await runAction(page, "begin-cycle-two");
   await expect(page.getByTestId("cycle-number")).toHaveText("2");
-  await expect(page.getByTestId("queued-spectator")).toHaveAttribute("data-state", "seated");
+  await expect(page.getByTestId("seat-1")).toHaveAttribute("aria-label", "Seat 1, open");
   await expect(page.getByTestId("seat-3")).toContainText("Cal");
   await expect(page.getByTestId("match-status")).toContainText("Match 2");
   await expect(page.getByTestId("event-ledger")).toContainText("8 moves");
