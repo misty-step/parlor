@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/misty-step/parlor/compare/v1.1.0...v1.2.0) (2026-12-14)
+
+
+### Features
+
+* **site:** add /api/health and enable Worker observability ([#44](https://github.com/misty-step/parlor/issues/44)) ([9fe4f7f](https://github.com/misty-step/parlor/commit/9fe4f7f22392342acced1396ac0341ed3ad5d824))
+
+
+### Bug Fixes
+
+* make First Tap the tested path from checkout to rematch ([#45](https://github.com/misty-step/parlor/issues/45)) ([f78f214](https://github.com/misty-step/parlor/commit/f78f214af435ddb03cdb89262783dd356ef61b08))
+
 ## [1.1.0](https://github.com/misty-step/parlor/compare/v1.0.0...v1.1.0) (2026-10-21)
 
 
