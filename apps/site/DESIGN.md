@@ -121,16 +121,16 @@ Tokens in the frontmatter mirror the light values in `src/styles/tokens.css`; th
 
 ## Colors
 
-- **Felt** (`--felt`) is the brand, primary actions, the room table, and the closing banner. **Felt deep** is the printed edge under felt pieces. Text and marks on felt are white.
+- **Felt** (`--felt`) is the brand, primary actions, and the room table. **Felt deep** is the printed edge under felt pieces. Text and marks on felt are white.
 - **Accent** (`--accent`, `--accent-strong`) is felt on the page's own surfaces: links, kickers, icons, rules, current-page text, and focus rings. In light it is felt and felt deep.
 - **Ink** carries headings and body text; **muted** carries supporting text and must stay at 4.5:1 on paper and white.
 - **Paper**, **white** (`--cream`), **line**, and **soft** build surfaces. Soft is quiet emphasis and current navigation, never body text.
-- **Pastels** mark people and pieces, never small text: mustard, mint, lilac, and sky are the four seated friends; **rose** is a new arrival (Jo, the late player) and the impossible 404 tile. Packages each take one pastel so the list reads as five distinct pieces. Text printed on pastel pieces is **navy** (`--navy`), the light ink.
+- **Pastels** mark people and pieces, never small text: mustard, mint, lilac, and sky are the four seated friends; **rose** is a new arrival (Jo, the late player) and the impossible 404 tile. Text printed on pastel pieces is **navy** (`--navy`), the light ink.
 - Poppycock's showcase uses Poppycock's own tokens (grape, party lilac, marigold, question mint, garden green) scoped to `.poppy-phone`. That contrast is the point of the section: shared foundation, separate personality.
 
 ### Light and dark
 
-The site follows the visitor's system appearance with `prefers-color-scheme`; there is no toggle or saved choice. Dark is the same room after dark, not a second identity: paper, cards, soft, line, ink, muted, and accent change; felt, felt deep, white on felt, navy, the pastels, Poppycock, and the gallery posters do not. The agent card stays navy, and the primary lockup specimen stays cobalt on white. Code uses Shiki's paired GitHub light and dark themes on the page's card surface.
+The site follows the visitor's system appearance with `prefers-color-scheme`; there is no toggle or saved choice. Dark is the same room after dark, not a second identity: paper, cards, soft, line, ink, muted, and accent change; felt, felt deep, white on felt, navy, the pastels, and the game examples do not. The agent card stays navy, and the primary lockup specimen stays cobalt on white. Code uses Shiki's paired GitHub light and dark themes on the page's card surface.
 
 ## Typography
 
@@ -142,20 +142,20 @@ Room-code tiles use tabular Manrope 800 so every tile holds the same width. Head
 
 One 1320px frame shared by header, home, and docs so controls stay put across navigation. Home sections use a two-column heading row (title left, supporting copy right) above content. Docs use sidebar, article (72ch), and rail.
 
-Breakpoints: 1024px stacks hero, ownership, showcase, FAQ, and closing into one column; 820px stacks benefits and start paths; 760px hides the header "Start building"; 580px hides the back cards on the table, reserves space under the invitation for the late-player chip, and collapses package rows. Minimum supported width is 320px.
+Breakpoints: 1024px stacks hero, ownership, showcase and FAQ into one column; 820px stacks benefits and start paths; 760px hides the header "Start building"; 580px hides the back cards on the table, and reserves space under the invitation for the late-player chip. Minimum supported width is 320px.
 
 ## Elevation & Depth
 
 Two depth models, never combined on one element:
 
-- **Pieces** (buttons, code tiles, step numbers, package marks, path symbols, pagination cards) use one flat offset with no blur: `--tile-edge` (0 3px 0) in a shade one step deeper than the piece; in dark the edge is the shadow beneath it. Hover lifts 1px and deepens the edge; active presses 2px down onto `--tile-edge-pressed`.
+- **Pieces** (buttons, code tiles, step numbers, path symbols, pagination cards) use one flat offset with no blur: `--tile-edge` (0 3px 0) in a shade one step deeper than the piece; in dark the edge is the shadow beneath it. Hover lifts 1px and deepens the edge; active presses 2px down onto `--tile-edge-pressed`.
 - **Cards lifted off the table** (the invitation, back cards, code window, open FAQ item, dialogs) use a soft blurred shadow.
 
 The table itself is a felt surface: fractal-noise grain, a lighter lamp-lit center, and an inset two-tone rail.
 
 ## Shapes
 
-Controls and tiles use `--radius-control`; panels use `--radius-panel`; the table uses 2rem; seats, avatars, and the lifecycle switch are fully round. Dashed borders mean "open": the open seat, the deal button at rest, "You create", and the source-first note.
+Controls and tiles use `--radius-control`; panels use `--radius-panel`; the table uses 2rem; seats, avatars, and the lifecycle switch are fully round. Dashed borders mean "open": the open seat, the deal button at rest, and "You create".
 
 ## Components
 
@@ -166,7 +166,7 @@ Controls and tiles use `--radius-control`; panels use `--radius-panel`; the tabl
   - Rematch: Jo pops into the open seat; code unchanged ("same room, next match").
   - Deal: draws a code from `ROOM_CODE_ALPHABET` (imported at build time from `packages/core`), flips tiles one at a time, updates the code's accessible name, and announces "Dealt ABCD. No zero, O, one, or I, so it reads cleanly." A phase change during a deal wins over the deal's status text.
 - **Poppycock round**: native radio group. Unselected, selected (marigold), revealed (truth in garden green with "The truth"; bluffs labeled with their author), reset via "Play again", which returns focus to the first answer.
-- **Game gallery**: one card per production game besides Poppycock (Linejam, Kindred, Double Take). Each poster is drawn in that game's own palette and shows its core mechanic: Linejam's 1-to-5-to-1 word poem (hover-capable devices blur every line but the two a writer could see, then reveal the whole poem on hover or focus), Kindred's scoring pair beside a lone answer, Double Take's one line between two worlds. Posters are decorative (`aria-hidden`); the name, pitch, player count, and "Play {name}" and "Source" links carry the content. Desktop shows three columns, tablets (761–1024px) show wide rows with the poster beside the copy, and phones show one column. Poster text sizes use container query units so art never wraps.
+- **Game examples**: let the visitor try a bluff, then see which parts of the game Parlor supplies. Show other games with their actual rules and direct play and source links. Keep the number and names of games in the catalog alone.
 - **FAQ item**: closed card with a + badge; hover fills the badge; open rotates it to ×, raises the card, and animates height where `::details-content` is supported.
 - **Code window**: segmented tabs (pressed tab is white with felt text), filename, highlighted code.
 - **Docs navigation**: current page gets soft fill and a felt bar; TOC shows the current section with a felt rail segment; headings reveal a `#` link on hover that also copies the section URL.
@@ -175,7 +175,7 @@ Controls and tiles use `--radius-control`; panels use `--radius-panel`; the tabl
 
 ## Navigation and journeys
 
-Home → "Build your first game" (First Tap guide) is the primary journey; "Build with an agent" is the peer path. The header keeps icon navigation for Overview, Documentation, and Agents, plus GitHub, search (`/` or Ctrl/Cmd K), and "Start building" above 760px. Docs pages end in feedback, previous/next, and the rail's help card. The 404 exits to the handbook or home.
+Home names the toolkit and shows what happens when a friend joins late. “Run First Tap” opens the working game guide. Existing projects can go straight to installation. Agent setup stays in navigation and the example section. The header keeps icon navigation for Overview, Documentation, and Agents, plus GitHub, search (`/` or Ctrl/Cmd K), and "Start building" above 760px. Docs pages end in feedback, previous/next, and the rail's help card. The 404 exits to the handbook or home.
 
 ## Motion
 
@@ -193,7 +193,7 @@ Global reduced-motion rule clamps transitions and animations to 1ms and single i
 
 ## Copy
 
-Plain verbs, sentence case, one job per string. Personality lives in headings and the demos ("Come on in.", "This match is locked.", "Same room. New round.", "Fooled! That one was Sam's bluff."). Actions keep their names: "Play again" resets the round; "Make room for your game" is the closing action. Errors state what failed and what to do ("Copy failed. Select the text instead.").
+Plain verbs, sentence case, one job per string. Personality lives in headings and the demos ("Come on in.", "This match is locked.", "Same room. New round.", "Fooled! That one was Sam's bluff."). “Play again” resets the round. Errors state what failed and what to do ("Copy failed. Select the text instead.").
 
 ## Accessibility
 
@@ -221,7 +221,7 @@ Plain verbs, sentence case, one job per string. Personality lives in headings an
 
 ## Validation plan
 
-Capture and review at 1440, 1024, 820, and 390px in light and dark system appearances: hero in Gather, Play, Again, and after a deal; Poppycock unselected, bluffed, and truthful; code tabs; FAQ open; closing hover; search with results; mobile menu; docs page; design kit; 404. Run axe (wcag2a, wcag2aa, wcag21aa, best-practice) on home in each hero phase, docs, design kit, 404, and mobile home in both appearances. Verify reduced motion shows final states and deals instantly. Build with `pnpm --filter @parlor/site build` (astro check must report 0 errors and warnings).
+Capture and review at 1440, 1024, 820, and 390px in light and dark system appearances: hero in Gather, Play, Again, and after a deal; Poppycock unselected, bluffed, and truthful; code tabs; FAQ open; search with results; mobile menu; docs page; design kit; 404. Run axe (wcag2a, wcag2aa, wcag21aa, best-practice) on home in each hero phase, docs, design kit, 404, and mobile home in both appearances. Verify reduced motion shows final states and deals instantly. Build with `pnpm --filter @parlor/site build` (astro check must report 0 errors and warnings).
 
 ## Lineage
 

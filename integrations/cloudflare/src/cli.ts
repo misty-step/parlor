@@ -41,13 +41,13 @@ class UsageError extends Error {
 }
 
 interface Parsed {
-  readonly command: string | undefined;
+  readonly command: string;
   readonly positional: string[];
   readonly flags: Map<string, string | true>;
 }
 
 function parse(argv: readonly string[]): Parsed {
-  const [command, ...rest] = argv;
+  const [command = "", ...rest] = argv;
   const positional: string[] = [];
   const flags = new Map<string, string | true>();
   for (let index = 0; index < rest.length; index += 1) {

@@ -22,12 +22,13 @@ const results = await Promise.all(
     try {
       // GET exercises the visitor's route; some healthy apps reject HEAD.
       const response = await fetch(url, {
-        redirect: "follow",
+        redirect: "manual",
         signal: AbortSignal.timeout(20_000),
       });
       await response.body?.cancel();
+      // Keep redirects visible as failures without logging private login URLs.
       if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
-      return { ok: true, detail: `${label}: 200 ${url} -> ${response.url}` };
+      return { ok: true, detail: `${label}: 200 ${url}` };
     } catch (error) {
       const reason = error.cause?.code ?? error.message;
       return { ok: false, detail: `${label}: ${url} (${reason})` };

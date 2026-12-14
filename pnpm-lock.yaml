@@ -44,9 +44,6 @@ importers:
       '@parlor/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@parlor/web':
-        specifier: workspace:*
-        version: link:../../packages/web
       react:
         specifier: 19.2.8
         version: 19.2.8

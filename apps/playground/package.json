@@ -4,14 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "tsc -b && vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b"
   },
   "dependencies": {
     "@parlor/core": "workspace:*",
     "@parlor/react": "workspace:*",
-    "@parlor/web": "workspace:*",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },

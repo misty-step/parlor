@@ -27,7 +27,7 @@ For a new integration, use [Run First Tap](https://parlor.mistystep.io/docs/firs
 
 ## Align with installed source
 
-Parlor is a pre-1.0 source distribution. Its `@parlor/*` packages are private workspace packages, not npm releases. Do not suggest `npm install @parlor/*`.
+Parlor’s `@parlor/*` packages are private workspace packages, not npm releases. Do not suggest `npm install @parlor/*`.
 
 For an existing app, follow [source-workspace installation](https://parlor.mistystep.io/docs/installation/). First inspect its manifests and any existing Parlor checkout. If Parlor is not installed:
 
@@ -191,24 +191,13 @@ The playground's local simulation does not prove guest signing, Convex functions
 
 ### Inside the Parlor repository
 
-Keep this canonical skill; do not self-import or create a competing verification skill. Read `skills/parlor/SKILL.md` explicitly when the runner does not load `skills/` automatically. An explicit-resource runner must include this exact file through its approved resource configuration, not enable global discovery.
+Read [SPEC.md](../../SPEC.md) for behavior and [the verification guide](../../docs/verification.md) for checks by story. Use the repository skill directly. Do not self-import.
 
-Read root `SPEC.md` as the sole behavior specification. Select the affected story IDs and numbered criteria before checking; `docs/verification.md` maps them to existing executable checks and the real-browser procedure. Judge observed outputs against those criteria and report unexercised cases, rather than treating a green build as story acceptance.
-
-For a no-inference discovery check with an installed Pi, start from this checkout using `pi --no-session --no-extensions --no-skills --no-context-files --no-prompt-templates --no-themes --tools read --offline --no-approve --verbose --skill ./skills/parlor/SKILL.md`. Require the startup **[Skills]** list to show this checkout's exact canonical path, then exit with Ctrl+D without submitting a prompt. This explicitly loads the skill while refusing ambient project resources; it needs no login or persistent trust grant. Other runners should use their supported explicit-resource equivalent. Separately inspect the selected check and why the playground is not a real-backend result.
-
-| Changed surface                          | Existing entry point                       | What a passing result establishes                                                                                                                                                                         |
-| ---------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library contracts                        | `pnpm check`                               | Repository formatting, types, lint, and deterministic tests; not a running backend                                                                                                                        |
-| React/browser rehearsal                  | `pnpm test:e2e`                            | Playwright's mobile Chromium playground lifecycle; simulated identity and state only                                                                                                                      |
-| Built Convex consumer                    | `pnpm build:packages && pnpm smoke:convex` | Generated consumer types, real anonymous local Convex, signed identities, immutable roster/rematch, same-player renewal, rejected expired completion with unchanged score, scheduled abandonment, closure |
-| HTTP issuer and rendered multiplayer app | First Tap procedure below                  | Real browser → Next.js issuer/cookie → Convex integration with isolated players                                                                                                                           |
-
-Install with `pnpm install --frozen-lockfile` using the root manifest's Node/pnpm versions. Install the pinned browser with `pnpm exec playwright install chromium` when needed. The existing CI runs `pnpm check:all`; preserve it rather than adding a parallel verification wrapper.
+- `pnpm check` covers formatting, TypeScript including First Tap, lint and deterministic tests.
+- `pnpm check:all` also builds, tests the site and rehearsal in Chromium, and runs First Tap’s backend with fresh generated types. It does not exercise the HTTP issuer or multiplayer UI.
+- Inspect the smoke result for same-player renewal, late-player rejection and rematch, no winner after expiry, scheduled abandonment and closure.
 
 For the live app, read the checkout's `apps/site/src/content/docs/first-game.md`, especially **Isolated repository verification**, then the relevant journey tables. It owns exact setup, readiness, identities, failure probes, evidence, and teardown. The published counterpart is [Run First Tap](https://parlor.mistystep.io/docs/first-game/#isolated-repository-verification); use local source when the site release differs.
-
-The smoke command owns its temporary HOME, selected ports, backend process group, fixture consumer, and removal on normal success/failure. It downloads the pinned local backend and never uses a logged-in Convex account. Inspect its JSON `ok`, `backendVersion`, and `proved` fields, not exit status alone. Its existing expired-completion assertion must reject a regression that writes a score after the hard deadline. Do not treat a prior JSON receipt as current readiness or publish raw failure logs without checking them for secrets.
 
 Record source revision and uncommitted changes, target origin/backend kind, command results, observed player/seat and lifecycle invariants, and limitations. No local result proves hosted deployment, physical phones, or a consuming game's hidden-state rules.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeDisplayName } from "@parlor/core";
+import { normalizeDisplayName, ROOM_CODE_LENGTH } from "@parlor/core";
 import { RoomCodeInput, normalizeRoomCode, useAudio, useGuestCredential } from "@parlor/react";
 import { useMutation } from "convex/react";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -41,7 +41,7 @@ export default function Page() {
   const guest = useGuestCredential({ issuer: issueGuest, autoAcquire: true, storage: null });
   // Keep room selection outside credential-gated queries. Even an expired token
   // or failed renewal must not discard the room or manufacture a new identity.
-  const [roomId, setRoomId] = useState<Id<"rooms"> | null>(null);
+  const [room, setRoom] = useState<{ id: Id<"rooms">; joinUrl: string } | null>(null);
   const rememberedName = useSyncExternalStore(
     subscribeToStorage,
     getRememberedName,
@@ -52,7 +52,6 @@ export default function Page() {
   const [editedCode, setCode] = useState<string>();
   const displayName = editedName ?? rememberedName;
   const code = editedCode ?? inviteCode;
-  const [joinUrl, setJoinUrl] = useState("");
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
@@ -70,14 +69,12 @@ export default function Page() {
     try {
       const args = { displayName: name.value, guestToken: guest.credential };
       const result = mode === "create" ? await createRoom(args) : await joinRoom({ ...args, code });
-      if ("ok" in result && !result.ok) throw new Error(result.code);
-      setRoomId(result.roomId);
-      setCode(result.code);
+      if (!("roomId" in result)) throw new Error(result.code);
       const url = new URL(window.location.href);
       url.search = new URLSearchParams({ room: result.code }).toString();
       url.hash = "";
       window.history.replaceState(null, "", url);
-      setJoinUrl(url.toString());
+      setRoom({ id: result.roomId, joinUrl: url.href });
       try {
         sessionStorage.setItem("first-tap:name", name.value);
       } catch {
@@ -93,8 +90,7 @@ export default function Page() {
   }
 
   function exit() {
-    setRoomId(null);
-    setJoinUrl("");
+    setRoom(null);
     setCode("");
     setError("");
     const url = new URL(window.location.href);
@@ -108,7 +104,7 @@ export default function Page() {
       <header className="app-header">
         <div>
           <h1>First Tap</h1>
-          <p>A room. Two or more players. One winning tap.</p>
+          <p>First tap to reach the server wins.</p>
         </div>
         <button
           type="button"
@@ -122,13 +118,13 @@ export default function Page() {
         </button>
       </header>
 
-      {roomId ? (
+      {room ? (
         guest.credential ? (
           <RoomBoundary credential={guest.credential} onExit={exit}>
             <RoomView
-              roomId={roomId}
+              roomId={room.id}
               guestToken={guest.credential}
-              joinUrl={joinUrl}
+              joinUrl={room.joinUrl}
               onExit={exit}
             />
           </RoomBoundary>
@@ -144,11 +140,7 @@ export default function Page() {
         )
       ) : (
         <section className="panel lobby" aria-labelledby="lobby-heading">
-          <h2 id="lobby-heading">Get everyone in the room</h2>
-          <p>
-            Create a room, share its code, then start when at least two players are here. No
-            accounts needed.
-          </p>
+          <h2 id="lobby-heading">Play with friends</h2>
           {!guest.credential && (
             <p role="status">
               {guest.loading
@@ -159,7 +151,7 @@ export default function Page() {
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (code.length === 4) void enter("join");
+              if (code.length === ROOM_CODE_LENGTH) void enter("join");
             }}
             aria-busy={busy !== null}
           >
@@ -175,38 +167,31 @@ export default function Page() {
               aria-describedby="name-help"
               onChange={(event) => setDisplayName(event.currentTarget.value)}
             />
-            <p id="name-help" className="hint">
-              1–24 characters. Rejoining from this browser keeps your player and seat.
+            <p className="hint" id="name-help" role="status">
+              {displayName.trim() && !name.ok
+                ? "Use a name between 1 and 24 characters."
+                : "Rejoin from this browser to keep your seat."}
             </p>
-            {displayName.trim() && !name.ok && (
-              <p role="status">Use a name between 1 and 24 characters.</p>
-            )}
-            <button
-              type="button"
-              disabled={entryDisabled}
-              onClick={() => {
-                void enter("create");
-              }}
-            >
-              {busy === "create" ? "Creating room…" : "Create room"}
-            </button>
             <div className="join-form">
               <RoomCodeInput
                 value={code}
                 onChange={setCode}
                 label="Room code"
-                description="Ask your host for the four-character code."
                 disabled={busy !== null}
                 sound={audio.enabled}
               />
-              <button
-                type="submit"
-                className="secondary"
-                disabled={entryDisabled || code.length !== 4}
-              >
-                {busy === "join" ? "Joining room…" : "Join room"}
+              <button type="submit" disabled={entryDisabled || code.length !== ROOM_CODE_LENGTH}>
+                {busy === "join" ? "Joining…" : "Join room"}
               </button>
             </div>
+            <button
+              type="button"
+              className="secondary"
+              disabled={entryDisabled}
+              onClick={() => void enter("create")}
+            >
+              {busy === "create" ? "Creating…" : "Create room"}
+            </button>
           </form>
           {error && (
             <p className="error" role="alert">
@@ -214,22 +199,20 @@ export default function Page() {
             </p>
           )}
           <p className="hint">
-            For a second player on one computer, use a separate browser profile or private window.
-            Tabs in the same browser share an identity.
+            Playing on one computer? Open a private window for the second player.
           </p>
         </section>
       )}
 
-      <section className="guest-tools" aria-labelledby="guest-heading">
-        <h2 id="guest-heading">Browser identity</h2>
+      <details className="guest-tools" open={guest.error !== null || !guest.credential}>
+        <summary>Guest access</summary>
         {guest.error !== null && (
           <p className="error" role="alert">
             {errorMessage(guest.error)}
           </p>
         )}
         <p className="hint">
-          {guest.credential ? "Guest access is ready. " : "Guest access is not ready. "}
-          A signed cookie preserves your player when you refresh. Access tokens stay in memory.
+          A signed cookie keeps your seat when you refresh. Renewing access keeps the same player.
         </p>
         <button
           type="button"
@@ -247,12 +230,8 @@ export default function Page() {
               ? "Renew guest access"
               : "Retry guest access"}
         </button>
-      </section>
+      </details>
       <footer className="app-footer">
-        <p>
-          The first eligible tap accepted by the server wins. Network latency counts; this is not a
-          physical reaction-time measurement.
-        </p>
         <a href="https://github.com/misty-step/parlor/tree/master/examples/first-tap">
           View the example source
         </a>
