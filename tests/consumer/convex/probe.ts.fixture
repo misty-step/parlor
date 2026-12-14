@@ -1,0 +1,30 @@
+import { requireActiveMatch } from "@parlor/convex";
+import { HARD_DEADLINE_MS } from "@parlor/core";
+import { ConvexError, v } from "convex/values";
+import { internalMutation, internalQuery } from "./_generated/server";
+
+// The public result hides winners on abandoned matches. Inspect the stored race.
+export const hasWinner = internalQuery({
+  args: { matchId: v.id("matches") },
+  handler: async (ctx, { matchId }) => {
+    const race = await ctx.db.query("races").withIndex("by_match", (q) => q.eq("matchId", matchId)).unique();
+    if (!race) throw new Error("Missing race");
+    return race.winner !== undefined;
+  },
+});
+
+// Only the isolated smoke runner can call this internal fixture. Gate evaluation
+// happens in the same transaction as expiry, before any scheduled sweep can run.
+export const expire = internalMutation({
+  args: { matchId: v.id("matches") },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.matchId, { startedAt: Date.now() - HARD_DEADLINE_MS - 1 });
+    try {
+      await requireActiveMatch(ctx, args.matchId);
+      return { accepted: true };
+    } catch (error) {
+      if (!(error instanceof ConvexError) || error.data?.code !== "MATCH_NOT_ACTIVE") throw error;
+      return { accepted: false };
+    }
+  },
+});

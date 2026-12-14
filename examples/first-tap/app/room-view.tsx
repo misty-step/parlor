@@ -104,7 +104,11 @@ export function RoomView({ roomId, guestToken, joinUrl, onExit }: Props) {
           <h2 id="room-heading">
             Room <span className="room-code">{room.room.code}</span>
           </h2>
-          <ConnectionStatus status={connection.isWebSocketConnected ? "connected" : "connecting"} />
+          {roomOpen && (
+            <ConnectionStatus
+              status={connection.isWebSocketConnected ? "connected" : "connecting"}
+            />
+          )}
         </header>
         {presence.status === "degraded" && (
           <p className="error" role="status">
@@ -223,10 +227,13 @@ export function RoomView({ roomId, guestToken, joinUrl, onExit }: Props) {
                     this window visible.
                   </p>
                 ))}
-              {playing && wakeLock.status === "unsupported" && (
-                <p className="hint">Your browser cannot keep the screen awake automatically.</p>
-              )}
-              {playing && (wakeLock.status === "released" || wakeLock.status === "unavailable") && (
+              {playing &&
+                (wakeLock.status === "unsupported" || wakeLock.status === "unavailable") && (
+                  <p className="hint" role="status">
+                    Your browser cannot keep the screen awake automatically.
+                  </p>
+                )}
+              {playing && wakeLock.status === "released" && (
                 <button
                   type="button"
                   className="secondary"

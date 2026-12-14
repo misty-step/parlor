@@ -6,14 +6,9 @@ import { Code } from "astro:components";
 import {
   ArrowRight,
   Bot,
-  Database,
-  KeyRound,
-  Layers,
-  MonitorSmartphone,
   Play,
   Plus,
   RotateCcw,
-  SlidersHorizontal,
   Sparkles,
 } from "@lucide/astro";
 import BrandMark from "../components/BrandMark.astro";
@@ -39,87 +34,35 @@ const match = await beginMatch(ctx, {
 });
 
 // Your game state belongs to match.id.`;
-const packages = [
-  {
-    name: "convex",
-    description: "Rooms, membership, host transfer, and match lifecycles.",
-    href: "/docs/api/#parlorconvex",
-    Icon: Database,
-    tone: "mint",
-  },
-  {
-    name: "react",
-    description: "Room inputs, QR codes, presence hooks, and audio controls.",
-    href: "/docs/api/#parlorreact",
-    Icon: MonitorSmartphone,
-    tone: "sky",
-  },
-  {
-    name: "auth",
-    description: "Signed guest tokens. A seat at the table, without a sign-up.",
-    href: "/docs/api/#parlorauth",
-    Icon: KeyRound,
-    tone: "mustard",
-  },
-  {
-    name: "core",
-    description: "Pure domain types and the policies beneath every room.",
-    href: "/docs/api/#parlorcore",
-    Icon: Layers,
-    tone: "lilac",
-  },
-  {
-    name: "web",
-    description: "Credential storage, heartbeats, wake locks, and sound.",
-    href: "/docs/api/#parlorweb",
-    Icon: SlidersHorizontal,
-    tone: "rose",
-  },
-];
 const poppyAnswers = [
   { text: "Splashing it until it gives up and swims off.", author: "Sam" },
   { text: "Seizing its pup and holding it for a food ransom.", author: "" },
   { text: "Trading it a shiny pebble of equal value.", author: "Jules" },
 ];
 const { poppycock, ...gallery } = catalog;
-const games = Object.entries(gallery).map(([key, game]) => ({ key, ...game }));
-const linejamPoem = [
-  "Moonlight",
-  "spills slowly",
-  "across the kitchen",
-  "while everyone argues about",
-  "whose turn it really was",
-  "nobody remembers the rules",
-  "but someone laughs",
-  "too loud",
-  "again.",
-];
 ---
 <Base>
   <main id="main">
     <section class="hero-section" aria-labelledby="hero-title">
       <div class="container hero">
         <div class="hero-copy">
-          <h1 id="hero-title">You bring<br /> the game.<br /> We make room.</h1>
-          <p class="hero-description">The multiplayer toolkit for game night.</p>
+          <h1 id="hero-title">Build a party game for phones.</h1>
+          <p class="hero-description">Rooms and rematches for Convex and React.</p>
           <p class="hero-detail">
-            Guest identity, rooms, presence, and matches for Convex and React. Build what makes your game special. Leave the shared plumbing to Parlor.
+            Friends join with a four-character code, without an account. Parlor keeps their seats even if they refresh. You write the rules.
           </p>
           <div class="hero-actions">
             <a class="button" href="/docs/first-game/">
-              Build your first game
+              Run First Tap
               <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
             </a>
-            <a class="button button-outline" href="/docs/agents/">
-              <Bot size={18} stroke-width={1.75} aria-hidden="true" />
-              Build with an agent
-            </a>
+            <a class="button button-outline" href="/docs/installation/">Add to an existing game</a>
           </div>
-          <div class="hero-footnote">
-            <a href="/license.txt">Open source, MIT licensed</a>
-            <span>TypeScript, end to end</span>
-            <span>Made for phones around a table</span>
-          </div>
+          <p class="hero-footnote">
+            <a href="/license.txt">MIT license</a>
+            <span>TypeScript</span>
+            <span>Install from source</span>
+          </p>
         </div>
         <RoomSketch />
       </div>
@@ -128,20 +71,17 @@ const linejamPoem = [
     <section id="why-parlor" class="section why-section" aria-labelledby="why-title">
       <div class="container">
         <div class="section-heading">
-          <h2 id="why-title">More game.<br /> Less getting started.</h2>
-          <p>
-            You have an idea for the next great party game. <br class="desktop-break" />
-            You probably don’t have an idea for the next great heartbeat implementation.
-          </p>
+          <h2 id="why-title">A friend joins late.<br />Who gets to play?</h2>
+          <p>Try Play, then Again, on the invitation above. Jo watches the first match and gets a seat in the next one.</p>
         </div>
         <div class="benefits">
           <div class="benefit">
             <div class="benefit-symbol join-symbol" aria-hidden="true">
               <span>P</span><span>L</span><span>A</span><span>Y</span>
             </div>
-            <h3>Get everyone in.</h3>
+            <h3>Join by code</h3>
             <p>
-              A short room code. A QR link. A guest identity that your app can keep across refreshes. Fewer steps between an invitation and the first round.
+              Share four characters or a QR code. Every guest gets a name, a seat and an avatar.
             </p>
             <a class="benefit-link text-link" href="/docs/rooms-and-presence/">
               <span>Rooms & guest access</span>
@@ -154,9 +94,9 @@ const linejamPoem = [
               <span class="presence-pulse"></span>
               <span>Still together</span>
             </div>
-            <h3>Keep the room together.</h3>
+            <h3>Pass the host role</h3>
             <p>
-              Visibility-aware heartbeats and host handoff when someone leaves. The game keeps its room; you decide what an interruption means for play.
+              If the host leaves, an eligible player can take over. Nobody needs a new code.
             </p>
             <a class="benefit-link text-link" href="/docs/rooms-and-presence/#heartbeats-and-host-self-healing">
               <span>Presence & host handoff</span>
@@ -169,9 +109,9 @@ const linejamPoem = [
               <RotateCcw size={16} stroke-width={2} />
               <span>Match 2</span>
             </div>
-            <h3>Make room for one more.</h3>
+            <h3>Play again</h3>
             <p>
-              Freeze the lineup for each match. Let late arrivals watch, then include them in the next round. A rematch starts fresh, without starting over.
+              Each match has its own lineup. A rematch includes the eligible players who are here now.
             </p>
             <a class="benefit-link text-link" href="/docs/matches/">
               <span>Matches & rematches</span>
@@ -185,11 +125,8 @@ const linejamPoem = [
     <section class="section ownership-section" aria-labelledby="ownership-title">
       <div class="container ownership-grid">
         <div class="ownership-copy">
-          <p class="section-kicker">A library inside your game</p>
-          <h2 id="ownership-title">A shared foundation.<br /> Not a shared personality.</h2>
-          <p>
-            Parlor runs inside your Convex backend. Your app owns its data, its rules, and everything players see. No separate multiplayer service. No prescribed game loop.
-          </p>
+          <h2 id="ownership-title">Where Parlor fits</h2>
+          <p>Parlor runs inside your Convex backend. A single transaction can start a match and deal the first hand.</p>
           <div class="ownership-lists">
             <div class="ownership-list ownership-list--parlor">
               <h3><BrandMark size={16} /> We handle</h3>
@@ -204,7 +141,7 @@ const linejamPoem = [
               <ul>
                 <li>Prompts, turns & surprises</li>
                 <li>Private answers & scoring</li>
-                <li>A game that feels like yours</li>
+                <li>What each player sees</li>
               </ul>
             </div>
           </div>
@@ -229,39 +166,7 @@ const linejamPoem = [
             </div>
           </div>
           <p>
-            Regular TypeScript. Ordinary Convex tables. <a href="/docs/first-game/">See it in a complete game.</a>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section package-section" aria-labelledby="package-title">
-      <div class="container">
-        <div class="section-heading">
-          <h2 id="package-title">Five pieces.<br /> Plenty of possibilities.</h2>
-          <p>
-            Bluffing, drawing, trivia, voting, and ideas <br class="desktop-break" />
-            that don’t have a name yet. Pick what you need.
-          </p>
-        </div>
-        <div class="package-list">
-          {packages.map(({ name, description, href, Icon, tone }) => (
-            <a href={href} class="package-row" style={`--tone: var(--${tone})`}>
-              <span class="package-mark" aria-hidden="true">
-                <Icon size={18} stroke-width={1.75} />
-              </span>
-              <code>@parlor/{name}</code>
-              <p>{description}</p>
-              <span class="package-arrow" aria-hidden="true">
-                <ArrowRight size={16} stroke-width={1.75} />
-              </span>
-            </a>
-          ))}
-        </div>
-        <div class="release-note">
-          <span class="release-tag">Source-first</span>
-          <p>
-            Parlor is installed from a pinned source checkout. The packages aren’t on npm yet. <a href="/docs/installation/">Here’s how to bring them into your app.</a>
+            <a href="/docs/api/">Browse the package APIs</a> or <a href="/docs/first-game/">run the example.</a>
           </p>
         </div>
       </div>
@@ -295,78 +200,42 @@ const linejamPoem = [
           <figcaption class="showcase-caption">A sample round, drawn in Poppycock’s own colors.</figcaption>
         </figure>
         <div class="showcase-copy">
-          <p class="section-kicker">Out of the library. Around the table.</p>
-          <h2 id="showcase-title">Built for games<br /> people actually play.</h2>
-          <p>Poppycock is a bluffing game about making the wrong answer sound very, very right.</p>
-          <p>It’s also why Parlor exists. The rooms, guest identities, presence, and matches are shared. The beautiful nonsense is all Poppycock.</p>
+          <p class="section-kicker">Made with Parlor</p>
+          <h2 id="showcase-title">Can you spot<br />the bluff?</h2>
+          <p>In {poppycock.name}, friends write fake answers to a real question. Pick one to see who fooled you.</p>
+          <p>Parlor tracks who’s playing. {poppycock.name} keeps the authors secret until the reveal.</p>
           <div class="showcase-actions">
             <ExternalLink class="button" href={poppycock.href}>Play {poppycock.name}</ExternalLink>
             <ExternalLink class="text-link showcase-source" href={poppycock.source}>Read the source</ExternalLink>
           </div>
-        </div>
-      </div>
-      <div class="container game-gallery">
-        <div class="gallery-heading">
-          <h3>Three more games have pulled up a chair.</h3>
-          <p>Same rooms, guests, presence, and matches underneath. Nothing alike on top.</p>
-        </div>
-        <ul class="gallery-list">
-          {games.map(({ key, name, pitch, players, href, source }) => (
-            <li class:list={["game-card", `game-card--${key}`]}>
-              <div class="game-poster" aria-hidden="true">
-                {key === "linejam" && (
-                  <>
-                    <span class="poster-mark">linejam</span>
-                    <div class="linejam-poem">
-                      {linejamPoem.map((line, index) => <span style={`--i: ${index}`}>{line}</span>)}
-                    </div>
-                  </>
-                )}
-                {key === "kindred" && (
-                  <>
-                    <span class="poster-mark"><svg viewBox="0 0 28 18" width="28" height="18"><circle cx="9" cy="9" r="7.5" /><circle cx="19" cy="9" r="7.5" /><path d="M14 3.4a7.5 7.5 0 0 1 0 11.2a7.5 7.5 0 0 1 0-11.2Z" /></svg>Kindred</span>
-                    <span class="kindred-prompt">Something you sit on</span>
-                    <span class="kindred-pair"><span>sofa<small>Jo</small></span><span>couch<small>Priya</small></span></span>
-                    <span class="kindred-alone">chair<small>Sam</small></span>
-                  </>
-                )}
-                {key === "double-take" && (
-                  <>
-                    <span class="take-world take-world--vow">A wedding vow</span>
-                    <span class="take-line">I have waited years<br /> for this moment.<small>5 points</small></span>
-                    <span class="take-world take-world--gloat">A villain’s gloat</span>
-                  </>
-                )}
+          {Object.values(gallery).map(({ name, pitch, players, href, source }) => (
+            <div class="other-game">
+              <h3>{name} · {players}</h3>
+              <p>{pitch}</p>
+              <div class="showcase-actions">
+                <ExternalLink class="text-link showcase-source" href={href}>Play {name}</ExternalLink>
+                <ExternalLink class="text-link showcase-source" href={source} label={`${name} source`}>Source</ExternalLink>
               </div>
-              <div class="game-copy">
-                <h4>{name}</h4>
-                <p>{pitch}</p>
-                <span class="game-players">{players}</span>
-              </div>
-              <div class="game-actions">
-                <ExternalLink class="text-link" href={href}>Play {name}</ExternalLink>
-                <ExternalLink class="game-source" href={source}>Source</ExternalLink>
-              </div>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
 
     <section class="section start-section" aria-labelledby="start-title">
       <div class="container">
         <div class="section-heading">
-          <h2 id="start-title">Your next move.</h2>
-          <p>A working example for you.<br /> A field guide for your coding agent.</p>
+          <h2 id="start-title">Try it yourself</h2>
+          <p>Use the same working example on your own or with a coding agent.</p>
         </div>
         <div class="start-paths">
           <article class="start-path example-path">
             <span class="path-symbol" aria-hidden="true">
               <Play size={20} stroke-width={2} />
             </span>
-            <h3>Start with something that works.</h3>
+            <h3>Run First Tap</h3>
             <p>
-              Run First Tap: a small game with a real guest issuer, two-player rooms, a server-decided winner, and rematches. Read the code. Make it yours.
+              Two players race to tap a button. The first tap to reach the server wins.
             </p>
             <ol class="path-steps" aria-label="What running First Tap involves">
               <li>Install the checkout</li>
@@ -386,9 +255,9 @@ const linejamPoem = [
             <span class="path-symbol" aria-hidden="true">
               <Bot size={20} stroke-width={1.75} />
             </span>
-            <h3>Give your agent a head start.</h3>
+            <h3>Build with an agent</h3>
             <p>
-              Install the portable skill and start with the same contracts as the human docs. No special harness. No mystery setup script.
+              Start with the source your game uses. Ask your agent to test the room with two separate players.
             </p>
             <pre data-copy><code>Read https://parlor.mistystep.io/skill.md
 and the getting-started guide.
@@ -406,7 +275,7 @@ Use the source APIs. Verify two players.</code></pre>
     <section class="section faq-section" aria-labelledby="faq-title">
       <div class="container faq-layout">
         <div class="faq-heading">
-          <h2 id="faq-title">A few things worth knowing.</h2>
+          <h2 id="faq-title">Common questions</h2>
           <p>Something else on your mind? <ExternalLink class="text-link" href="https://github.com/misty-step/parlor/issues">Ask on GitHub</ExternalLink></p>
         </div>
         <div class="faq-list">
@@ -430,23 +299,5 @@ Use the source APIs. Verify two players.</code></pre>
       </div>
     </section>
 
-    <section class="closing-section" aria-labelledby="closing-title">
-      <div class="container closing-inner">
-        <div>
-          <h2 id="closing-title">The best part<br /> is what you make.</h2>
-          <p>Make something worth gathering around.</p>
-        </div>
-        <div class="closing-action">
-          <div class="closing-seats" aria-hidden="true">
-            <span>A</span><span>J</span><span>S</span><span>Y</span>
-            <span class="closing-seat-open"><Plus class="closing-seat-plus" size={16} stroke-width={2} /><BrandMark class="closing-seat-mark" size={16} /></span>
-          </div>
-          <a class="button button-yellow" href="/docs/getting-started/">
-            Make room for your game
-            <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-    </section>
   </main>
 </Base>

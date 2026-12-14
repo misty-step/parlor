@@ -122,6 +122,11 @@ if (trigger) {
 }
 query?.addEventListener("input", renderResults);
 dialog?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    dialog.close();
+    return;
+  }
   const target = event.target;
   const inResults = target instanceof Element && target.closest(".search-results");
   if (target !== query && !inResults) return;

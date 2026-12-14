@@ -1,28 +1,15 @@
-import { useMemo, useState } from "react";
-import { avatarForSeat, type AvatarDescriptor, type SeatIndex } from "@parlor/core";
+import { useState, type CSSProperties } from "react";
+import { MAX_SEATS, avatarForSeat, isHostStale, type RoomMember } from "@parlor/core";
 import { useAudio } from "@parlor/react";
 import {
-  ACTION_HINTS,
-  ACTION_LABELS,
-  ACTION_SEQUENCE,
-  MAX_SEATS,
+  STEPS,
   applyLifecycleAction,
   createInitialLifecycle,
   getActiveMatch,
   getActiveParticipants,
-  getCompletedStepCount,
-  getCurrentCycle,
   getCurrentHost,
   getMember,
-  getNextAction,
-  getStage,
-  isMemberStale,
-  type LifecycleAction,
-  type LifecycleStage,
-  type LifecycleState,
-  type RoomMember,
 } from "./lifecycle";
-import type { CSSProperties } from "react";
 import "./styles.css";
 
 const SEAT_POSITIONS = [
@@ -40,94 +27,27 @@ const SEAT_POSITIONS = [
   { left: "15%", top: "16%" },
 ] as const;
 
-const STAGE_LABELS: Record<LifecycleStage, string> = {
-  empty: "Waiting for a room",
-  "room-ready": "Room is open",
-  "cycle-one-ready": "Ready for cycle one",
-  "cycle-one-active": "Cycle one is active",
-  "spectator-queued": "Spectator is queued",
-  "host-stale": "Host migration needed",
-  "host-migrated": "Host migrated",
-  "cycle-one-complete": "Cycle one is complete",
-  "cycle-two-active": "Cycle two is active",
-  complete: "Rehearsal complete",
-};
-
-const STAGE_DESCRIPTIONS: Record<LifecycleStage, string> = {
-  empty: "Set the room in motion with one deterministic opening move.",
-  "room-ready": "Ari is hosting. Add one more player to make the first table possible.",
-  "cycle-one-ready": "The room has two eligible players. Snapshot them into cycle one.",
-  "cycle-one-active": "The first envelope is active. A late arrival can wait without changing it.",
-  "spectator-queued": "The current table stays fixed while Cal waits for the next cycle.",
-  "host-stale": "Ari is past the stale threshold. Choose a fresh participant as host.",
-  "host-migrated": "Bea now hosts the active envelope. Finish cycle one to rematch.",
-  "cycle-one-complete": "The first envelope is complete. Begin again without resetting the room.",
-  "cycle-two-active": "The new envelope includes Cal: the queued spectator has joined the table.",
-  complete: "Every move in the proving sequence is complete.",
-};
-
 export function App() {
   const audio = useAudio();
-  const [state, setState] = useState<LifecycleState>(() => createInitialLifecycle());
-  const [liveMessage, setLiveMessage] = useState("The room is waiting for its first move.");
-  const stage = getStage(state);
-  const nextAction = getNextAction(state);
+  const [state, setState] = useState(createInitialLifecycle);
+  const completedSteps = state.events.length;
+  const latest = state.events.at(-1);
+  const next = STEPS[completedSteps];
   const activeMatch = getActiveMatch(state);
   const currentHost = getCurrentHost(state);
-  const activeParticipants = getActiveParticipants(state);
-  const spectator = getMember(state, "player-spectator");
-  const completedSteps = getCompletedStepCount(state);
-  const cycle = activeMatch?.cycle ?? getCurrentCycle(state);
-  const participantIds = useMemo(
-    () => new Set(activeParticipants.map((participant) => participant.playerId)),
-    [activeParticipants],
-  );
-
-  function handleAction(action: LifecycleAction) {
-    const result = applyLifecycleAction(state, action);
+  const lineup = activeMatch ? getActiveParticipants(state) : state.members;
+  function handleAction(step: (typeof STEPS)[number]) {
+    const result = applyLifecycleAction(state, step.action);
     setState(result.state);
-    if (result.ok) {
-      const latestEvent = result.state.events[result.state.events.length - 1];
-      setLiveMessage(latestEvent?.detail ?? `${ACTION_LABELS[action]} complete.`);
-      switch (action) {
-        case "create-room":
-        case "add-second-player":
-        case "add-late-spectator":
-          audio.play("join");
-          break;
-        case "start-cycle-one":
-        case "begin-cycle-two":
-          audio.play("start");
-          break;
-        case "make-host-stale":
-          audio.play("stale");
-          break;
-        case "migrate-host":
-          audio.play("migrate");
-          break;
-        case "complete-match":
-          audio.play("win");
-          break;
-        default:
-          audio.play("tap");
-          break;
-      }
-    } else {
-      setLiveMessage(result.error.message);
-      audio.play("error");
-    }
+    audio.play(result.ok ? step.cue : "error");
   }
 
   return (
     <div className="app-shell" data-testid="playground">
       <header className="site-header">
         <div className="header-copy">
-          <p className="wordmark">Parlor</p>
-          <h1>A room with a next move.</h1>
-          <p className="intro-copy">
-            A deterministic tabletop for seeing a party-room lifecycle settle into place, one
-            deliberate action at a time.
-          </p>
+          <p className="wordmark">Parlor · Local rehearsal</p>
+          <h1>One room, two matches</h1>
         </div>
         <div className="header-controls">
           <button
@@ -138,13 +58,8 @@ export function App() {
             aria-label={audio.enabled ? "Mute sounds" : "Unmute sounds"}
             title={audio.enabled ? "Sound on (click to mute)" : "Muted (click to unmute)"}
           >
-            <span aria-hidden="true">{audio.enabled ? "🔊" : "🔇"}</span>
             <span>{audio.enabled ? "Sound on" : "Muted"}</span>
           </button>
-          <div className="rehearsal-stamp" aria-label="Local lifecycle rehearsal">
-            <span className="stamp-dot" aria-hidden="true" />
-            <span>Local rehearsal</span>
-          </div>
         </div>
       </header>
 
@@ -159,8 +74,8 @@ export function App() {
             </div>
             <div className="room-facts">
               <p>
-                <span className="fact-label">Cycle</span>
-                <strong data-testid="cycle-number">{cycle === 0 ? "—" : cycle}</strong>
+                <span className="fact-label">Match</span>
+                <strong data-testid="cycle-number">{activeMatch?.cycle ?? "—"}</strong>
               </p>
               <p>
                 <span className="fact-label">Host</span>
@@ -170,32 +85,30 @@ export function App() {
           </div>
 
           <div className="table-heading-row">
-            <div>
-              <p className="section-kicker">The table</p>
-              <h2 id="table-heading">One room, twelve seats</h2>
-            </div>
-            <span className={`stage-pill stage-pill--${stage}`} data-testid="room-stage">
-              {STAGE_LABELS[stage]}
+            <h2 id="table-heading" data-testid="room-stage">
+              {latest?.title ?? "Waiting for a room"}
+            </h2>
+            <span className="progress-count" data-testid="scenario-progress">
+              {completedSteps}/{STEPS.length}
             </span>
           </div>
 
           <div
             className="table-stage"
+            role="group"
             data-testid="table-stage"
-            aria-label={`Parlor table, ${activeParticipants.length} of ${MAX_SEATS} seats occupied`}
+            aria-label={`Parlor table, ${lineup.length} of ${MAX_SEATS} seats occupied`}
           >
             <div className="oval-table" data-testid="table">
               <div className="table-inlay" aria-hidden="true" />
               {SEAT_POSITIONS.map((position, index) => {
-                const participant = activeParticipants.find(
-                  (candidate) => candidate.seatIndex === index,
-                );
+                const participant = lineup.find((candidate) => candidate.seatIndex === index);
                 const occupant =
                   participant === undefined ? undefined : getMember(state, participant.playerId);
-                const descriptor = avatarForSeat(index as SeatIndex);
                 return (
                   <div
                     className={`seat-slot${occupant === undefined ? "" : " seat-slot--occupied"}`}
+                    role="group"
                     data-testid={`seat-${index + 1}`}
                     key={`seat-${index + 1}`}
                     style={
@@ -216,150 +129,88 @@ export function App() {
                       </span>
                     ) : (
                       <PlayerToken
-                        descriptor={descriptor}
                         member={occupant}
-                        arrived={
-                          occupant.playerId === "player-spectator" && activeMatch?.cycle === 2
-                        }
-                        stale={isMemberStale(state, occupant)}
+                        arrived={occupant.eligibleFromCycle > 1 && activeMatch !== undefined}
+                        stale={isHostStale(occupant, state.clock)}
                       />
                     )}
                   </div>
                 );
               })}
               <div className="table-center" data-testid="match-status">
-                <span className="table-center-mark" aria-hidden="true">
-                  ◌
-                </span>
-                <strong>{activeMatch ? `Cycle ${activeMatch.cycle}` : "Open table"}</strong>
-                <span>{activeMatch ? "Envelope active" : STAGE_LABELS[stage]}</span>
+                <strong>{activeMatch ? `Match ${activeMatch.cycle}` : "Open table"}</strong>
+                <span>{lineup.length} at the table</span>
               </div>
             </div>
           </div>
 
           <div className="table-caption">
-            <p>{STAGE_DESCRIPTIONS[stage]}</p>
-            <div className="table-legend" aria-label="Seat legend">
-              <span>
-                <i className="legend-swatch legend-swatch--occupied" aria-hidden="true" /> On table
-              </span>
-              <span>
-                <i className="legend-swatch legend-swatch--open" aria-hidden="true" /> Open seat
-              </span>
-            </div>
+            <p aria-live="polite" data-testid="action-message">
+              {latest?.detail ??
+                "Give Ari the first seat, then see what happens when a friend joins late."}
+            </p>
+            {next ? (
+              <button
+                id="next-move"
+                className="next-move"
+                type="button"
+                data-testid={next.action}
+                data-cuelume-press
+                data-cuelume-release
+                onClick={() => handleAction(next)}
+              >
+                {next.label}
+              </button>
+            ) : (
+              <button
+                className="next-move"
+                type="button"
+                onClick={() => setState(createInitialLifecycle())}
+              >
+                Start over
+              </button>
+            )}
           </div>
-
-          {spectator !== undefined && (
-            <div
-              className={`spectator-transfer ${
-                activeMatch?.cycle === 2 && participantIds.has(spectator.playerId)
-                  ? "spectator-transfer--seated"
-                  : "spectator-transfer--queued"
-              }`}
-              data-testid="queued-spectator"
-              data-state={
-                activeMatch?.cycle === 2 && participantIds.has(spectator.playerId)
-                  ? "seated"
-                  : "queued"
-              }
-            >
-              <span className="transfer-glyph" aria-hidden="true">
-                {activeMatch?.cycle === 2 && participantIds.has(spectator.playerId) ? "↗" : "→"}
-              </span>
-              <div>
-                <strong>{spectator.displayName}</strong>
-                <span>
-                  {activeMatch?.cycle === 2 && participantIds.has(spectator.playerId)
-                    ? "Moved from the queue to seat three"
-                    : `Queued for cycle ${spectator.eligibleFromCycle}`}
-                </span>
-              </div>
-            </div>
-          )}
-        </section>
-
-        <section className="action-panel" aria-labelledby="actions-heading">
-          <div className="panel-heading">
-            <div>
-              <p className="section-kicker">Operator controls</p>
-              <h2 id="actions-heading">Make the next move</h2>
-            </div>
-            <span className="progress-count" data-testid="scenario-progress">
-              {completedSteps}/{ACTION_SEQUENCE.length}
-            </span>
-          </div>
-          <p className="action-lede" data-testid="next-action">
-            {nextAction === null
-              ? "The full lifecycle is visible above."
-              : `Next: ${ACTION_LABELS[nextAction]}.`}
-          </p>
-          <p className="live-message" aria-live="polite" data-testid="action-message">
-            {liveMessage}
-          </p>
-          {state.lastError !== null && (
-            <div className="failure-message" role="alert" data-testid="lifecycle-error">
-              <strong>Action held.</strong>
-              <span>{state.lastError.message}</span>
-              {state.lastError.nextAction !== null && (
-                <span>
-                  Try <b>{ACTION_LABELS[state.lastError.nextAction]}</b> next.
-                </span>
+          {next && (
+            <details className="other-moves" key={next.action}>
+              <summary>Try another move</summary>
+              <p className="ledger-intro">
+                This rehearsal follows a fixed order. Other games can choose a different sequence.
+              </p>
+              {state.lastError && (
+                <p className="failure-message" role="alert">
+                  {state.lastError.message} <a href="#next-move">Back to {next.label}</a>
+                </p>
               )}
-            </div>
+              {STEPS.filter((step) => step !== next).map((step) => (
+                <button
+                  key={step.action}
+                  type="button"
+                  data-testid={step.action}
+                  onClick={() => handleAction(step)}
+                >
+                  {step.label}
+                </button>
+              ))}
+            </details>
           )}
-          <div className="action-list">
-            {ACTION_SEQUENCE.map((action, index) => {
-              const isNext = action === nextAction;
-              const isComplete = index < completedSteps;
-              return (
-                <div className="action-row" data-testid={`action-${action}`} key={action}>
-                  <span className={`action-index${isComplete ? " action-index--complete" : ""}`}>
-                    {isComplete ? "✓" : String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className="action-copy">
-                    <strong>{ACTION_LABELS[action]}</strong>
-                    <span>{ACTION_HINTS[action]}</span>
-                  </div>
-                  <button
-                    className={`action-button${isNext ? " action-button--next" : ""}`}
-                    data-testid={action}
-                    data-cuelume-press
-                    data-cuelume-release
-                    onClick={() => handleAction(action)}
-                    type="button"
-                    aria-label={`${ACTION_LABELS[action]}: ${ACTION_HINTS[action]}`}
-                  >
-                    {isComplete ? "Done" : isNext ? "Run" : "Try"}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
         </section>
 
         <aside className="ledger-panel" aria-labelledby="ledger-heading" data-testid="event-ledger">
           <div className="panel-heading ledger-heading">
-            <div>
-              <p className="section-kicker">A visible trail</p>
-              <h2 id="ledger-heading">Event ledger</h2>
-            </div>
-            <span className="ledger-count">{state.events.length} moves</span>
+            <h2 id="ledger-heading">Room history</h2>
+            <span className="ledger-count">
+              {completedSteps} {completedSteps === 1 ? "move" : "moves"}
+            </span>
           </div>
-          <p className="ledger-intro">
-            Each successful decision leaves one plain-language mark. Failed moves stay visible above
-            the controls instead of changing the room.
-          </p>
           {state.events.length === 0 ? (
-            <div className="ledger-empty">
-              <span className="ledger-empty-mark" aria-hidden="true">
-                ·
-              </span>
-              <p>The ledger will start when the room opens.</p>
-            </div>
+            <p className="ledger-intro">
+              Each move happens in this tab. No other players are connected.
+            </p>
           ) : (
             <ol className="event-list">
               {state.events.map((event, index) => (
-                <li className="event-item" data-testid={`event-${event.action}`} key={event.id}>
+                <li className="event-item" data-testid={`event-${event.action}`} key={event.action}>
                   <span className="event-line" aria-hidden="true" />
                   <div className="event-number">{String(index + 1).padStart(2, "0")}</div>
                   <div className="event-copy">
@@ -373,7 +224,7 @@ export function App() {
           <div className="ledger-footer">
             <span className={`status-dot status-dot--${activeMatch ? "active" : "quiet"}`} />
             <span data-testid="envelope-status">
-              {activeMatch ? `Envelope ${activeMatch.id} active` : "No active envelope"}
+              {activeMatch ? `Match ${activeMatch.cycle} in progress` : "No match in progress"}
             </span>
           </div>
         </aside>
@@ -383,13 +234,13 @@ export function App() {
 }
 
 type PlayerTokenProps = {
-  readonly descriptor: AvatarDescriptor;
   readonly member: RoomMember;
   readonly arrived: boolean;
   readonly stale: boolean;
 };
 
-function PlayerToken({ descriptor, member, arrived, stale }: PlayerTokenProps) {
+function PlayerToken({ member, arrived, stale }: PlayerTokenProps) {
+  const descriptor = avatarForSeat(member.seatIndex);
   return (
     <span
       className={`player-token player-token--${descriptor.shape}${arrived ? " player-token--arrived" : ""}${
@@ -405,7 +256,7 @@ function PlayerToken({ descriptor, member, arrived, stale }: PlayerTokenProps) {
       data-player-id={member.playerId}
       data-shape={descriptor.shape}
       data-testid={`player-${member.playerId.slice("player-".length)}`}
-      title={`${member.displayName}${stale ? " (stale)" : ""}`}
+      title={`${member.displayName}${stale ? " (away)" : ""}`}
     >
       <span className="player-avatar" aria-hidden="true">
         {member.displayName.slice(0, 1)}

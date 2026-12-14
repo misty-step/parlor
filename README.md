@@ -6,16 +6,20 @@ Parlor handles rooms, guest credentials, presence, host transfer, frozen match p
 
 **[parlor.mistystep.io](https://parlor.mistystep.io)** · MIT licensed · [source releases](https://parlor.mistystep.io/changelog/)
 
-## Start here
+## Try it
 
-| Audience               | Path                                                                                                                                                                   |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Humans                 | [Start here](https://parlor.mistystep.io/docs/getting-started/)                                                                                                        |
-| Run a complete example | [First Tap](https://parlor.mistystep.io/docs/first-game/)                                                                                                              |
-| Coding agents          | [Agent onboarding](https://parlor.mistystep.io/docs/agents/), [`/skill.md`](https://parlor.mistystep.io/skill.md), [`/llms.txt`](https://parlor.mistystep.io/llms.txt) |
-| API map                | [Reference](https://parlor.mistystep.io/docs/api/)                                                                                                                     |
+With Node.js 22.12+ and pnpm 11.25.0, run these commands from the repository root.
 
-Packages are private workspace packages in this repository. They are not published to npm. Consume them from a pinned source checkout.
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [the local playground](http://127.0.0.1:4173/). Let Cal join late. Watch Bea take over when the host drops out. The entire rehearsal runs in one tab.
+
+For **real players**, [run First Tap](apps/site/src/content/docs/first-game.md#run-the-example) in two browser profiles with a local Convex backend. No account required. Both players see the same winner, and a late arrival can win the rematch.
+
+Already have a game? [Install from a pinned checkout](https://parlor.mistystep.io/docs/installation/). The workspace packages are private. [API reference](https://parlor.mistystep.io/docs/api/) · [Agent guide](https://parlor.mistystep.io/docs/agents/)
 
 ## Packages
 
@@ -29,26 +33,17 @@ Packages are private workspace packages in this repository. They are not publish
 
 ## Made with Parlor
 
-Explore the [production games and their source](https://parlor.mistystep.io/#in-the-wild). The site's catalog in [`apps/site/src/data/games.json`](apps/site/src/data/games.json) owns the links; `pnpm check:gallery-links` checks every Play and Source URL. The dedicated Gallery links workflow runs on pull requests, master pushes, and every six hours, with red failures and per-link error annotations. [First Tap](examples/first-tap) is the bundled development example.
+[Play the games and read their source](https://parlor.mistystep.io/#in-the-wild). [The catalog](apps/site/src/data/games.json) owns the links.
 
 ## Development
 
-Requirements: Node.js 22.12+, pnpm 11.25.0.
-
 ```sh
-pnpm install
-pnpm check      # format, typecheck, lint, test
-pnpm check:all  # check + package builds + Playwright mobile E2E + Convex smoke
-pnpm dev        # playground at http://localhost:5173
-pnpm --filter @parlor/first-tap dev:backend
-pnpm --filter @parlor/first-tap run setup
-pnpm --filter @parlor/first-tap dev
-pnpm --filter @parlor/first-tap typecheck   # needs a running dev:backend
+pnpm check                 # formatting, types including First Tap, lint, unit tests
+pnpm exec playwright install chromium
+pnpm check:all             # also builds, browser tests and local Convex with First Tap
+pnpm check:gallery-links   # public destinations, checked separately
 pnpm dev:site
-pnpm deploy:site
 ```
-
-The playground is a deterministic local rehearsal. It does not issue real guest tokens or talk to Convex. First Tap does.
 
 [`SPEC.md`](SPEC.md) is the sole behavior specification; [story verification](docs/verification.md) maps its criteria to executable checks and browser journeys.
 

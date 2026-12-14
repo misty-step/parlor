@@ -8,7 +8,6 @@ import {
   mkdir,
   mkdtemp,
   readFile,
-  readdir,
   rm,
   symlink,
   writeFile,
@@ -164,14 +163,17 @@ try {
       include: ["convex/**/*.ts"],
     }),
   );
-  // These are templates: the real generated Convex API and installed package
-  // boundary exist only in this disposable consumer, where tsc checks them.
-  const templates = join(root, "tests/consumer/convex");
-  for (const name of await readdir(templates)) {
-    if (!name.endsWith(".fixture")) continue;
+  // Run the actual example against built exports with a freshly generated API.
+  for (const name of ["rooms", "schema", "game", "maintenance"]) {
     await copyFile(
-      join(templates, name),
-      join(sandbox, "convex", name.slice(0, -".fixture".length)),
+      join(root, "examples/first-tap/convex", name + ".ts"),
+      join(sandbox, "convex", name + ".ts"),
+    );
+  }
+  for (const name of ["crons", "probe"]) {
+    await copyFile(
+      join(root, "tests/consumer/convex", name + ".ts.fixture"),
+      join(sandbox, "convex", name + ".ts"),
     );
   }
   const [cloudPort, sitePort] = await ports();
@@ -261,28 +263,47 @@ try {
     guestToken: renewed.token,
   });
   assert.equal(resumed.viewerPlayerId, host.playerId);
-  await mutate("game:finish", { matchId, guestToken: hostToken });
-  assert.equal(await query("game:score", { matchId, guestToken: hostToken }), 1);
-  const nextMatchId = await mutate("game:start", { roomId: host.roomId, guestToken: hostToken });
-  const rematch = await query("rooms:getRoomState", { roomId: host.roomId, guestToken: hostToken });
-  assert.equal(rematch.activeMatch.cycle, 2);
-  assert.equal(rematch.activeMatch.participantIds.includes(late.playerId), true);
-
-  const expiry = JSON.parse(
-    run(process.execPath, [
-      convexCli,
-      "run",
-      "game:expire",
-      JSON.stringify({ matchId: nextMatchId }),
-    ]),
-  );
-  assert.equal(expiry.accepted, false, "Deadline must be enforced before any sweep can run");
+  const roomId = host.roomId;
+  const tap = (raceId, token) => mutate("game:tap", { roomId, matchId: raceId, guestToken: token });
+  const latest = () => query("game:latest", { roomId, guestToken: hostToken });
   await assert.rejects(
-    mutate("game:finish", { matchId: nextMatchId, guestToken: hostToken }),
+    tap(matchId, lateCredential.token),
+    (error) => error.data?.code === "MATCH_PARTICIPANT_REQUIRED",
+  );
+  assert.equal((await latest()).status, "active");
+  await tap(matchId, renewed.token);
+  await assert.rejects(
+    tap(matchId, guestToken),
     (error) => error.data?.code === "MATCH_NOT_ACTIVE",
   );
-  assert.equal(await query("game:score", { matchId: nextMatchId, guestToken: hostToken }), 0);
-  await waitForAbandonment(host.roomId, hostToken);
+  assert.equal((await latest()).winner.playerId, host.playerId);
+
+  const start = () => mutate("game:start", { roomId, guestToken: hostToken });
+  const nextMatchId = await start();
+  const rematch = await query("rooms:getRoomState", { roomId, guestToken: hostToken });
+  assert.equal(rematch.activeMatch.cycle, 2);
+  assert.equal(rematch.activeMatch.participantIds.includes(late.playerId), true);
+  await tap(nextMatchId, lateCredential.token);
+  assert.equal((await latest()).winner.playerId, late.playerId);
+
+  const expiring = await start();
+  const probe = (name) =>
+    JSON.parse(
+      run(process.execPath, [
+        convexCli,
+        "run",
+        "probe:" + name,
+        JSON.stringify({ matchId: expiring }),
+      ]),
+    );
+  assert.equal(probe("expire").accepted, false, "Deadline must hold before any sweep");
+  await assert.rejects(
+    tap(expiring, hostToken),
+    (error) => error.data?.code === "MATCH_NOT_ACTIVE",
+  );
+  assert.equal(probe("hasWinner"), false, "Rejected tap must leave the race unwon");
+  await waitForAbandonment(roomId, hostToken);
+  assert.equal((await latest()).reason, "hard-deadline");
   await mutate("rooms:closeRoom", { roomId: host.roomId, guestToken: hostToken });
   const closed = await query("rooms:getRoomState", { roomId: host.roomId, guestToken: hostToken });
   assert.equal(typeof closed.room.closedAt, "number");
@@ -292,16 +313,15 @@ try {
       {
         ok: true,
         backendVersion,
-        runtime:
-          "anonymous local Convex; generated extended-schema consumer; built package exports",
+        runtime: "anonymous local Convex; First Tap with fresh types; built package exports",
         proved: [
           "verified guest identity",
           "idempotent join",
           "atomic game/match composition",
-          "immutable roster and late-join rematch",
+          "spectator rejected, then wins the rematch",
           "same-player token renewal",
           "deadline enforcement before sweeping",
-          "rejected completion leaves game score unchanged",
+          "late taps cannot replace a winner or win an expired race",
           "registered scheduled abandonment",
           "room closure",
         ],

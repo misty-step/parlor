@@ -38,12 +38,13 @@ root = Path(__file__).parent
 if "git/ref/heads/master" in args:
     print(os.environ["FIXTURE_SHA"])
 elif args.endswith("/approve"):
-    with (root / "approved").open("a") as f: f.write(args + "\\n")
+    with (root / "approved").open("a") as f: f.write(sys.argv[-1] + "\\n")
     print("{}")
 elif "/pulls/" in args:
     print((root / "pr.json").read_text())
 else:
-    workflow = "check.yml" if "/check.yml/" in args else "gallery-links.yml"
+    workflow = "gallery-links.yml"
+    assert "/workflows/" + workflow + "/runs?" in args, args
     counter = root / (workflow + ".reads")
     count = int(counter.read_text()) if counter.exists() else 0
     counter.write_text(str(count + 1))
@@ -79,9 +80,9 @@ else:
     def test_native_run_discovery_waits_for_registration(self):
         self.env["DELAY_RUNS"] = "1"
         self.assertEqual(self.approve().returncode, 0)
-        self.assertEqual(len((self.cwd / "approved").read_text().splitlines()), 2)
-        for workflow in ("check.yml", "gallery-links.yml"):
-            self.assertEqual((self.cwd / (workflow + ".reads")).read_text(), "2")
+        self.assertEqual((self.cwd / "approved").read_text().splitlines(), ["repos/fixture/parlor/actions/runs/10/approve"])
+        self.assertTrue((ROOT / ".github/workflows/gallery-links.yml").is_file())
+        self.assertEqual((self.cwd / "gallery-links.yml.reads").read_text(), "2")
 
     def test_gate_source_and_live_identity(self):
         self.assertEqual(self.current().returncode, 0)
@@ -104,7 +105,7 @@ else:
 
     def test_native_approval_scope_and_idempotency(self):
         self.assertEqual(self.approve().returncode, 0)
-        self.assertEqual(len((self.cwd / "approved").read_text().splitlines()), 2)
+        self.assertEqual((self.cwd / "approved").read_text().splitlines(), ["repos/fixture/parlor/actions/runs/10/approve"])
         (self.cwd / "approved").unlink()
         self.pr["head"]["ref"] = "release-please--branches--master"
         self.assertNotEqual(self.approve().returncode, 0)

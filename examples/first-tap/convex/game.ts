@@ -10,8 +10,6 @@ export const start = mutation({
     const match = await beginMatch(ctx, {
       roomId: args.roomId,
       actor,
-      minPlayers: 2,
-      maxPlayers: 12,
     });
     await ctx.db.insert("races", { matchId: match.id });
     return match.id;
@@ -28,15 +26,6 @@ export const tap = mutation({
   handler: async (ctx, args) => {
     const actor = await resolvePlayer(ctx, args.guestToken);
     await requireActiveMatch(ctx, args.matchId, args.roomId);
-    const participant = await ctx.db
-      .query("matchParticipants")
-      .withIndex("by_match_player", (q) =>
-        q.eq("matchId", args.matchId).eq("playerId", actor.playerId),
-      )
-      .unique();
-    if (!participant) {
-      throw new ConvexError({ code: "MATCH_PARTICIPANT_REQUIRED" });
-    }
     const member = await ctx.db
       .query("roomMembers")
       .withIndex("by_room_player", (q) =>
@@ -52,8 +41,7 @@ export const tap = mutation({
       .unique();
     if (!race) throw new ConvexError({ code: "GAME_NOT_FOUND" });
 
-    // Frozen participation is checked before either winning write. Convex commits
-    // both writes together; a competing tap cannot replace the committed winner.
+    // Passing the actor checks the frozen lineup in the same transaction as the win.
     await completeMatch(ctx, { matchId: args.matchId, actor });
     await ctx.db.patch(race._id, {
       winner: { playerId: actor.playerId, displayName: member.displayName },

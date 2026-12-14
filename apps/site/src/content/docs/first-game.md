@@ -7,17 +7,11 @@ order: 14
 
 **First Tap** is a small multiplayer game: a host creates a room, friends join, and the first eligible tap accepted by the server wins. The host can start another match in the same room.
 
-The complete app lives in [`examples/first-tap`](https://github.com/misty-step/parlor/tree/master/examples/first-tap). It includes a Next.js App Router frontend, Convex schema and functions, a signed guest issuer, and scheduled match maintenance. There are no tutorial files to copy together.
-
-The winner reflects **server-arrival order**, not physical reaction time or latency-compensated competition. This makes the example small enough to understand while exercising shared identity and match lifecycles.
-
 ## Before you start
 
-You need **Node.js 22.12+**, **pnpm 11** (the repository pins **11.25.0**), Git, and a Convex development backend. Use an isolated development backend for this example, not an established game's deployment. Convex's CLI guides you through selecting or creating it.
+Use **Node.js 22.12+**, **pnpm 11.25.0**, Git and two separate browser profiles. A private window works for the second player. Two ordinary tabs share one identity.
 
-Use two browser profiles or one normal and one private window. Two tabs sharing a cookie represent the same guest. Keep port **3000** free: the local issuer allows exactly **`http://localhost:3000`**.
-
-Already have an app to integrate? Follow [source-workspace installation](/docs/installation/) instead. The commands here run the bundled example from the Parlor repository root.
+Keep port **3000** free. Use a fresh checkout with no existing Convex configuration for the local example. If you already have a game, see [install from source](/docs/installation/).
 
 ## Run the example
 
@@ -26,31 +20,19 @@ Already have an app to integrate? Follow [source-workspace installation](/docs/i
 ```sh
 git clone https://github.com/misty-step/parlor.git
 cd parlor
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build:packages
 ```
 
-If you already cloned the repository, run the last two commands from its root. The library-only build creates the `dist` exports consumed by the example. `@parlor/*` resolves through the checkout's workspace; it is not downloaded from npm.
+### 2. Start the local backend
 
-### 2. Start the backend
-
-In the first terminal, from the repository root:
-
-```sh
-pnpm --filter @parlor/first-tap dev:backend
-```
-
-Follow Convex's prompts and choose a **DEVELOPMENT backend**. Let it finish syncing, then keep this process running. It creates the example's deployment configuration, generates `examples/first-tap/convex/_generated`, and supplies the public client URL in the example's `.env.local` as `NEXT_PUBLIC_CONVEX_URL`.
-
-For a local backend without a Convex account, run the same command with anonymous mode:
+In the first terminal, run this from the repository root. No Convex account is required.
 
 ```sh
 CONVEX_AGENT_MODE=anonymous pnpm --filter @parlor/first-tap dev:backend
 ```
 
-This keeps the backend on your machine. The setup script accepts the generated `anonymous:` deployment only with a loopback backend URL.
-
-If that public URL was not written automatically, add the selected development URL reported by Convex to the example's `.env.local`. It is a public endpoint, separate from signing secrets. Avoid pasting environment files into issues or agent prompts.
+Wait for **Convex functions ready** and keep the terminal open. The CLI writes the local deployment and public URL to `examples/first-tap/.env.local`. Setup accepts an anonymous deployment only on loopback. To choose a separate development backend instead, omit the environment variable and follow the CLI prompts. Use a dedicated development deployment.
 
 ### 3. Configure guest access and start the app
 
@@ -61,13 +43,9 @@ pnpm --filter @parlor/first-tap run setup
 pnpm --filter @parlor/first-tap dev
 ```
 
-The inspectable [`scripts/setup.mjs`](https://github.com/misty-step/parlor/blob/master/examples/first-tap/scripts/setup.mjs) creates isolated development signing keys, keeps them in the example's ignored `.env.local`, and configures access-token verification on **only the backend selected by this example**. It checks for existing guest configuration rather than rotating keys on a repeated setup. The independent continuity-cookie key stays on the web server.
+Open **[http://localhost:3000](http://localhost:3000)** in both profiles. Use this exact address. The guest issuer checks the origin, including the hostname and port.
 
-Open **[http://localhost:3000](http://localhost:3000)**. Although the development server binds to the loopback interface, browse `localhost`, not `127.0.0.1`: the browser origin must match the issuer's exact-origin policy. A different port also requires an intentional policy change, not just a new browser URL.
-
-For later sessions, restart `dev:backend` and `dev`; setup is a one-time operation. If setup partially fails, retain its generated values and follow its recovery message to restore the **same** access keys and audience in the selected development backend's environment settings. Replacing keys would break existing credentials.
-
-The repository's plain `pnpm dev` opens its local playground. Use the filtered commands above for First Tap.
+[Setup](https://github.com/misty-step/parlor/blob/master/examples/first-tap/scripts/setup.mjs) runs once. It saves development keys locally and shares only the access verification settings with the selected backend. On later runs, restart `dev:backend` and `dev`. If setup stops halfway, keep the saved keys and follow the recovery message for that same backend.
 
 ## Play with two identities
 
@@ -139,7 +117,7 @@ The example's generated Convex types are committed so `pnpm check` and fresh che
 
 ## Isolated repository verification
 
-Use this path for Parlor changes that need the real issuer and rendered game, not an established consumer deployment. The canonical agent entry point is `skills/parlor/SKILL.md`; inside this repository load it directly, without importing it into itself. `pnpm test:e2e` targets the simulated playground, while `pnpm smoke:convex` targets a real disposable backend without the First Tap HTTP/UI layer. Neither alone proves this journey.
+Use this path for Parlor changes that need the real issuer and rendered game, not an established consumer deployment. The canonical agent entry point is `skills/parlor/SKILL.md`; inside this repository load it directly, without importing it into itself. `pnpm test:e2e` targets the website and simulated playground. `pnpm smoke:convex` runs First Tap’s real game on a disposable backend without the web UI or HTTP issuer. Neither alone proves this journey.
 
 ### Own a fresh local target
 
@@ -158,7 +136,7 @@ Save the returned directory as `PARLOR_VERIFY_HOME` in each terminal below. It i
 ```sh
 env -i PATH="$PATH" HOME="$PARLOR_VERIFY_HOME" \
   XDG_CONFIG_HOME="$PARLOR_VERIFY_HOME/.config" \
-  CONVEX_AGENT_MODE=anonymous CI=1 DO_NOT_TRACK=1 \
+  CONVEX_AGENT_MODE=anonymous CI=1 DO_NOT_TRACK=1 pnpm_config_verify_deps_before_run=false \
   pnpm --filter @parlor/first-tap dev:backend \
   --local-backend-version precompiled-2026-08-25-7cce8fb
 ```
@@ -170,7 +148,7 @@ With that backend still running, use the same isolated HOME for setup:
 ```sh
 env -i PATH="$PATH" HOME="$PARLOR_VERIFY_HOME" \
   XDG_CONFIG_HOME="$PARLOR_VERIFY_HOME/.config" \
-  CONVEX_AGENT_MODE=anonymous CI=1 DO_NOT_TRACK=1 \
+  CONVEX_AGENT_MODE=anonymous CI=1 DO_NOT_TRACK=1 pnpm_config_verify_deps_before_run=false \
   pnpm --filter @parlor/first-tap run setup
 ```
 
@@ -179,7 +157,7 @@ Allow up to four minutes for setup's bounded CLI calls. It must report successfu
 ```sh
 env -i PATH="$PATH" HOME="$PARLOR_VERIFY_HOME" \
   XDG_CONFIG_HOME="$PARLOR_VERIFY_HOME/.config" \
-  pnpm --filter @parlor/first-tap dev
+  pnpm_config_verify_deps_before_run=false pnpm --filter @parlor/first-tap dev
 ```
 
 Require the Next.js ready message and a rendered lobby at `http://localhost:3000` within 120 seconds. Use a browser on the same machine. Do not expose a tunnel, change origin guards, or interpret a phone's `localhost` as this target. An occupied port, unavailable backend download, or missing browser is a precise prerequisite failure.
@@ -208,7 +186,7 @@ console.log("Wrong-origin issuance rejected without a cookie");
 '
 ```
 
-This must fail if the exact-origin guard is removed or relaxed; a generic server error is not successful rejection. The normal browser journey supplies the positive issuance case. The existing `pnpm smoke:convex` additionally asserts that expired completion rejects with `MATCH_NOT_ACTIVE` and leaves score zero before the scheduled sweeper clears the match. To challenge a changed check, alter only the relevant guard in a separate disposable candidate, require that check to fail, then discard only that deliberate mutation. Never run a fault injection against a shared backend.
+This must fail if the exact-origin guard is removed or relaxed; a generic server error is not successful rejection. The normal browser journey supplies the positive issuance case. The existing `pnpm smoke:convex` additionally asserts that expired completion rejects with `MATCH_NOT_ACTIVE` and the stored race still has no winner. To challenge a changed check, alter only the relevant guard in a separate disposable candidate, require that check to fail, then discard only that deliberate mutation. Never run a fault injection against a shared backend.
 
 ### Stop versus reset
 

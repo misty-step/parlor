@@ -247,7 +247,10 @@ without relying solely on color or sound.
 As a game maker, I can run a complete multiplayer example and understand what its
 verification does and does not establish.
 
-1. First Tap lets a host create, guests join, and at least two present players
+1. A fresh checkout supports both examples without an existing backend account.
+   The playground starts after installation. First Tap can be typechecked offline
+   and played with an anonymous local backend.
+   First Tap lets a host create, guests join, and at least two present players
    start. Each frozen participant can tap; a late joiner watches without a tap
    action. The first eligible tap accepted by the server wins for every client;
    racing later commands cannot replace the winner. This is server-arrival order,
@@ -259,7 +262,10 @@ verification does and does not establish.
    the live connection returns; optional wake lock/audio do not block play.
 3. The separate playground is labeled a local rehearsal. Its ordered create/join,
    frozen lineup, queued spectator, host-stale/migration, and completion/rematch
-   sequence exposes state and an event ledger. Invalid/out-of-order moves
+   sequence exposes state and an event ledger. A newly created room waits for a
+   second player before presenting the lineup as ready. Between matches, show
+   everyone in the room again. One action advances the walkthrough. Other moves are available to try, and the local rehearsal can
+   start over after the rematch. Invalid or out-of-order moves
    show a failure without changing room state. It does not issue trusted guest
    credentials or communicate with a shared game backend.
 
@@ -275,9 +281,9 @@ As a prospective game maker, I can judge fit before installing anything.
 2. Dealing a new code in Gather uses US-001's alphabet and length, changes the code,
    and announces a status beginning `Dealt <code>.` with its updated accessible
    room-code label. Dealing is disabled outside Gather.
-3. The production-game gallery provides working play and source links for listed
-   Parlor games. No fake metrics/testimonials or claims about games not using
-   Parlor. The gallery is the maintained inventory, not a duplicated list here.
+3. Each featured game offers public play and source links. Play opens the
+   named game without an account. The linked source uses Parlor. The
+   catalog owns the inventory. Do not fabricate metrics or testimonials.
 4. Reduced-motion visitors can view every demonstration state without movement,
    including code changes. The example bluff can reveal truth or a named author's
    bluff and reset; code-example tabs display only the selected example.
