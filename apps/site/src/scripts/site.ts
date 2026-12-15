@@ -319,7 +319,12 @@ if (sketch) {
     text("[data-ticket]", next.ticket);
     if (next.late) text("[data-late-copy]", next.late);
     text("[data-open-seat-label]", phase === "rematch" ? "Jo" : "Open seat");
-    if (dealButton) dealButton.disabled = phase !== "lobby";
+    if (dealButton) {
+      dealButton.disabled = phase !== "lobby";
+      dealButton.title = dealButton.disabled
+        ? "Go back to Gather to change the code"
+        : "Deal a new room code";
+    }
     for (const icon of sketch.querySelectorAll<HTMLElement>("[data-phase-icon]")) {
       icon.hidden = icon.dataset.phaseIcon !== phase;
     }

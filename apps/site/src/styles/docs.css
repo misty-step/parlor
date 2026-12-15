@@ -41,7 +41,7 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--ink);
-  font: 700 0.9375rem/1.4 var(--display);
+  font: 600 0.9375rem/1.4 var(--body);
   text-decoration: none;
 }
 
@@ -161,7 +161,7 @@
 .doc-callout-copy h2 {
   margin: 0;
   color: var(--ink);
-  font: 700 0.875rem/1.45 var(--display);
+  font: 600 0.875rem/1.45 var(--body);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -227,7 +227,7 @@
 .doc-heading h1 {
   margin: 0;
   color: var(--ink);
-  font: 750 clamp(2rem, 3.25vw, 2.625rem)/1.15 var(--display);
+  font: 400 clamp(3rem, 5vw, 4.6rem)/1 var(--display);
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -640,7 +640,7 @@
 }
 
 .doc-pagination-link strong {
-  font: 700 1rem/1.5 var(--display);
+  font: 600 1rem/1.5 var(--body);
   overflow-wrap: anywhere;
 }
 
@@ -795,7 +795,7 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
+:root[data-look="dark"] {
   .copy-page-button {
     border-color: #36425c;
     box-shadow: 0 2px 0 #090e18;

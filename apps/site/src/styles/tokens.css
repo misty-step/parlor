@@ -1,25 +1,24 @@
 :root {
   color-scheme: light dark;
-  --felt: #3047a5;
-  --felt-deep: #22357e;
-  --paper: #fbfcfe;
-  --cream: #ffffff;
-  --navy: #20304a;
-  --ink: var(--navy);
-  --muted: #5c687c;
-  --line: #dfe4ee;
-  --soft: #edf1fb;
-  /* Felt on the page's own surfaces: text, links, icons, rules, and focus. */
-  --accent: var(--felt);
-  --accent-strong: var(--felt-deep);
-  --mint: #c9e5dc;
-  --mustard: #f0d58e;
-  --lilac: #dcd5f0;
-  --rose: #f5c2d1;
-  --sky: #c4d3f4;
-  --display: "Manrope Variable", "Manrope", sans-serif;
-  --body: "DM Sans Variable", "DM Sans", sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --felt: #1b1a16;
+  --felt-deep: #13171c;
+  --paper: var(--mb-canvas);
+  --cream: var(--mb-surface);
+  --navy: #1b1a16;
+  --ink: var(--mb-ink);
+  --muted: var(--mb-muted);
+  --line: color-mix(in srgb, var(--ink) 19%, transparent);
+  --soft: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  --accent: var(--mb-accent-text);
+  --accent-strong: var(--mb-accent-text);
+  --mint: #bacbb8;
+  --mustard: #f0c77b;
+  --lilac: #d4c9de;
+  --rose: #f3b7a5;
+  --sky: #b8d3d9;
+  --display: var(--mb-display);
+  --body: var(--mb-sans);
+  --mono: var(--mb-mono);
   --radius-control: 0.65rem;
   --radius-panel: 1.25rem;
   --shadow-lift: 0 22px 48px #1c2c521c;
@@ -30,7 +29,7 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --quick: 140ms;
   --settle: 420ms;
-  --content-width: 1320px;
+  --content-width: 1184px;
   --icon-stroke: 1.75;
   --header-height: 4rem;
   --frame-gutter: 1.5rem;
@@ -38,20 +37,4 @@
   --rail-width: 13rem;
   --column-gap: 32px;
   --docs-columns: var(--sidebar-width) minmax(0, 1fr) var(--rail-width);
-}
-
-/* The room after dark: surfaces and reading colors change; felt, its white
-   print, navy print, and the pastel pieces stay the same. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0e1420;
-    --cream: #151d2d;
-    --ink: #e0e6f0;
-    --muted: #8e9aaf;
-    --line: #2b364a;
-    --soft: #1d2744;
-    --accent: #8ea3f6;
-    --accent-strong: #c0ccfc;
-    --shadow-lift: 0 22px 48px #00000066;
-  }
 }

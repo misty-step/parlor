@@ -10,8 +10,6 @@
     "deploy": "pnpm build && wrangler deploy --env production"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "5.3.0",
-    "@fontsource-variable/manrope": "5.3.0",
     "@lucide/astro": "1.41.0",
     "@sentry/browser": "11.7.0",
     "astro": "7.3.1"

@@ -26,6 +26,7 @@ const items = [
           data-tooltip={label}
         >
           <Icon size={18} stroke-width={1.75} aria-hidden="true" />
+          <span>{label}</span>
         </a>
       ))}
     </nav>
@@ -34,6 +35,7 @@ const items = [
         <CodeXml size={19} stroke-width={1.75} aria-hidden="true" />
       </ExternalLink>
       <Search />
+      <button type="button" id="appearance" class="nav-tool" aria-label="Theme" title="Theme">◐</button>
       <span class="header-divider" aria-hidden="true"></span>
       <a class="header-start" href="/docs/first-game/">Start building <ArrowRight size={15} stroke-width={1.75} aria-hidden="true" /></a>
       <details class="mobile-menu">

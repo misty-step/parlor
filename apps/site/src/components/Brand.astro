@@ -18,13 +18,13 @@ const markSizes = { small: 24, default: 32, large: 56 } as const;
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.12em;
+    gap: 0.22em;
     color: inherit;
     font-family: var(--display);
     font-size: 1.875rem;
-    font-weight: 780;
+    font-weight: 400;
     line-height: 1;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.01em;
     white-space: nowrap;
     vertical-align: middle;
   }
@@ -39,7 +39,6 @@ const markSizes = { small: 24, default: 32, large: 56 } as const;
 
   .brand__wordmark {
     display: block;
-    /* Balance Manrope's ascenders and the opening p's descender. */
     transform: translateY(-0.035em);
   }
 </style>

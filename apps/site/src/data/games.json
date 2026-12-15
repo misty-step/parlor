@@ -1,8 +1,31 @@
 {
+  "tripwire": {
+    "name": "Tripwire",
+    "pitch": "Name three things in eight seconds. Keep the points your friends didn’t predict.",
+    "players": "4–8 players",
+    "href": "https://tripwire.mistystep.io",
+    "source": "https://github.com/misty-step/tripwire"
+  },
   "poppycock": {
     "name": "Poppycock",
     "href": "https://poppycock.mistystep.io",
-    "source": "https://github.com/misty-step/poppycock"
+    "source": "https://github.com/misty-step/poppycock",
+    "pitch": "Write a convincing lie, then find the truth among your friends’ inventions.",
+    "players": "3–12 players"
+  },
+  "linejam": {
+    "name": "Linejam",
+    "pitch": "Write a poem together, one line at a time. Hear the whole thing at the end.",
+    "players": "2–8 players",
+    "href": "https://linejam.mistystep.io",
+    "source": "https://github.com/misty-step/linejam"
+  },
+  "chrondle": {
+    "name": "Chrondle",
+    "pitch": "Place a story in history. Decide whether to bank the points or risk them.",
+    "players": "2–12 players",
+    "href": "https://chrondle.app/table",
+    "source": "https://github.com/misty-step/chrondle"
   },
   "double-take": {
     "name": "Double Take",

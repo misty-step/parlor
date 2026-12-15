@@ -1,6 +1,4 @@
 ---
-import "@fontsource-variable/dm-sans/wght.css";
-import "@fontsource-variable/manrope/wght.css";
 import { ArrowUpRight, Copy } from "@lucide/astro";
 import "../styles/global.css";
 import Brand from "../components/Brand.astro";
@@ -28,7 +26,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#3047a5" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline src="/manaburn/src/theme-init.js"></script>
+    <link rel="stylesheet" href="/manaburn/src/manaburn.css" />
+    <script is:inline type="module" src="/table.mjs"></script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -83,7 +84,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <div class="container footer-bottom site-frame">
         <span>© {new Date().getFullYear()} <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer" class="plain-ext-link">Misty Step</a></span>
         <a href="/llms.txt">Documentation for agents</a>
-        <ExternalLink href={catalog.poppycock.href}>Prefer to play? Try Poppycock.</ExternalLink>
+        <ExternalLink href={catalog.poppycock.href}>Try Poppycock</ExternalLink>
       </div>
     </footer>
     <div class="sr-only" role="status" data-copy-status></div>

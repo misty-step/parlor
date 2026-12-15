@@ -2,6 +2,7 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "ignorePatterns": [
     "CHANGELOG.md",
+    "apps/site/public/manaburn/**",
     "**/dist/**",
     "**/.astro/**",
     "**/.wrangler/**",

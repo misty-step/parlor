@@ -59,11 +59,29 @@ for (const [path, link] of [
 
     await page.emulateMedia({ colorScheme: "light" });
     const light = await appearance(page, link);
-    expect(light.page).toBeGreaterThan(0.9);
+    expect(light.page).toBeGreaterThan(0.78);
+    expect(light.page).toBeCloseTo(path === "/" ? 0.8 : 0.86, 1);
     expect(light.text).toBeGreaterThanOrEqual(4.5);
     expect(light.link).toBeGreaterThanOrEqual(4.5);
-    if (light.code !== null) expect(light.code).toBeGreaterThan(0.9);
+    if (light.code !== null) expect(light.code).toBeGreaterThan(0.78);
 
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(loaded);
   });
 }
+
+test("an explicit preference follows the visitor to the guide and can return to system", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const toggle = page.locator("#appearance");
+  await toggle.click();
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "dark");
+  await page.locator(".hero").getByRole("link", { name: "Run First Tap" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "dark");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-look", "dark");
+});

@@ -55,9 +55,9 @@
   align-items: center;
   gap: 0.125rem;
   padding: 0.1875rem;
-  border: 1px solid #e6eaf2;
+  border: 1px solid var(--line);
   border-radius: 0.75rem;
-  background: #f3f5fa;
+  background: var(--paper);
 }
 
 .header-nav-item {
@@ -151,7 +151,7 @@
   background: var(--felt);
   box-shadow: 0 2px 0 var(--felt-deep);
   color: #ffffff;
-  font: 700 0.8125rem/1 var(--display);
+  font: 600 0.8125rem/1 var(--body);
   white-space: nowrap;
   text-decoration: none;
   transition:
@@ -161,7 +161,7 @@
 }
 
 .header-start:hover {
-  background: #2b41a0;
+  background: #912f1f;
   color: #ffffff;
   transform: translateY(-1px);
   box-shadow: 0 3px 0 var(--felt-deep);
@@ -355,7 +355,7 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
+:root[data-look="dark"] {
   .header-nav {
     border-color: #252f45;
     background: var(--paper);
