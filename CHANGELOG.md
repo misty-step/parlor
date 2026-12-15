@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/misty-step/parlor/compare/v1.2.0...v1.3.0) (2026-12-15)
+
+
+### Features
+
+* **site:** bring the game shelf and room invitation to Manaburn ([#47](https://github.com/misty-step/parlor/issues/47)) ([f5bf2ba](https://github.com/misty-step/parlor/commit/f5bf2ba4895e856820a6daea19d042f578fe5ea3))
+
 ## [1.2.0](https://github.com/misty-step/parlor/compare/v1.1.0...v1.2.0) (2026-12-14)
 
 
