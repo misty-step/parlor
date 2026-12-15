@@ -39,24 +39,19 @@ const poppyAnswers = [
   { text: "Seizing its pup and holding it for a food ransom.", author: "" },
   { text: "Trading it a shiny pebble of equal value.", author: "Jules" },
 ];
-const { poppycock, ...gallery } = catalog;
+const { poppycock } = catalog;
 ---
 <Base>
   <main id="main">
     <section class="hero-section" aria-labelledby="hero-title">
       <div class="container hero">
         <div class="hero-copy">
-          <h1 id="hero-title">Build a party game for phones.</h1>
-          <p class="hero-description">Rooms and rematches for Convex and React.</p>
-          <p class="hero-detail">
-            Friends join with a four-character code, without an account. Parlor keeps their seats even if they refresh. You write the rules.
-          </p>
+          <p class="overline">Misty Step &nbsp; / &nbsp; Multiplayer toolkit</p>
+          <h1 id="hero-title">Build a game<br/>for <em>one room.</em></h1>
+          <p class="hero-detail">Friends join on their phones with a four-character code. Parlor handles seats, reconnects and rematches. You make the rules.</p>
           <div class="hero-actions">
-            <a class="button" href="/docs/first-game/">
-              Run First Tap
-              <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
-            </a>
-            <a class="button button-outline" href="/docs/installation/">Add to an existing game</a>
+            <a class="button" href="#in-the-wild">Find a game</a>
+            <a class="button button-outline" href="/docs/first-game/">Run First Tap</a>
           </div>
           <p class="hero-footnote">
             <a href="/license.txt">MIT license</a>
@@ -64,10 +59,26 @@ const { poppycock, ...gallery } = catalog;
             <span>Install from source</span>
           </p>
         </div>
-        <RoomSketch />
+        <div class="field-stage">
+          <canvas id="table-field" aria-hidden="true"></canvas>
+          <RoomSketch />
+        </div>
       </div>
     </section>
 
+    <section class="games container" id="in-the-wild" aria-labelledby="games-title">
+      <div class="shelf-head"><h2 id="games-title">Pick a game.</h2><span class="overline">Made with Parlor</span></div>
+      {Object.entries(catalog).map(([,game],i)=>(
+        <article class="game-row">
+          <span class="number" aria-hidden="true">0{i+1}</span>
+          <h3>{game.name}</h3>
+          <span class="bounds">{game.players}</span>
+          <p>{game.pitch}</p>
+          <ExternalLink class="game-source" href={game.source} label={game.name+' source'} indicator={false}>Source</ExternalLink>
+          <ExternalLink class="button" href={game.href} label={'Play '+game.name} indicator={false}>Play</ExternalLink>
+        </article>
+      ))}
+    </section>
     <section id="why-parlor" class="section why-section" aria-labelledby="why-title">
       <div class="container">
         <div class="section-heading">
@@ -126,7 +137,7 @@ const { poppycock, ...gallery } = catalog;
       <div class="container ownership-grid">
         <div class="ownership-copy">
           <h2 id="ownership-title">Where Parlor fits</h2>
-          <p>Parlor runs inside your Convex backend. A single transaction can start a match and deal the first hand.</p>
+          <p>Use the room policies in TypeScript, or run Parlor inside Convex. One transaction can start a match and deal the first hand.</p>
           <div class="ownership-lists">
             <div class="ownership-list ownership-list--parlor">
               <h3><BrandMark size={16} /> We handle</h3>
@@ -172,7 +183,7 @@ const { poppycock, ...gallery } = catalog;
       </div>
     </section>
 
-    <section id="in-the-wild" class="section showcase-section" aria-labelledby="showcase-title">
+    <section class="section showcase-section" aria-labelledby="showcase-title">
       <div class="container showcase-grid">
         <figure class="showcase-art">
           <div class="poppy-phone" data-poppy>
@@ -197,10 +208,10 @@ const { poppycock, ...gallery } = catalog;
               <button type="button" class="poppy-again" data-poppy-reset hidden>Play again</button>
             </div>
           </div>
-          <figcaption class="showcase-caption">A sample round, drawn in Poppycock’s own colors.</figcaption>
+          <figcaption class="showcase-caption">Try a round here. No room code required.</figcaption>
         </figure>
         <div class="showcase-copy">
-          <p class="section-kicker">Made with Parlor</p>
+          <p class="section-kicker">A hand of Poppycock</p>
           <h2 id="showcase-title">Can you spot<br />the bluff?</h2>
           <p>In {poppycock.name}, friends write fake answers to a real question. Pick one to see who fooled you.</p>
           <p>Parlor tracks who’s playing. {poppycock.name} keeps the authors secret until the reveal.</p>
@@ -208,16 +219,6 @@ const { poppycock, ...gallery } = catalog;
             <ExternalLink class="button" href={poppycock.href}>Play {poppycock.name}</ExternalLink>
             <ExternalLink class="text-link showcase-source" href={poppycock.source}>Read the source</ExternalLink>
           </div>
-          {Object.values(gallery).map(({ name, pitch, players, href, source }) => (
-            <div class="other-game">
-              <h3>{name} · {players}</h3>
-              <p>{pitch}</p>
-              <div class="showcase-actions">
-                <ExternalLink class="text-link showcase-source" href={href}>Play {name}</ExternalLink>
-                <ExternalLink class="text-link showcase-source" href={source} label={`${name} source`}>Source</ExternalLink>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </section>

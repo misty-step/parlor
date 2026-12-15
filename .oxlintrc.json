@@ -26,6 +26,7 @@
     "unicorn/prefer-set-has": "off"
   },
   "ignorePatterns": [
+    "apps/site/public/manaburn/**",
     "**/dist/**",
     "**/.astro/**",
     "**/.wrangler/**",

@@ -349,3 +349,7 @@ deployment `environment`, and the source `release`.
    semantic version, otherwise the source package version. Configured URLs,
    credentials, or other strings are never reflected.
 3. Every other route stays a static asset; Worker observability is enabled.
+
+## US-020 · Find a game at the table
+
+Visitors can go directly to playable Misty Step games and their source, understand which parts of Parlor each uses, and choose a light, dark or system appearance that follows them from the invitation through the guides. Each game retains its own rooms.

@@ -759,23 +759,14 @@
   }
 }
 
-/* The primary lockup is an asset: cobalt on white in either theme. */
-@media (prefers-color-scheme: dark) {
-  .kit-wordmark-panel--light {
-    border-color: #ffffff;
-    background: #ffffff;
-  }
-
-  .kit-wordmark-panel--light figcaption {
-    border-color: color-mix(in srgb, var(--felt) 16%, transparent);
-  }
-
-  .kit-wordmark-panel--light figcaption span {
-    color: inherit;
-    opacity: 0.8;
-  }
-
-  .kit-piece-row .code-tile:hover {
-    box-shadow: var(--tile-edge-pressed) #090e18;
-  }
+/* Both specimens keep their own stock in either theme. */
+.kit-wordmark-panel--light {
+  background: #f3efe5;
+  color: #1b1a16;
+}
+.kit-wordmark-panel--light figcaption {
+  border-color: #1b1a1626;
+}
+.kit-wordmark-panel--light figcaption span {
+  color: #5e5a4f;
 }
