@@ -3,14 +3,14 @@
   "name": "parlor-site",
   "account_id": "b069014f6a46558ea9146fb6c4ff8f6c",
   "compatibility_date": "2026-09-07",
-  // Static assets serve every route except /api/health, which the Worker answers.
+  // The Worker handles health checks and byte ranges for the two film cuts.
   "main": "./src/worker/index.ts",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/health"],
+    "run_worker_first": ["/api/health", "/film/whos-in-wide.mp4", "/film/whos-in-tall.mp4"],
   },
   "observability": { "enabled": true },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },

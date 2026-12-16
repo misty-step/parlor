@@ -1926,7 +1926,7 @@ summary:focus-visible {
    Search dialog
    ───────────────────────────────────────────────────────────────────────────── */
 
-dialog {
+#doc-search {
   width: min(36rem, calc(100vw - 2rem));
   margin-top: min(14vh, 8rem);
   padding: 0;
@@ -1939,7 +1939,7 @@ dialog {
     0 30px 70px #1c2c5230;
 }
 
-dialog::backdrop {
+#doc-search::backdrop {
   background: color-mix(in srgb, var(--navy) 38%, transparent);
   backdrop-filter: blur(4px);
 }
@@ -2433,7 +2433,7 @@ kbd {
     border-color: #2f6652;
   }
 
-  dialog::backdrop {
+  #doc-search::backdrop {
     background: color-mix(in srgb, #000000 55%, transparent);
   }
 }
@@ -2910,5 +2910,50 @@ body .agent-path pre code {
     .astro-code {
       background-color: var(--cream) !important;
     }
+  }
+}
+
+.section-heading.room-demo {
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+.room-demo > div:first-child p {
+  max-width: 37ch;
+  margin-top: 1.25rem;
+}
+.room-demo .field-stage {
+  overflow: clip;
+}
+@media (min-width: 811px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  }
+}
+@media (max-width: 810px) {
+  .section-heading.room-demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (max-width: 640px) {
+  .hero {
+    padding-block: 1.5rem;
+  }
+  .hero h1 {
+    margin-block: 1rem;
+  }
+  .hero-actions {
+    margin-block: 1.25rem 1rem;
+  }
+}
+@media (max-width: 365px) {
+  .hero-footnote {
+    gap: 0.4rem;
+  }
+  .hero-footnote > * + *::before {
+    margin-right: 0.4rem;
+  }
+  .hero-detail {
+    font-size: 1rem;
   }
 }

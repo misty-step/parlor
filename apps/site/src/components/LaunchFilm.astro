@@ -1,0 +1,141 @@
+---
+import { ArrowDown, Play, X } from "@lucide/astro";
+
+const wide = "/film/whos-in-wide.mp4";
+const tall = "/film/whos-in-tall.mp4";
+---
+<a class="ticket" id="film" href={wide} data-tall={tall} aria-label="Watch the Parlor film, Who’s in? 36 seconds">
+  <img src="/film/whos-in.webp" width="1440" height="810" alt="" fetchpriority="high" />
+  <span class="stub">
+    <span class="play"><Play size={20} fill="currentColor" aria-hidden="true" /></span>
+    <span>Watch the film</span>
+    <svg class="sound" viewBox="0 0 93 32" aria-hidden="true">
+      {[5,10,17,8,23,30,18,7,12,6,18,23,9,16,26,13,20,8,4].map((h,i) =>
+        <path d={`M${i*5+1.5} ${16-h/2}v${h}`} style={`--delay: ${-i*73}ms`} />)}
+    </svg>
+    <span class="time">0:36</span>
+  </span>
+</a>
+<dialog id="screening" aria-label="Who’s in? A Parlor film">
+  <div class="cinema">
+    <div class="controls">
+      <span>Parlor &nbsp; / &nbsp; Who’s in?</span>
+      <button type="button" aria-label="Close film" autofocus><X size={24} aria-hidden="true" /></button>
+    </div>
+    <video controls playsinline preload="none" aria-label="Parlor launch film, Who’s in?">
+      <track kind="captions" src="/film/whos-in.vtt" srclang="en" label="English" />
+    </video>
+    <p role="status" hidden>Can’t play the film? <a href={wide}>Open the video file</a></p>
+    <div class="controls">
+      <a href="/film/transcript.txt" target="_blank" rel="noopener">Read transcript</a>
+      <a href="#in-the-wild" data-after-film>Find a game <ArrowDown size={16} aria-hidden="true" /></a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .ticket {
+    display: block;
+    width: min(100%, 40rem);
+    justify-self: center;
+    border: 1.5px solid #211d17;
+    color: #211d17;
+    background: #f8f3e6;
+    border-radius: 1.1rem;
+    text-decoration: none;
+    box-shadow: 0 4px 0 #211d17, 0 16px 32px #3626111c;
+    transform: rotate(1.7deg);
+    transition: transform 300ms var(--ease-out);
+    overflow: hidden;
+  }
+  .ticket img { width: 100%; height: auto; display: block; }
+  .stub {
+    display: flex;
+    align-items: center;
+    gap: clamp(.65rem, 1.1vw, 1rem);
+    padding: clamp(.75rem, 1.25vw, 1.1rem) 5%;
+    border-top: 2px dashed #33241155;
+    background: #f4e9d3;
+    font: 500 clamp(1rem,1.5vw,1.25rem)/1 var(--body);
+  }
+  .play {
+    display: grid;
+    place-items: center;
+    width: clamp(2.5rem, 4vw, 3.25rem);
+    aspect-ratio: 1;
+    background: #ca3b1e;
+    color: white;
+    border-radius: 50%;
+    padding-left: 3px;
+    box-shadow: 0 2px #8d2812;
+  }
+  .time { font: 500 .95rem/1 var(--mono); }
+  .sound { margin-left: auto; width: 19%; stroke: #a53720; stroke-width: 2; stroke-linecap: round; }
+  .sound path { transform-origin: center; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ticket:hover { transform: rotate(0deg) translateY(-3px); }
+    .ticket:hover .sound path { animation: pulse .44s var(--delay) ease-in-out infinite alternate; }
+  }
+  @keyframes pulse { to { transform: scaleY(.32); } }
+  .ticket:active .play { transform: translateY(2px); box-shadow: none; }
+  @media (max-width: 810px) {
+    .ticket { margin-block: .75rem; transform: rotate(.8deg); width: min(100%,38rem); }
+  }
+  @media (max-width: 360px) {
+    .sound { display: none; }
+    .time { margin-left: auto; }
+  }
+
+  :global(html:has(#screening[open])) { overflow: hidden; }
+  dialog {
+    width: fit-content;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff9ed;
+    max-width: 100%;
+    max-height: 100dvh;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: rgb(13 12 10 / 96%); }
+  .cinema { display: grid; justify-items: center; padding: .5rem; }
+  video {
+    background: #090908;
+    aspect-ratio: 16 / 9;
+    width: min(94vw, 80rem, (100dvh - 8rem) * 16 / 9);
+    max-height: calc(100dvh - 8rem);
+    border-radius: .5rem;
+  }
+  dialog.tall video {
+    aspect-ratio: 9 / 16;
+    width: min(94vw, (100dvh - 8rem) * 9 / 16);
+  }
+  .controls {
+    width: 100%;
+    min-width: min(17rem, 90vw);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
+    font: 500 .9rem/1 var(--body);
+  }
+  .controls span { font: 500 .78rem/1 var(--mono); }
+  .controls button, .controls a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: 44px;
+    min-width: 44px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    text-underline-offset: .3em;
+  }
+  .controls :is(button,a):hover { color: #ff9274; }
+  .controls :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  dialog p { max-width: 17rem; }
+  dialog p a { color: inherit; }
+</style>
