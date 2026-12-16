@@ -1,0 +1,261 @@
+---
+import { CodeXml, Play, UsersRound } from "@lucide/astro";
+import catalog from "../data/games.json";
+import ExternalLink from "./ExternalLink.astro";
+---
+<section class="games container" id="in-the-wild" aria-labelledby="games-title">
+  <div class="shelf-head">
+    <h2 id="games-title">Pick a game.</h2>
+    <span class="overline">Made with Parlor</span>
+  </div>
+  <div class="shelf">
+    {Object.entries(catalog).map(([id, game]) => (
+      <article class="game" data-game={id} aria-labelledby={id + "-title"}>
+        <div class="box">
+          <h3 id={id + "-title"}>
+            {["back", "piece", "title"].map(layer => (
+              <img
+                class={layer}
+                src={`/games/${id}-${layer}.webp`}
+                alt={layer === "title" ? game.name : ""}
+                width="576"
+                height="576"
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </h3>
+          <p>{game.pitch}</p>
+          <ExternalLink href={game.href} label={"Play " + game.name} class="play-game" indicator={false}>
+            <Play size={15} fill="currentColor" aria-hidden="true" /> Play
+          </ExternalLink>
+        </div>
+        <div class="credits">
+          <span><UsersRound size={16} aria-hidden="true" /> {game.players}</span>
+          <ExternalLink class="game-source" href={game.source} label={game.name + " source"} indicator={false}>
+            <CodeXml size={16} aria-hidden="true" /> Source
+          </ExternalLink>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .games {
+    padding-block: clamp(2.75rem, 4.5vw, 5rem);
+    scroll-margin-top: 4rem;
+  }
+  .shelf-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: clamp(1.6rem, 2.5vw, 2.35rem);
+  }
+  .shelf-head h2 {
+    font-size: clamp(3rem, 5vw, 5rem);
+    margin: 0;
+  }
+  .shelf {
+    --gap: clamp(1rem, 1.6vw, 1.4rem);
+    --columns: 5;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.8rem var(--gap);
+  }
+  .game {
+    flex-basis: calc((100% + var(--gap)) / var(--columns) - var(--gap));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  [data-game="tripwire"] {
+    --stock: #ffd14c;
+    --print: #291525;
+    --stamp: #291525;
+    --type: white;
+    --motion: shout;
+    --tilt: -1.8deg;
+  }
+  [data-game="poppycock"] {
+    --stock: #281620;
+    --print: #fff0ce;
+    --stamp: #ff805c;
+    --type: #281620;
+    --motion: bow;
+    --tilt: 1.6deg;
+  }
+  [data-game="linejam"] {
+    --stock: #cbf4fa;
+    --print: #221840;
+    --stamp: #442769;
+    --type: #fff9fa;
+    --motion: jump;
+    --tilt: -1deg;
+  }
+  [data-game="chrondle"] {
+    --stock: #0c3035;
+    --print: #fff1cd;
+    --stamp: #efc689;
+    --type: #0c3035;
+    --motion: unfold;
+    --tilt: 1.8deg;
+  }
+  [data-game="double-take"] {
+    --stock: #f8dce1;
+    --print: #16203a;
+    --stamp: #16203a;
+    --type: #fbebee;
+    --motion: chatter;
+    --tilt: -1.5deg;
+  }
+  .box {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--stock);
+    color: var(--print);
+    border: 1.5px solid #211b17;
+    border-radius: 1rem;
+    padding-bottom: 1.15rem;
+    box-shadow: 0 4px 0 #211b17, 0 10px 14px -6px #371c152b;
+  }
+  h3 {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: .9rem .9rem 0 0;
+    overflow: hidden;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .back { mask-image: linear-gradient(black 95%,transparent); }
+  .piece { transform-origin: 50% 36%; }
+  .title {
+    transform-origin: 50% 78%;
+    color: var(--print);
+    text-align: center;
+    font: 400 2rem/1.1 var(--display);
+  }
+  p {
+    margin: 0 auto 1.125rem;
+    padding: 0 7%;
+    text-align: center;
+    text-wrap: balance;
+    font: 500 .975rem/1.36 var(--body);
+  }
+  .box :global(.play-game) {
+    margin-top: auto;
+    background: var(--stamp);
+    color: var(--type);
+    min-height: 44px;
+    padding-inline: 1.5rem;
+    border-radius: 2rem;
+    gap: .45rem;
+    font: 600 1rem/1 var(--body);
+  }
+  .box :global(.play-game)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+  }
+  .box:has(:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 6px;
+  }
+  .box :global(.play-game:focus-visible) { outline: none; }
+  .box:active :global(.play-game) { filter: brightness(.84); }
+  .credits {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+    margin: .55rem .15rem 0;
+    font: 500 .835rem/1.25 var(--body);
+  }
+  .credits span, .credits :global(.game-source) {
+    display: inline-flex;
+    align-items: center;
+    gap: .32rem;
+    min-height: 44px;
+  }
+  .credits :global(.game-source:hover) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  @media (max-width: 1070px) {
+    .shelf { --columns: 3; }
+  }
+  @media (max-width: 665px) {
+    .shelf { --columns: 2; }
+    .shelf-head { flex-direction: column-reverse; gap: .4rem; }
+  }
+  @media (max-width: 440px) {
+    .shelf { --columns: 1; row-gap: 1.2rem; }
+    .box {
+      display: grid;
+      grid-template-columns: 51% 1fr;
+      padding: 0;
+      overflow: hidden;
+      align-content: center;
+    }
+    h3 { grid-row: 1/3; border-radius: 0; align-self: stretch; }
+    .back { height: 100%; mask-image: linear-gradient(90deg,black 84%,transparent); }
+    .piece, .title { margin-block: auto; }
+    [data-game="double-take"] .back {
+      mask-image: none;
+      clip-path: polygon(0 0,100% 0,89% 56%,100% 100%,0 100%);
+    }
+    p { padding: .85rem .7rem 0 .35rem; margin-bottom: .6rem; font-size: .925rem; }
+    .box :global(.play-game) { justify-self: center; margin: 0 .25rem .8rem 0; }
+    .box:active :global(.play-game) { filter: brightness(.84); }
+  .credits { margin: .38rem .25rem 0; }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .box {
+      transition: transform .28s var(--ease-spring), box-shadow .25s ease;
+    }
+    .title { transition: transform .35s var(--ease-spring); }
+    .box:is(:hover, :focus-within) {
+      transform: translateY(-7px) rotate(var(--tilt));
+      box-shadow: 0 5px 0 #211b17, 0 19px 22px -7px #30140f47;
+    }
+    .box:is(:hover, :focus-within) .piece { animation: var(--motion) .62s ease both; }
+    .box:is(:hover, :focus-within) .title { transform: scale(1.045); }
+    .box:active { transform: translateY(2px); box-shadow: 0 1px 0 #211b17; transition-duration: 80ms; }
+  }
+  @keyframes shout {
+    28% { transform: scale(1.14) rotate(-3deg); }
+    58% { transform: scale(.99) rotate(2deg); }
+    100% { transform: scale(1.055); }
+  }
+  @keyframes bow {
+    42% { transform: translateY(2%) rotate(8deg); }
+    100% { transform: translateY(-1%) rotate(-3deg); }
+  }
+  @keyframes jump {
+    28% { transform: translateY(-6%); }
+    53% { transform: translateY(1%); }
+    76% { transform: translateY(-3%); }
+  }
+  @keyframes unfold {
+    47% { transform: rotate(9deg) scale(1.06); }
+    100% { transform: rotate(5deg) scale(1.03); }
+  }
+  @keyframes chatter {
+    25%,75% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+</style>

@@ -14,10 +14,10 @@ The opening pairs the toolkit’s purpose with a cinema ticket. The four seats c
 
 The interactive invitation lives with the question about a late friend. Gather deals a code from Parlor's alphabet. Play freezes the lineup and shows a late guest waiting. Again seats that guest. Keep every state accessible to a keyboard and reduced-motion users, including the status announcement on a deal.
 
-A player can jump straight to the shelf. Each game gets a short pitch, player count and separate play and source links. Do not promise a shared login or a portable room. The Poppycock sample teaches bluffing through selection, reveal and replay. Make it clear that it is a sample.
+A player can jump straight to the shelf. Give each game its own illustrated box. Pair Tripwire’s comic shout, Poppycock’s dealer, Linejam’s pixel valley, Chrondle’s archive and Double Take’s two voices with a short pitch and player count. Keep the whole cover playable with a separate, named source link. A little movement on hover or keyboard focus should suggest the game. Keep all information and actions available at rest, with touch and with reduced motion. Use fixed print colors on both themes. Do not promise a shared login or a portable room. The Poppycock sample teaches bluffing through selection, reveal and replay. Make it clear that it is a sample.
 
 A maker can run First Tap, read the installation steps, inspect the API or search the guides. Maintain headings, anchors, copy actions, plain-text documents, code tabs, release history and keyboard search. Keep the printed wordmark guide and theme specimens aligned with what ships.
 
 ## Reading sizes
 
-At large widths the film sits beside the headline and the invitation fans out beside its explanation. Stack each pair on phones, fold the game index into rows, and keep navigation accessible through the menu. Use a narrow measure for prose. Test at 320px, 390px and desktop with both color schemes, live system changes, explicit theme changes and reduced motion.
+At large widths the film sits beside the headline and the invitation fans out beside its explanation. Stack each pair on phones, wrap the shelf into fewer columns and stack it on small phones, and keep navigation accessible through the menu. Use a narrow measure for prose. Test at 320px, 390px and desktop with both color schemes, live system changes, explicit theme changes and reduced motion.
