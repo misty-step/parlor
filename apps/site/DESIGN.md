@@ -10,7 +10,9 @@ Use Instrument Serif at weight 400 for the title and section headings. One itali
 
 ## Journeys
 
-The opening pairs the toolkit’s purpose with an invitation. Gather deals a code from Parlor's alphabet. Play freezes the lineup and shows a late guest waiting. Again seats that guest. Keep every state accessible to a keyboard and reduced-motion users, including the status announcement on a deal.
+The opening pairs the toolkit’s purpose with a cinema ticket. The four seats come to life on its printed poster. Keep the perforation, vermilion play button and running time together as one large target. Download the 36-second film only on request. Choose the portrait edit for tall phones and keep the chosen cut as the viewer rotates. Give the film a keyboard-accessible player with native controls, a descriptive transcript and an easy return to the page. Keep both ways into Parlor, playing and building, available without watching.
+
+The interactive invitation lives with the question about a late friend. Gather deals a code from Parlor's alphabet. Play freezes the lineup and shows a late guest waiting. Again seats that guest. Keep every state accessible to a keyboard and reduced-motion users, including the status announcement on a deal.
 
 A player can jump straight to the shelf. Each game gets a short pitch, player count and separate play and source links. Do not promise a shared login or a portable room. The Poppycock sample teaches bluffing through selection, reveal and replay. Make it clear that it is a sample.
 
@@ -18,4 +20,4 @@ A maker can run First Tap, read the installation steps, inspect the API or searc
 
 ## Reading sizes
 
-At large widths the invitation fans out beside the headline. Stack it below the headline on phones, fold the game index into rows, and keep navigation accessible through the menu. Use a narrow measure for prose. Test at 320px, 390px and desktop with both color schemes, live system changes, explicit theme changes and reduced motion.
+At large widths the film sits beside the headline and the invitation fans out beside its explanation. Stack each pair on phones, fold the game index into rows, and keep navigation accessible through the menu. Use a narrow measure for prose. Test at 320px, 390px and desktop with both color schemes, live system changes, explicit theme changes and reduced motion.

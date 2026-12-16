@@ -32,3 +32,31 @@ test("explore a room, find the example and reach the games in the catalog", asyn
   await page.locator(".hero").getByRole("link", { name: "Run First Tap" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Run First Tap");
 });
+
+for (const [width, height, cut] of [
+  [390, 844, "tall"],
+  [1440, 900, "wide"],
+] as const) {
+  test(`launch film loads only on demand and releases the ${cut} cut`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const requests: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith(".mp4")) requests.push(request.url());
+    });
+    await page.goto("http://127.0.0.1:4174/");
+    expect(requests).toEqual([]);
+    const ticket = page.getByRole("link", { name: /Watch the Parlor film/ });
+    await ticket.press("Enter");
+    const film = page.getByRole("dialog", { name: /Who’s in/ });
+    const player = film.locator("video");
+    await expect(player).toHaveAttribute("src", new RegExp(`/whos-in-${cut}.mp4$`));
+    await expect(film.getByRole("link", { name: "Read transcript" })).toBeVisible();
+    const bounds = await player.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+    await page.keyboard.press("Escape");
+    await expect(film).not.toBeVisible();
+    await expect(page.locator("#screening video")).not.toHaveAttribute("src");
+    await expect(ticket).toBeFocused();
+  });
+}

@@ -1,3 +1,4 @@
+import "./film";
 import { reportDocsFailure } from "./errors";
 
 interface SearchEntry {
@@ -146,6 +147,7 @@ dialog?.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
 document.addEventListener("keydown", (event) => {
+  if (document.querySelector("#screening[open]")) return;
   const target = event.target;
   const editing =
     target instanceof HTMLElement &&
@@ -238,6 +240,7 @@ for (const control of headerTooltips) {
   control.addEventListener("blur", resetTooltip);
 }
 document.addEventListener("keydown", (event) => {
+  if (document.querySelector("#screening[open]")) return;
   if (event.key === "Escape") {
     for (const control of headerTooltips) control.classList.add("tooltip-dismissed");
   }

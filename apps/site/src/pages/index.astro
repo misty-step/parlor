@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import ExternalLink from "../components/ExternalLink.astro";
+import LaunchFilm from "../components/LaunchFilm.astro";
 import RoomSketch from "../components/RoomSketch.astro";
 import { Code } from "astro:components";
 import {
@@ -46,9 +47,9 @@ const { poppycock } = catalog;
     <section class="hero-section" aria-labelledby="hero-title">
       <div class="container hero">
         <div class="hero-copy">
-          <p class="overline">Misty Step &nbsp; / &nbsp; Multiplayer toolkit</p>
+          <p class="overline">Open-source multiplayer toolkit</p>
           <h1 id="hero-title">Build a game<br/>for <em>one room.</em></h1>
-          <p class="hero-detail">Friends join on their phones with a four-character code. Parlor handles seats, reconnects and rematches. You make the rules.</p>
+          <p class="hero-detail">Friends join on their phones with one code. Parlor handles the room, reconnects and rematches. You make the rules.</p>
           <div class="hero-actions">
             <a class="button" href="#in-the-wild">Find a game</a>
             <a class="button button-outline" href="/docs/first-game/">Run First Tap</a>
@@ -59,10 +60,7 @@ const { poppycock } = catalog;
             <span>Install from source</span>
           </p>
         </div>
-        <div class="field-stage">
-          <canvas id="table-field" aria-hidden="true"></canvas>
-          <RoomSketch />
-        </div>
+        <LaunchFilm />
       </div>
     </section>
 
@@ -81,9 +79,15 @@ const { poppycock } = catalog;
     </section>
     <section id="why-parlor" class="section why-section" aria-labelledby="why-title">
       <div class="container">
-        <div class="section-heading">
-          <h2 id="why-title">A friend joins late.<br />Who gets to play?</h2>
-          <p>Try Play, then Again, on the invitation above. Jo watches the first match and gets a seat in the next one.</p>
+        <div class="section-heading room-demo">
+          <div>
+            <h2 id="why-title">A friend joins late.<br />Who gets to play?</h2>
+            <p>Try <strong>Play</strong> on the invitation. Jo can watch, but the seats are set. Press <strong>Again</strong> to deal Jo into the next round.</p>
+          </div>
+          <div class="field-stage">
+            <canvas id="table-field" aria-hidden="true"></canvas>
+            <RoomSketch />
+          </div>
         </div>
         <div class="benefits">
           <div class="benefit">
