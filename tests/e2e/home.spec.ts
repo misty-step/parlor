@@ -64,7 +64,15 @@ for (const [width, height, cut] of [
 for (const width of [320, 1440]) {
   test(`the whole illustrated cover opens its game at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 840 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.emulateMedia({ reducedMotion: width === 320 ? "reduce" : "no-preference" });
+    // Use a local response in the new tab so release checks are independent of the game servers.
+    for (const game of Object.values(catalog)) {
+      await page
+        .context()
+        .route(new URL(game.href).href, (route) =>
+          route.fulfill({ status: 200, contentType: "text/html", body: game.name }),
+        );
+    }
     await page.goto("http://127.0.0.1:4174/#in-the-wild");
     for (const game of Object.values(catalog)) {
       const box = page.getByRole("article", { name: game.name });
@@ -74,14 +82,15 @@ for (const width of [320, 1440]) {
       await expect(box.getByRole("link", { name: /source/i })).toHaveAttribute("href", game.source);
       await expect(box.getByRole("link", { name: /^Play / })).toHaveAttribute("href", game.href);
       await expect(art.locator("img")).toHaveCount(3);
-      const target = await art.evaluate(async (node) => {
-        await Promise.all(Array.from(node.querySelectorAll("img"), (img) => img.decode()));
-        const rect = node.getBoundingClientRect();
-        return document
-          .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
-          ?.closest("a")?.href;
-      });
-      expect(target).toBe(new URL(game.href).href);
+      await art.evaluate((node) =>
+        Promise.all(Array.from(node.querySelectorAll("img"), (img) => img.decode())),
+      );
+      const opened = page.context().waitForEvent("page", { timeout: 5000 });
+      if (width === 320) await art.tap();
+      else await art.click();
+      const destination = await opened;
+      await expect(destination).toHaveURL(new URL(game.href).href);
+      await destination.close();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
