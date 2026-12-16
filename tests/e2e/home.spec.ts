@@ -60,3 +60,31 @@ for (const [width, height, cut] of [
     await expect(ticket).toBeFocused();
   });
 }
+
+for (const width of [320, 1440]) {
+  test(`the whole illustrated cover opens its game at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 840 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("http://127.0.0.1:4174/#in-the-wild");
+    for (const game of Object.values(catalog)) {
+      const box = page.getByRole("article", { name: game.name });
+      const art = box.getByRole("heading", { name: game.name });
+      await art.evaluate((node) => node.scrollIntoView({ block: "center" }));
+      await expect(box.getByText(game.players)).toBeVisible();
+      await expect(box.getByRole("link", { name: /source/i })).toHaveAttribute("href", game.source);
+      await expect(box.getByRole("link", { name: /^Play / })).toHaveAttribute("href", game.href);
+      await expect(art.locator("img")).toHaveCount(3);
+      const target = await art.evaluate(async (node) => {
+        await Promise.all(Array.from(node.querySelectorAll("img"), (img) => img.decode()));
+        const rect = node.getBoundingClientRect();
+        return document
+          .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+          ?.closest("a")?.href;
+      });
+      expect(target).toBe(new URL(game.href).href);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  });
+}

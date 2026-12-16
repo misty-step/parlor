@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import ExternalLink from "../components/ExternalLink.astro";
+import GameShelf from "../components/GameShelf.astro";
 import LaunchFilm from "../components/LaunchFilm.astro";
 import RoomSketch from "../components/RoomSketch.astro";
 import { Code } from "astro:components";
@@ -64,19 +65,8 @@ const { poppycock } = catalog;
       </div>
     </section>
 
-    <section class="games container" id="in-the-wild" aria-labelledby="games-title">
-      <div class="shelf-head"><h2 id="games-title">Pick a game.</h2><span class="overline">Made with Parlor</span></div>
-      {Object.entries(catalog).map(([,game],i)=>(
-        <article class="game-row">
-          <span class="number" aria-hidden="true">0{i+1}</span>
-          <h3>{game.name}</h3>
-          <span class="bounds">{game.players}</span>
-          <p>{game.pitch}</p>
-          <ExternalLink class="game-source" href={game.source} label={game.name+' source'} indicator={false}>Source</ExternalLink>
-          <ExternalLink class="button" href={game.href} label={'Play '+game.name} indicator={false}>Play</ExternalLink>
-        </article>
-      ))}
-    </section>
+    <GameShelf />
+
     <section id="why-parlor" class="section why-section" aria-labelledby="why-title">
       <div class="container">
         <div class="section-heading room-demo">
