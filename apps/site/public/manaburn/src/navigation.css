@@ -1,0 +1,67 @@
+/* Pair with primitives.css and navigation.mjs. Keep anchors native. */
+.mb-capsule, .mb-drawer {
+  padding: var(--mb-inset-regular);
+  color: var(--mb-ink);
+  background: var(--mb-surface);
+  border: var(--mb-hairline);
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+}
+.mb-capsule {
+  position: fixed;
+  margin: auto 1rem 1rem auto;
+  inline-size: min(20rem, 100% - 2rem);
+  border-radius: 32px;
+  transform-origin: bottom right;
+  box-shadow: 0 8px 40px #0002;
+}
+.mb-drawer {
+  margin: 0 0 0 auto;
+  inline-size: min(32rem, 100%);
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  max-inline-size: 100%;
+  padding-block: var(--mb-inset-roomy);
+}
+.mb-drawer::backdrop { background: rgb(12 14 17 / .48); }
+html:has(.mb-drawer[open]) { overflow: hidden; }
+:is(.mb-drawer, .mb-capsule) a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--mb-tap);
+  padding-block: var(--mb-gap-siblings);
+  border-block-end: var(--mb-hairline);
+  text-decoration: none;
+}
+.mb-drawer a { font: 400 clamp(2rem, 7vw, 3.5rem)/1.1 var(--mb-display); }
+.mb :is(.mb-drawer, .mb-capsule) a:is(:hover, :focus-visible) { color: var(--mb-accent-text); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mb-capsule:popover-open { animation: mb-expand 280ms var(--mb-ease-out); }
+  .mb-drawer[open] { animation: mb-layer 300ms var(--mb-ease-drawer); }
+  .mb-drawer[open] a { animation: mb-layer 360ms var(--mb-ease-out) both; }
+  .mb-drawer a:nth-of-type(2) { animation-delay: 36ms; }
+  .mb-drawer a:nth-of-type(3) { animation-delay: 72ms; }
+  .mb-drawer a:nth-of-type(4) { animation-delay: 108ms; }
+  .mb-drawer a:nth-of-type(5) { animation-delay: 144ms; }
+  .mb-drawer a:nth-of-type(6) { animation-delay: 180ms; }
+  .mb-drawer a:nth-of-type(n+7) { animation-delay: 216ms; }
+  .mb-drawer a:focus-visible { animation: none; }
+
+  .mb-route { view-transition-name: mb-page; }
+  /* Leave the page live: a root snapshot spans the scrollbar gutter and overflows. */
+  :root:has(.mb-route) { view-transition-name: none; }
+  :root:has(.mb-route)::view-transition { pointer-events: none; }
+  :root:has(.mb-route) { --mb-travel: 32px; }
+  :root:has(.mb-route-back) { --mb-travel: -32px; }
+  /* Stagger, never cross-fade: the old page is gone before the new one shows,
+     so two transparent layers of text never stack over a field. */
+  ::view-transition-old(mb-page) { animation: mb-depart 140ms ease-in both; }
+  ::view-transition-new(mb-page) { animation: mb-arrive 300ms 140ms linear(0, .55 22%, .91 45%, 1.025 72%, 1) both; }
+  ::view-transition-group(mb-page) { animation-duration: 440ms; }
+}
+@keyframes mb-expand { from { opacity: .4; clip-path: inset(calc(100% - 44px) 0 0 calc(100% - 104px) round 24px); }
+  to { opacity: 1; clip-path: inset(0 round 32px); } }
+@keyframes mb-layer { from { opacity: 0; translate: 40px; } }
+@keyframes mb-arrive { from { opacity: 0; translate: var(--mb-travel); } }
+@keyframes mb-depart { to { opacity: 0; translate: calc(-1 * var(--mb-travel)); } }

@@ -6,11 +6,11 @@ The four dots stand for seats around one table. The guest who just joined is red
 
 The kit in `public/manaburn` is pinned to its upstream revision. Use canvas behind the invitation and surface for the page of a handbook. Use the kit's Ink, Muted and Accent Text roles in both appearances. Preserve the high contrast between ink and paper on primary actions. Keep fixed colors for physical objects such as the back cards and printed mark samples. The appearance control starts with the system, cycles through light and dark and remembers a choice across pages. The organic field stays local to the invitation and responds to the pointer.
 
-Use Instrument Serif at weight 400 for the title and section headings. One italic phrase picks up the vermilion seat. Use IBM Plex Sans for prose and controls. Set metadata and codes in IBM Plex Mono. Self-host the full set needed for the site. Keep main actions large enough for a thumb.
+Use Instrument Serif at weight 400 for the title and section headings. One italic phrase picks up the vermilion seat. Use IBM Plex Sans for prose and controls. Set metadata and codes in IBM Plex Mono. Self-host the full set needed for the site. Use Manaburn’s pill actions, tab controls and accordion on the homepage. Keep main actions large enough for a thumb.
 
 ## Journeys
 
-The opening pairs the toolkit’s purpose with a cinema ticket. The four seats come to life on its printed poster. Keep the perforation, vermilion play button and running time together as one large target. Download the 36-second film only on request. Choose the portrait edit for tall phones and keep the chosen cut as the viewer rotates. Give the film a keyboard-accessible player with native controls, a descriptive transcript and an easy return to the page. Keep both ways into Parlor, playing and building, available without watching.
+The opening pairs the toolkit’s purpose with a cinema ticket. The four seats come to life on its printed poster. Keep the perforation, vermilion play button and running time together as one large target. Download the 36-second film only on request. Choose the portrait edit for tall phones and keep the chosen cut as the viewer rotates. Play the film directly in the ticket with native controls, a descriptive transcript and a return to the poster. Keep the page scrollable and its actions usable throughout playback. Keep both ways into Parlor, playing and building, available without watching.
 
 The interactive invitation lives with the question about a late friend. Gather deals a code from Parlor's alphabet. Play freezes the lineup and shows a late guest waiting. Again seats that guest. Keep every state accessible to a keyboard and reduced-motion users, including the status announcement on a deal.
 

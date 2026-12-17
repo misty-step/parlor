@@ -34,10 +34,13 @@ test("explore a room, find the example and reach the games in the catalog", asyn
 });
 
 for (const [width, height, cut] of [
+  [320, 568, "tall"],
   [390, 844, "tall"],
   [1440, 900, "wide"],
 ] as const) {
-  test(`launch film loads only on demand and releases the ${cut} cut`, async ({ page }) => {
+  test(`launch film loads only on demand and releases the ${cut} cut at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
     const requests: string[] = [];
     page.on("request", (request) => {
@@ -47,19 +50,36 @@ for (const [width, height, cut] of [
     expect(requests).toEqual([]);
     const ticket = page.getByRole("link", { name: /Watch the Parlor film/ });
     await ticket.press("Enter");
-    const film = page.getByRole("dialog", { name: /Who’s in/ });
+    const film = page.locator(".hero #film");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     const player = film.locator("video");
+    await expect(film).toBeInViewport({ ratio: 0.99 });
+    await expect(player).toBeInViewport({ ratio: 0.99 });
+    await expect(player).toHaveAttribute("playsinline", "");
+    await expect(player).toHaveAttribute("controls", "");
     await expect(player).toHaveAttribute("src", new RegExp(`/whos-in-${cut}.mp4$`));
     await expect(film.getByRole("link", { name: "Read transcript" })).toBeVisible();
     const bounds = await player.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-    await page.keyboard.press("Escape");
-    await expect(film).not.toBeVisible();
-    await expect(page.locator("#screening video")).not.toHaveAttribute("src");
+    await film.getByRole("button", { name: "Back to poster" }).click();
+    await expect(player).not.toBeVisible();
+    await expect(player).not.toHaveAttribute("src");
     await expect(ticket).toBeFocused();
   });
 }
+
+test("integration tabs switch panels with keyboard and pointer", async ({ page }) => {
+  await page.goto("http://127.0.0.1:4174/");
+  const schema = page.getByRole("tab", { name: "Schema" });
+  const startMatch = page.getByRole("tab", { name: "Start match" });
+  await schema.press("ArrowRight");
+  await expect(startMatch).toBeFocused();
+  await expect(startMatch).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("Inside your game mutation");
+  await schema.click();
+  await expect(page.getByRole("tabpanel")).toContainText("convex/schema.ts");
+});
 
 for (const width of [320, 1440]) {
   test(`the whole illustrated cover opens its game at ${width}px`, async ({ page }) => {

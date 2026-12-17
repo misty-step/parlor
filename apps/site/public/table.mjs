@@ -19,6 +19,14 @@ theme.subscribe(sync);
 toggle?.addEventListener("click", () =>
   theme.set(THEME_MODES[(THEME_MODES.indexOf(theme.preference) + 1) % 3]),
 );
+const examples = document.querySelector(".code-switcher [role=tablist]");
+if (examples) {
+  const { mountPillBar } = await import("./manaburn/src/navigation.mjs");
+  const panels = examples.closest(".code-window").querySelectorAll('[role="tabpanel"]');
+  mountPillBar(examples, (_, { button }) => {
+    for (const panel of panels) panel.hidden = panel.id !== button.getAttribute("aria-controls");
+  });
+}
 if (canvas) {
   const { mountField } = await import("./manaburn/src/field.mjs");
   const box = canvas.parentElement;

@@ -147,7 +147,6 @@ dialog?.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
 document.addEventListener("keydown", (event) => {
-  if (document.querySelector("#screening[open]")) return;
   const target = event.target;
   const editing =
     target instanceof HTMLElement &&
@@ -240,7 +239,6 @@ for (const control of headerTooltips) {
   control.addEventListener("blur", resetTooltip);
 }
 document.addEventListener("keydown", (event) => {
-  if (document.querySelector("#screening[open]")) return;
   if (event.key === "Escape") {
     for (const control of headerTooltips) control.classList.add("tooltip-dismissed");
   }
@@ -433,19 +431,6 @@ if (navigation) {
   };
   updateNavigation();
   mobile.addEventListener("change", updateNavigation);
-}
-
-const panels = document.querySelectorAll<HTMLElement>("[data-code-panel]");
-for (const button of document.querySelectorAll<HTMLButtonElement>("[data-code-tab]")) {
-  button.addEventListener("click", () => {
-    const tab = button.dataset.codeTab;
-    for (const control of document.querySelectorAll("[data-code-tab]")) {
-      control.setAttribute("aria-pressed", String(control === button));
-    }
-    for (const panel of panels) {
-      panel.hidden = panel.dataset.codePanel !== tab;
-    }
-  });
 }
 
 const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")];

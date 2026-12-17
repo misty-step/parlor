@@ -16,13 +16,13 @@ const items = [
 <header class="site-header">
   <div class="header-inner site-frame">
     <a class="brand-link header-brand" href="/" aria-label="Parlor home"><Brand /></a>
-    <nav class="header-nav" aria-label="Main navigation">
+    <nav class="header-nav mb-tabs" aria-label="Main navigation">
       {items.map(({ href, label, Icon, current }) => (
         <a
           href={href}
-          class:list={["header-nav-item", { "is-current": current }]}
+          class="header-nav-item"
           aria-label={label}
-          aria-current={current ? "true" : undefined}
+          aria-current={current ? "page" : undefined}
           data-tooltip={label}
         >
           <Icon size={18} stroke-width={1.75} aria-hidden="true" />
@@ -37,7 +37,7 @@ const items = [
       <Search />
       <button type="button" id="appearance" class="nav-tool" aria-label="Theme" title="Theme">◐</button>
       <span class="header-divider" aria-hidden="true"></span>
-      <a class="header-start" href="/docs/first-game/">Start building <ArrowRight size={15} stroke-width={1.75} aria-hidden="true" /></a>
+      <span class="header-start mb"><a class="mb-pill" href="/docs/first-game/">Start building <ArrowRight size={15} stroke-width={1.75} aria-hidden="true" /></a></span>
       <details class="mobile-menu">
         <summary class="nav-tool" aria-label="Navigation menu">
           <Menu class="menu-open-icon" size={20} stroke-width={1.75} aria-hidden="true" />
