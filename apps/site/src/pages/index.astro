@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Bot,
   Play,
-  Plus,
   RotateCcw,
   Sparkles,
 } from "@lucide/astro";
@@ -44,16 +43,17 @@ const poppyAnswers = [
 const { poppycock } = catalog;
 ---
 <Base>
-  <main id="main">
+  <main id="main" class="mb-feedback">
     <section class="hero-section" aria-labelledby="hero-title">
+      <div class="mb-field" data-mb-texture="dots" aria-hidden="true"></div>
       <div class="container hero">
         <div class="hero-copy">
-          <p class="overline">Open-source multiplayer toolkit</p>
-          <h1 id="hero-title">Build a game<br/>for <em>one room.</em></h1>
+          <p class="overline mb-meta">Open-source multiplayer toolkit</p>
+          <h1 class="mb-display" id="hero-title">Build a game<br/>for <em>one room.</em></h1>
           <p class="hero-detail">Friends join on their phones with one code. Parlor handles the room, reconnects and rematches. You make the rules.</p>
-          <div class="hero-actions">
-            <a class="button" href="#in-the-wild">Find a game</a>
-            <a class="button button-outline" href="/docs/first-game/">Run First Tap</a>
+          <div class="hero-actions mb">
+            <a class="mb-pill" href="#in-the-wild">Find a game <ArrowRight size={16} aria-hidden="true" /></a>
+            <a class="mb-pill mb-pill-secondary" href="/docs/first-game/">Run First Tap</a>
           </div>
           <p class="hero-footnote">
             <a href="/license.txt">MIT license</a>
@@ -157,15 +157,17 @@ const { poppycock } = catalog;
         </div>
         <div class="integration-code">
           <div class="code-window">
-            <div class="code-switcher" role="group" aria-label="Integration examples">
-              <button type="button" data-code-tab="schema" aria-pressed="true">The shared schema</button>
-              <button type="button" data-code-tab="match" aria-pressed="false">Your next match</button>
+            <div class="code-switcher mb">
+              <div class="mb-segment" role="tablist" aria-label="Integration examples">
+                <button type="button" role="tab" id="schema-tab" aria-controls="schema-panel" aria-selected="true">Schema</button>
+                <button type="button" role="tab" id="match-tab" aria-controls="match-panel" aria-selected="false" tabindex="-1">Start match</button>
+              </div>
             </div>
-            <div class="code-panel" data-code-panel="schema">
+            <div class="code-panel" role="tabpanel" id="schema-panel" aria-labelledby="schema-tab" tabindex="0">
               <div class="code-filename">convex/schema.ts</div>
               <Code code={schemaCode} lang="ts" themes={codeThemes} />
             </div>
-            <div class="code-panel" data-code-panel="match" hidden>
+            <div class="code-panel" role="tabpanel" id="match-panel" aria-labelledby="match-tab" tabindex="0" hidden>
               <div class="code-filename">Inside your game mutation</div>
               <Code code={matchCode} lang="ts" themes={codeThemes} />
             </div>
@@ -209,8 +211,8 @@ const { poppycock } = catalog;
           <h2 id="showcase-title">Can you spot<br />the bluff?</h2>
           <p>In {poppycock.name}, friends write fake answers to a real question. Pick one to see who fooled you.</p>
           <p>Parlor tracks who’s playing. {poppycock.name} keeps the authors secret until the reveal.</p>
-          <div class="showcase-actions">
-            <ExternalLink class="button" href={poppycock.href}>Play {poppycock.name}</ExternalLink>
+          <div class="showcase-actions mb">
+            <ExternalLink class="mb-pill" href={poppycock.href}>Play {poppycock.name}</ExternalLink>
             <ExternalLink class="text-link showcase-source" href={poppycock.source}>Read the source</ExternalLink>
           </div>
         </div>
@@ -224,7 +226,7 @@ const { poppycock } = catalog;
           <p>Use the same working example on your own or with a coding agent.</p>
         </div>
         <div class="start-paths">
-          <article class="start-path example-path">
+          <article class="mb-card start-path example-path">
             <span class="path-symbol" aria-hidden="true">
               <Play size={20} stroke-width={2} />
             </span>
@@ -238,15 +240,15 @@ const { poppycock } = catalog;
               <li>Set up guest access and start the app</li>
               <li>Open two browsers and play each other</li>
             </ol>
-            <div class="start-path-actions">
-              <a class="button" href="/docs/first-game/">
+            <div class="start-path-actions mb">
+              <a class="mb-pill" href="/docs/first-game/">
                 Run the example
                 <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
               </a>
               <a class="path-secondary" href="/docs/installation/">Already have a game? Integrate Parlor.</a>
             </div>
           </article>
-          <article class="start-path agent-path">
+          <article class="mb-card start-path agent-path">
             <span class="path-symbol" aria-hidden="true">
               <Bot size={20} stroke-width={1.75} />
             </span>
@@ -273,22 +275,22 @@ Use the source APIs. Verify two players.</code></pre>
           <h2 id="faq-title">Common questions</h2>
           <p>Something else on your mind? <ExternalLink class="text-link" href="https://github.com/misty-step/parlor/issues">Ask on GitHub</ExternalLink></p>
         </div>
-        <div class="faq-list">
+        <div class="faq-list mb-accordion" data-reveal="reading">
           <details>
-            <summary>Is Parlor a hosted service?<Plus class="faq-icon" size={20} stroke-width={1.75} aria-hidden="true" /></summary>
-            <p>No. Parlor is a library in your application. You deploy your own Convex backend and React app, and retain ownership of the data. The Parlor website does not host your players or games.</p>
+            <summary>Is Parlor a hosted service?</summary>
+            <p class="mb-reading">No. Parlor is a library in your application. You deploy your own Convex backend and React app, and retain ownership of the data. The Parlor website does not host your players or games.</p>
           </details>
           <details>
-            <summary>Do I need to use Convex and React?<Plus class="faq-icon" size={20} stroke-width={1.75} aria-hidden="true" /></summary>
-            <p>The room and match backend is built for Convex. React gives you the ready-made UI components and hooks. The core policies and browser controllers are separate packages, but Parlor is not a backend-agnostic multiplayer framework.</p>
+            <summary>Do I need to use Convex and React?</summary>
+            <p class="mb-reading">The room and match backend is built for Convex. React gives you the ready-made UI components and hooks. The core policies and browser controllers are separate packages, but Parlor is not a backend-agnostic multiplayer framework.</p>
           </details>
           <details>
-            <summary>Can I use it commercially?<Plus class="faq-icon" size={20} stroke-width={1.75} aria-hidden="true" /></summary>
-            <p>Yes. Parlor is <a href="/license.txt">MIT licensed</a>. Keep the copyright and license notice with the code. Hosting and Convex usage are your own operating costs.</p>
+            <summary>Can I use it commercially?</summary>
+            <p class="mb-reading">Yes. Parlor is <a href="/license.txt">MIT licensed</a>. Keep the copyright and license notice with the code. Hosting and Convex usage are your own operating costs.</p>
           </details>
           <details>
-            <summary>How stable is the API?<Plus class="faq-icon" size={20} stroke-width={1.75} aria-hidden="true" /></summary>
-            <p>Parlor powers Poppycock. Read the <a href="/changelog/">source release notes</a>, pin a source revision, and verify your own game’s behavior before updating. <a href="/docs/installation/">The installation guide</a> covers that workflow.</p>
+            <summary>How stable is the API?</summary>
+            <p class="mb-reading">Parlor powers Poppycock. Read the <a href="/changelog/">source release notes</a>, pin a source revision, and verify your own game’s behavior before updating. <a href="/docs/installation/">The installation guide</a> covers that workflow.</p>
           </details>
         </div>
       </div>

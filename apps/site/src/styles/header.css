@@ -49,45 +49,15 @@
   height: 28px;
 }
 
-.header-nav {
-  display: inline-flex;
+.header-nav.mb-tabs {
   justify-self: start;
-  align-items: center;
-  gap: 0.125rem;
-  padding: 0.1875rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: var(--paper);
+  flex-wrap: nowrap;
+  gap: var(--mb-space-1);
+  border: 0;
 }
 
 .header-nav-item {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 0.5rem;
-  color: var(--muted);
-  text-decoration: none;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
-}
-
-.header-nav-item.is-current {
-  color: var(--accent-strong);
-  background: var(--cream);
-  box-shadow:
-    0 1px 0 #d8deeb,
-    0 1px 3px #20304a14;
-}
-
-.header-nav-item:hover {
-  color: var(--accent);
-  background: var(--cream);
 }
 
 .header-nav-item svg,
@@ -139,37 +109,8 @@
   background: var(--line);
 }
 
-.header-start {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.25rem;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--felt);
-  border-radius: 0.55rem;
-  background: var(--felt);
-  box-shadow: 0 2px 0 var(--felt-deep);
-  color: #ffffff;
-  font: 600 0.8125rem/1 var(--body);
-  white-space: nowrap;
-  text-decoration: none;
-  transition:
-    background-color 120ms ease,
-    transform 120ms var(--ease-out),
-    box-shadow 120ms var(--ease-out);
-}
-
-.header-start:hover {
-  background: #912f1f;
-  color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 0 var(--felt-deep);
-}
-
-.header-start:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--felt-deep);
+.header-start.mb {
+  background: transparent;
 }
 
 .header-start svg {
@@ -317,7 +258,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: 1.25rem;
   }
-  .header-nav {
+  .header-nav.mb-tabs {
     justify-self: center;
   }
 }
@@ -333,7 +274,7 @@
   .header-actions {
     gap: 4px;
   }
-  .header-nav,
+  .header-nav.mb-tabs,
   .header-source {
     display: none;
   }
@@ -352,18 +293,5 @@
   .header-start,
   .site-header [data-tooltip]::after {
     transition: none;
-  }
-}
-
-:root[data-look="dark"] {
-  .header-nav {
-    border-color: #252f45;
-    background: var(--paper);
-  }
-
-  .header-nav-item.is-current {
-    box-shadow:
-      0 1px 0 #070b13,
-      0 1px 3px #00000059;
   }
 }

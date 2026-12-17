@@ -89,6 +89,15 @@
   --mb-body-tracking: 0em;
   --mb-meta-tracking: 0em;
 
+  --mb-gap-fact: 2px;
+  --mb-gap-label: 4px;
+  --mb-gap-siblings: 8px;
+  --mb-gap-groups: 16px;
+  --mb-gap-sections: 24px;
+  --mb-gap-regions: 40px;
+  --mb-inset-compact: 16px;
+  --mb-inset-regular: 24px;
+  --mb-inset-roomy: 32px;
   --mb-space-1: 4px;
   --mb-space-2: 8px;
   --mb-space-3: 12px;

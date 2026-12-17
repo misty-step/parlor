@@ -293,8 +293,8 @@ summary:focus-visible {
    ───────────────────────────────────────────────────────────────────────────── */
 
 .hero-section {
-  background:
-    radial-gradient(ellipse 70% 55% at 78% 30%, #e8eefc 0%, transparent 70%), var(--paper);
+  position: relative;
+  isolation: isolate;
   border-bottom: 1px solid var(--line);
   overflow: clip;
 }
@@ -1146,40 +1146,12 @@ summary:focus-visible {
     0 30px 60px #1c2c5214;
 }
 
-.code-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.55rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
+.code-switcher.mb {
+  padding: var(--mb-space-3);
+  border-bottom: var(--mb-hairline);
 }
-
-.code-switcher button {
-  min-height: 2.75rem;
-  max-width: 100%;
-  padding: 0.35rem 0.9rem;
-  border: 1px solid transparent;
-  border-radius: 0.55rem;
-  background: transparent;
-  color: var(--muted);
-  font: 600 0.8125rem/1.3 var(--body);
-  cursor: pointer;
-  transition:
-    background-color var(--quick) ease,
-    color var(--quick) ease;
-}
-
-.code-switcher button:hover {
-  color: var(--ink);
-  background: var(--cream);
-}
-
-.code-switcher button[aria-pressed="true"] {
-  background: var(--cream);
-  border-color: var(--line);
-  color: var(--accent);
-  box-shadow: 0 1px 2px #20304a14;
+.code-switcher .mb-segment {
+  --mb-seg-width: 6.5rem;
 }
 
 .code-panel {
@@ -1201,6 +1173,9 @@ summary:focus-visible {
 }
 
 .integration-code pre {
+  background-color: var(--cream) !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin: 0;
   max-width: 100%;
   padding: 0;
@@ -1710,78 +1685,8 @@ summary:focus-visible {
   color: var(--muted);
 }
 
-.faq-list {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.faq-list details {
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-panel);
-  background: var(--cream);
-  transition:
-    border-color var(--quick) ease,
-    box-shadow 300ms var(--ease-out);
-}
-
-.faq-list details:hover {
-  border-color: #c9d1e3;
-}
-
-.faq-list details[open] {
-  border-color: #c9d1e3;
-  box-shadow: 0 16px 34px #1c2c5210;
-}
-
-.faq-list summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.2rem 1.35rem;
-  cursor: pointer;
-  list-style: none;
-  font: 600 1.125rem/1.35 var(--body);
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.faq-list summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-list summary:focus-visible {
-  border-radius: var(--radius-panel);
-  outline-offset: -2px;
-}
-
-.faq-icon {
-  flex: none;
-  padding: 0.3rem;
-  box-sizing: content-box;
-  border-radius: 50%;
-  background: var(--soft);
-  color: var(--accent);
-  transition:
-    transform 360ms var(--ease-spring),
-    background-color var(--quick) ease,
-    color var(--quick) ease;
-}
-
-.faq-list summary:hover .faq-icon {
-  background: var(--felt);
-  color: #ffffff;
-}
-
-.faq-list details[open] .faq-icon {
-  transform: rotate(135deg);
-  background: var(--felt);
-  color: #ffffff;
-}
-
 .faq-list p {
   margin: 0;
-  padding: 0 1.35rem 1.35rem;
   color: var(--muted);
   max-width: 62ch;
   line-height: 1.65;
@@ -1792,22 +1697,6 @@ summary:focus-visible {
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-@supports selector(::details-content) {
-  @media (prefers-reduced-motion: no-preference) {
-    .faq-list details::details-content {
-      block-size: 0;
-      overflow: clip;
-      transition:
-        block-size 320ms var(--ease-out),
-        content-visibility 320ms allow-discrete;
-    }
-
-    .faq-list details[open]::details-content {
-      block-size: auto;
-    }
-  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -2418,9 +2307,7 @@ kbd {
     border-color: #4a5775;
   }
 
-  .ownership-list--yours,
-  .faq-list details:hover,
-  .faq-list details[open] {
+  .ownership-list--yours {
     border-color: #3d4966;
   }
 
@@ -2466,14 +2353,6 @@ body .site-header {
 .room-invite-header .brand-mark {
   color: var(--ink);
 }
-.site-header .header-nav {
-  border-radius: 999px;
-  border-color: var(--line);
-}
-.site-header .header-nav-item {
-  border-radius: 50%;
-}
-.site-header .header-start,
 body .button,
 body .button:hover {
   font: 500 1rem/1 var(--body);
@@ -2484,7 +2363,6 @@ body .button:hover {
   color: var(--paper);
   border: 1px solid var(--ink);
 }
-.site-header .header-start:hover,
 body .button:hover {
   background: var(--accent);
   border-color: var(--accent);
@@ -2497,7 +2375,7 @@ body .button-outline:focus {
   border: 1px solid var(--line);
   box-shadow: none;
 }
-:is(.button, .header-start, .text-link) .lucide-arrow-right {
+:is(.button, .text-link) .lucide-arrow-right {
   display: none;
 }
 #appearance {
@@ -2506,6 +2384,27 @@ body .button-outline:focus {
   cursor: pointer;
   color: var(--ink);
   border-radius: 50%;
+}
+.hero-section .mb-field {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  z-index: -1;
+  --mb-ink: var(--mb-accent);
+  --mb-field-cell: 7px;
+  --mb-field-dot: 1.6;
+  mask-image: radial-gradient(ellipse 42% 88% at 78% 50%, black 30%, transparent 85%);
+}
+@media (max-width: 810px) {
+  .hero-section .mb-field {
+    mask-image: radial-gradient(ellipse 85% 35% at 50% 84%, black 25%, transparent 100%);
+  }
+}
+:is(.hero-actions, .showcase-actions, .start-path-actions).mb {
+  background: transparent;
+}
+.mb .mb-pill:not(.mb-pill-secondary):hover {
+  background: var(--mb-accent-text);
 }
 .hero-section,
 body .not-found {
@@ -2530,8 +2429,9 @@ body .not-found {
   max-width: 41ch;
   color: var(--muted);
 }
-.hero-actions .button {
+.hero-actions :is(.button, .mb-pill) {
   min-height: 52px;
+  font-size: 1rem;
   padding: 0 1.65rem;
 }
 .hero-footnote {
@@ -2637,7 +2537,7 @@ body .showcase-copy h2,
 body .faq-heading h2 {
   font-size: clamp(2.7rem, 4.6vw, 4.6rem);
 }
-body :is(.benefit, .start-path, .faq-list details, .code-window) {
+body :is(.benefit, .start-path, .code-window) {
   border-color: var(--line);
   box-shadow: none;
   border-radius: 14px;
@@ -2698,7 +2598,7 @@ body .prose h3 {
     width: min(100%, 35rem);
     margin: auto;
   }
-  .hero-actions .button {
+  .hero-actions :is(.button, .mb-pill) {
     padding: 0 1.15rem;
   }
 }
@@ -2711,7 +2611,7 @@ body .prose h3 {
     gap: 0.6rem;
     flex-wrap: wrap;
   }
-  .hero-actions .button {
+  .hero-actions :is(.button, .mb-pill) {
     padding: 0 0.9rem;
     font-size: 0.95rem;
   }
@@ -2752,7 +2652,6 @@ body .agent-path pre code {
     flex-basis: auto;
     height: 44px;
     padding-inline: 0.95rem;
-    border-radius: 999px;
     font-size: 0.9rem;
     font-weight: 500;
   }

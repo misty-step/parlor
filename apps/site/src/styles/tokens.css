@@ -7,7 +7,7 @@
   --navy: #1b1a16;
   --ink: var(--mb-ink);
   --muted: var(--mb-muted);
-  --line: color-mix(in srgb, var(--ink) 19%, transparent);
+  --line: var(--mb-line);
   --soft: color-mix(in srgb, var(--ink) 6%, var(--paper));
   --accent: var(--mb-accent-text);
   --accent-strong: var(--mb-accent-text);
@@ -20,14 +20,14 @@
   --body: var(--mb-sans);
   --mono: var(--mb-mono);
   --radius-control: 0.65rem;
-  --radius-panel: 1.25rem;
+  --radius-panel: var(--mb-card-radius);
   --shadow-lift: 0 22px 48px #1c2c521c;
   /* Game pieces are printed, not glossy: one flat edge beneath, no blur. */
   --tile-edge: 0 3px 0;
   --tile-edge-pressed: 0 1px 0;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: var(--mb-ease-out);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --quick: 140ms;
+  --quick: var(--mb-press-time);
   --settle: 420ms;
   --content-width: 1184px;
   --icon-stroke: 1.75;
