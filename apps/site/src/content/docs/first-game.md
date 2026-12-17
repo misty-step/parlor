@@ -1,11 +1,9 @@
 ---
 title: Run First Tap
-description: Run the bundled Convex and React game, play with separate browser identities, and learn where each piece belongs.
+description: Start a local Convex game, join from two browser profiles and race to tap first. The server picks the winner.
 section: Start
 order: 14
 ---
-
-**First Tap** is a small multiplayer game: a host creates a room, friends join, and the first eligible tap accepted by the server wins. The host can start another match in the same room.
 
 ## Before you start
 
