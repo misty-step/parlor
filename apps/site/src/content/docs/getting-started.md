@@ -1,33 +1,27 @@
 ---
 title: Start here
-description: Choose a runnable example or integrate Parlor into an existing Convex and React app.
+description: Build a party game with TypeScript, React and Convex. Parlor handles guest identity, room codes, presence and rematches. You write the rules.
 section: Start
 order: 10
 ---
 
-Parlor is a TypeScript toolkit for **phone-first multiplayer party games** on Convex and React. It supplies guest identity, room codes, seats, presence, host transfer, and match lifecycles. You build the rules, rounds, scoring, and experience that make your game yours.
-
 ## Choose your path
 
-| You want to…                               | Start with…                                                                                                            |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Play a small game and learn by changing it | **[Run First Tap](/docs/first-game/)** — a complete Next.js app with a Convex backend and signed guest issuer          |
-| Add Parlor to an app you already own       | **[Install from source](/docs/installation/)** — merge the packages and backend into your existing workspace           |
-| Work with Claude Code or Codex             | **[Build with an agent](/docs/agents/)** — inspect the skill, pin its source, and give the agent a concrete game brief |
-
-First Tap is the shortest route from a fresh checkout to two people in one room. Its application code lives in [`examples/first-tap`](https://github.com/misty-step/parlor/tree/master/examples/first-tap), ready to run rather than assemble from documentation snippets.
+- [**Run First Tap** Bring two players into a room and race for the first tap.](/docs/first-game/)
+- [**Install from source** Add Parlor to an existing React and Convex app.](/docs/installation/)
+- [**Build with an agent** Give Codex or Claude Code the skill and a game brief.](/docs/agents/)
 
 ## Is Parlor a fit?
 
 Use Parlor for small, room-based games where friends join by code or invite link, play repeated matches, and may refresh or put their phones down. Rooms have up to **12 seats**. Guest access lets players join without creating an account.
 
-Choose other infrastructure for high-frequency movement simulation, large persistent worlds, or public matchmaking. Parlor provides room and match policies; it is not a hosted game service, a content engine, or account recovery. Your app owns its deployment, data, and operational policy.
+Your app hosts the game and owns its data. For high-frequency movement, large persistent worlds or public matchmaking, choose infrastructure designed for those workloads.
 
 ## Source distribution
 
 Parlor is MIT-licensed and [source-versioned](/changelog/). The `@parlor/*` packages are private **workspace packages distributed from this repository**, not npm releases. Install a complete checkout, build its packages, and keep the reviewed commit with your game. The website describes current source; an installed revision's export maps and signatures remain your contract.
 
-The example requires **Node.js 22.12+**, **pnpm 11** (the repository pins **11.25.0**), Git, and a Convex development backend. [First Tap's run guide](/docs/first-game/#run-the-example) walks through the commands and environment setup.
+The [First Tap source](https://github.com/misty-step/parlor/tree/master/examples/first-tap) is included in the checkout. The example requires **Node.js 22.12+**, **pnpm 11** (the repository pins **11.25.0**), Git, and a Convex development backend. [First Tap's run guide](/docs/first-game/#run-the-example) walks through the commands and environment setup.
 
 ## How the pieces fit
 

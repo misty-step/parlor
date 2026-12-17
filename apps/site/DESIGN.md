@@ -18,6 +18,12 @@ A player can jump straight to the shelf. Give each game its own illustrated box.
 
 A maker can run First Tap, read the installation steps, inspect the API or search the guides. Maintain headings, anchors, copy actions, plain-text documents, code tabs, release history and keyboard search. Keep the printed wordmark guide and theme specimens aligned with what ships.
 
+## The developer handbook
+
+A reader arriving from the game shelf should recognize the same paper, vermilion ink and printed game pieces. Use the current Manaburn display, badge, pill, input and card primitives. Let illustrations distinguish the three starting paths. Keep the long guides quiet, with strong headings, legible tables and room to read source code.
+
+Give the handbook a persistent index and a live outline. On a phone, fold them into one compact row. A section link should land below the sticky controls. Search should take a developer to the matching section, including for an API symbol. Put language, wrapping and copy controls above each snippet. Copy the original source regardless of wrapping. Preserve the complete Markdown for readers and agents.
+
 ## Reading sizes
 
 At large widths the film sits beside the headline and the invitation fans out beside its explanation. Stack each pair on phones, wrap the shelf into fewer columns and stack it on small phones, and keep navigation accessible through the menu. Use a narrow measure for prose. Test at 320px, 390px and desktop with both color schemes, live system changes, explicit theme changes and reduced motion.

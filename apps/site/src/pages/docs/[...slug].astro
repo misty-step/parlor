@@ -2,18 +2,9 @@
 import { getCollection, render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  ChevronDown,
-  ChevronRight,
-  CircleQuestionMark,
-  CodeXml,
-  Copy,
-  FileCode,
-  List,
+  ArrowLeft, ArrowRight, BookOpen, Bot, Boxes, ChevronDown, CodeXml, KeyRound,
+  Flag, Layers, List, Play, RotateCcw, Search, Users, Copy, FileCode,
 } from "@lucide/astro";
-import DocCallout from "../../components/DocCallout.astro";
 import ExternalLink from "../../components/ExternalLink.astro";
 import Base from "../../layouts/Base.astro";
 import project from "../../../../../package.json";
@@ -26,6 +17,11 @@ interface Props { entry: CollectionEntry<"docs"> }
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
+const icons = {
+  "getting-started": Flag, "first-game": Play, installation: Boxes, agents: Bot,
+  architecture: Layers, "rooms-and-presence": Users, matches: RotateCcw,
+  authentication: KeyRound, react: CodeXml, api: BookOpen,
+};
 const sections = ["Start", "Guides", "Reference"];
 const current = docs.findIndex((doc) => doc.id === entry.id);
 const previous = docs[current - 1];
@@ -33,95 +29,73 @@ const next = docs[current + 1];
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 <Base title={`${entry.data.title} — Parlor docs`} description={entry.data.description} isDocs>
-  <div class="docs-shell site-frame">
-    <aside class="docs-sidebar" aria-label="Documentation navigation">
-      <div class="docs-home">
-        <a href="/docs/getting-started/">
-          <BookOpen size={20} stroke-width={1.75} aria-hidden="true" />
-          Handbook
-        </a>
-        <span class="docs-version">v{project.version}</span>
-      </div>
-      <details class="docs-navigation" open>
-        <summary>
-          Browse the handbook
-          <ChevronDown class="docs-disclosure-icon" size={18} stroke-width={1.75} aria-hidden="true" />
-        </summary>
-        <nav aria-label="Documentation">
-          {sections.map((section) => (
-            <div class="docs-nav-group">
-              <strong class="docs-nav-title">{section}</strong>
-              {docs.filter((doc) => doc.data.section === section).map((doc) => (
-                <a
-                  class="docs-nav-link"
-                  href={`/docs/${doc.id}/`}
-                  aria-current={doc.id === entry.id ? "page" : undefined}
-                >
-                  {doc.data.title}
-                </a>
-              ))}
-            </div>
-          ))}
-        </nav>
-        <DocCallout
-          class="sidebar-agent"
-          id="agent-guide-title"
-          title="Agent guide"
-          description="Parlor conventions for your coding agent."
-          href="/docs/agents/"
-          action="Read the guide"
-        >
-          <CodeXml slot="icon" size={19} stroke-width={1.75} aria-hidden="true" />
-        </DocCallout>
-      </details>
-    </aside>
-
-    <main id="main" class="docs-main">
-      <header class="doc-heading">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-          <a href="/docs/getting-started/">Documentation</a>
-          <ChevronRight size={16} stroke-width={1.75} aria-hidden="true" />
-          <span>{entry.data.section}</span>
-        </nav>
-        <h1>{entry.data.title}</h1>
-        <p class="doc-description">{entry.data.description}</p>
-        <div class="doc-tools">
-          <button
-            type="button"
-            class="copy-page-button"
-            data-copy-page={`/docs/${entry.id}.md`}
-            aria-label="Copy page as Markdown"
-            hidden
-          >
-            <Copy size={16} stroke-width={1.75} aria-hidden="true" />
-            <span data-copy-label>Copy page</span>
+  <div class="docs-shell site-frame mb-feedback">
+    <div class="docs-index">
+      <details class="docs-sidebar">
+        <summary><BookOpen size={17} aria-hidden="true" /> Handbook <ChevronDown size={15} aria-hidden="true" /></summary>
+        <div class="index-panel">
+          <div class="docs-home">
+            <a href="/docs/getting-started/">Handbook</a>
+            <a class="mb-badge" href="/changelog/" aria-label={`Source release ${project.version}`}>v{project.version}</a>
+          </div>
+          <button class="docs-find" type="button" data-doc-search aria-haspopup="dialog" aria-controls="doc-search" hidden>
+            <Search size={16} aria-hidden="true" /> Search docs <kbd>/</kbd>
           </button>
-          <a class="doc-markdown-link" href={`/docs/${entry.id}.md`}>
-            <FileCode size={16} stroke-width={1.75} aria-hidden="true" />
-            Markdown
-          </a>
-        </div>
-      </header>
-
-      {toc.length > 0 && (
-        <details class="mobile-toc">
-          <summary>
-            <List size={18} stroke-width={1.75} aria-hidden="true" />
-            On this page
-            <ChevronDown class="docs-disclosure-icon" size={18} stroke-width={1.75} aria-hidden="true" />
-          </summary>
-          <nav aria-label="Page sections">
-            {toc.map((heading) => (
-              <a
-                class:list={["mobile-toc-link", { "toc-nested": heading.depth === 3 }]}
-                href={`#${heading.slug}`}
-              >
-                {heading.text}
-              </a>
+          <nav aria-label="Documentation">
+            {sections.map((section) => (
+              <div class="docs-nav-group">
+                <strong class="mb-meta">{section}</strong>
+                {docs.filter((doc) => doc.data.section === section).map((doc) => {
+                  const Icon = icons[doc.id as keyof typeof icons] ?? BookOpen;
+                  return (
+                    <a class="docs-nav-link" href={`/docs/${doc.id}/`} aria-current={doc.id === entry.id ? "page" : undefined}>
+                      <Icon size={16} stroke-width={1.7} aria-hidden="true" />
+                      {doc.data.title}
+                    </a>
+                  );
+                })}
+              </div>
             ))}
           </nav>
+        </div>
+      </details>
+      {toc.length > 0 && (
+        <details class="docs-rail">
+          <summary><List size={17} aria-hidden="true" /> On this page <ChevronDown size={15} aria-hidden="true" /></summary>
+          <div class="index-panel">
+            <strong class="mb-meta">On this page</strong>
+            <nav aria-label="On this page">
+              {toc.map((heading) => (
+                <a class:list={["toc-link", { "toc-nested": heading.depth === 3 }]} data-toc-link href={`#${heading.slug}`}>
+                  {heading.text}
+                </a>
+              ))}
+            </nav>
+            <ExternalLink class="docs-help" href="https://github.com/misty-step/parlor/issues">Ask on GitHub</ExternalLink>
+          </div>
         </details>
       )}
+    </div>
+    <main id="main" class="docs-main">
+      <header class="doc-heading">
+        <div class="doc-bar">
+          <div class="mb-meta chapter">
+            <span>{entry.data.section}</span>
+            {String(current + 1).padStart(2, "0")} / {docs.length}
+          </div>
+          <div class="doc-tools mb">
+            <button type="button" class="copy-page-button mb-pill mb-pill-secondary" data-copy-page={`/docs/${entry.id}.md`} aria-label="Copy page as Markdown" hidden>
+              <Copy size={16} aria-hidden="true" />
+              <span data-copy-label>Copy page</span>
+            </button>
+            <a class="doc-markdown-link mb-pill mb-pill-ghost" href={`/docs/${entry.id}.md`}>
+              <FileCode size={16} aria-hidden="true" /> Markdown
+            </a>
+          </div>
+        </div>
+        <h1 class="mb-display">{entry.data.title}</h1>
+        <p class="doc-description">{entry.data.description}</p>
+      </header>
 
       <article class="prose"><Content /></article>
 
@@ -136,9 +110,9 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
       </div>
 
       {(previous || next) && (
-        <nav class="doc-pagination" aria-label="Adjacent guides">
+        <nav class="doc-pagination mb" aria-label="Adjacent guides">
           {previous && (
-            <a class="doc-pagination-link doc-pagination-previous" href={`/docs/${previous.id}/`}>
+            <a class="mb-card mb-lift doc-pagination-link doc-pagination-previous" href={`/docs/${previous.id}/`}>
               <span class="doc-pagination-direction">
                 <ArrowLeft size={18} stroke-width={1.75} aria-hidden="true" />
                 Previous
@@ -147,7 +121,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
             </a>
           )}
           {next && (
-            <a class="doc-pagination-link doc-pagination-next" href={`/docs/${next.id}/`}>
+            <a class="mb-card mb-lift doc-pagination-link doc-pagination-next" href={`/docs/${next.id}/`}>
               <span class="doc-pagination-direction">
                 Up next
                 <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
@@ -158,35 +132,5 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
         </nav>
       )}
     </main>
-
-    <aside class="docs-rail" aria-label="Page navigation and help">
-      {toc.length > 0 && (
-        <div class="docs-toc">
-          <strong class="docs-toc-title">On this page</strong>
-          <nav aria-label="On this page">
-            {toc.map((heading) => (
-              <a
-                class:list={["toc-link", { "toc-nested": heading.depth === 3 }]}
-                data-toc-link
-                href={`#${heading.slug}`}
-              >
-                {heading.text}
-              </a>
-            ))}
-          </nav>
-        </div>
-      )}
-      <DocCallout
-        class="toc-help"
-        id="docs-help-title"
-        title="Need a hand?"
-        description="Questions and ideas are welcome."
-        href="https://github.com/misty-step/parlor/issues"
-        action="Ask on GitHub"
-        external
-      >
-        <CircleQuestionMark slot="icon" size={19} stroke-width={1.75} aria-hidden="true" />
-      </DocCallout>
-    </aside>
   </div>
 </Base>
