@@ -7,22 +7,24 @@ const copyStatus = document.querySelector<HTMLElement>("[data-copy-status]");
 const copyIconTemplate = document.querySelector<HTMLTemplateElement>("#copy-icon");
 const copyCheckIconTemplate = document.querySelector<HTMLTemplateElement>("#copy-check-icon");
 let dismiss: number | undefined;
-function announce(message: string) {
+function announce(message: string, toast = true) {
   if (!copyStatus) return;
   copyStatus.textContent = message;
+  copyStatus.toggleAttribute("data-toast", toast);
   window.clearTimeout(dismiss);
   dismiss = window.setTimeout(() => {
     copyStatus.textContent = "";
+    copyStatus.removeAttribute("data-toast");
   }, 3600);
 }
 
-async function copyText(value: string, success: string) {
+async function copyText(value: string, success: string, toast = true) {
   try {
     await navigator.clipboard.writeText(value);
-    announce(success);
+    announce(success, toast);
     return true;
   } catch {
-    announce("Copy failed. Select the text instead.");
+    announce("Copy failed. Select the text instead.", true);
     return false;
   }
 }
@@ -55,7 +57,7 @@ for (const block of document.querySelectorAll<HTMLPreElement>(".prose pre, pre[d
   let resetTimer: number | undefined;
   button.addEventListener("click", async () => {
     window.clearTimeout(resetTimer);
-    if (await copyText(code.textContent ?? "", "Code copied")) {
+    if (await copyText(code.textContent ?? "", "Code copied", false)) {
       label.textContent = "Copied";
       button.dataset.copied = "";
       button.setAttribute("aria-label", "Code copied");

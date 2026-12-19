@@ -1920,7 +1920,7 @@ html:has(#doc-search[open]) {
 .search-footer kbd + kbd {
   margin-left: 0.3rem;
 }
-[data-copy-status]:not(:empty) {
+[data-copy-status][data-toast]:not(:empty) {
   position: fixed;
   z-index: 40;
   inset: auto auto max(1.25rem, env(safe-area-inset-bottom)) 50%;
