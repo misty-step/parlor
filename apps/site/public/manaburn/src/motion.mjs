@@ -197,11 +197,22 @@ function followSpring(state, motion, paint) {
   }
 }
 
+// Copy a choice's own icons and label into the ink so the selected pill shows
+// the same crisp content in inverse. Copies are decorative: no ids, no names.
+function mirror(button) {
+  const span = document.createElement('span')
+  span.append(...[...button.childNodes].map((child) => child.cloneNode(true)))
+  for (const node of span.querySelectorAll('[id]')) node.removeAttribute('id')
+  for (const node of span.querySelectorAll('svg, img')) node.setAttribute('aria-hidden', 'true')
+  return span
+}
+
 /**
  * Wire any `.mb-segment` (2, 3, or N buttons) with an interruptible 240Hz
- * spring selection capsule (`.mb-segment-ink`) that mirrors labels cleanly,
- * follows corner radius from sharp (0px) through pill, supports keyboard
- * navigation, and shifts to a calm opacity settle under reduced motion.
+ * spring selection capsule (`.mb-segment-ink`) that mirrors each choice's
+ * label and icons, measures variable widths (and wrapped rows), follows corner
+ * radius from sharp (0px) through pill, supports keyboard navigation, and
+ * shifts to a calm opacity settle under reduced motion.
  */
 export function mountSegment(container, {
   spring: initialSpring = DEFAULT_SPRING,
@@ -219,17 +230,16 @@ export function mountSegment(container, {
     ink = document.createElement('div')
     ink.className = 'mb-segment-ink'
     ink.setAttribute('aria-hidden', 'true')
-    for (const btn of buttons) {
-      const span = document.createElement('span')
-      span.textContent = btn.textContent
-      ink.append(span)
-    }
+    for (const btn of buttons) ink.append(mirror(btn))
     container.append(ink)
     createdInk = true
   }
 
   const motion = reducedMotion()
   const pin = pinFrame(ink)
+  // Each copy is pinned over its button, so consumer padding, widths or
+  // wrapping on the buttons alone can never misalign the inverse label.
+  const copies = ink.children.length === buttons.length ? [...ink.children].map((copy) => ({ copy, pin: pinFrame(copy) })) : []
   const isTablist = container.getAttribute('role') === 'tablist' || buttons.some((b) => b.getAttribute('role') === 'tab')
 
   const readSelected = () => {
@@ -242,9 +252,23 @@ export function mountSegment(container, {
     return byPressed >= 0 ? byPressed : 0
   }
 
+  // Rows are measured with the widths, so a wrapped bar keeps the pill on the
+  // chosen button's line while the spring carries it across.
+  let rows = buttons.map(() => ({ top: 0, bottom: 0 }))
   const measure = () => {
     if (container.offsetParent === null || !ink.offsetWidth) return null
     const base = ink.offsetLeft
+    const height = ink.offsetHeight
+    rows = buttons.map((b) => {
+      const top = Math.max(0, b.offsetTop - ink.offsetTop)
+      return { top, bottom: Math.max(0, height - top - b.offsetHeight) }
+    })
+    container.toggleAttribute('data-wrapped', rows.some((row) => row.top > 1))
+    if (copies.length) ink.setAttribute('data-measured', '')
+    copies.forEach(({ pin: frame }, i) => {
+      const b = buttons[i]
+      frame.set({ transform: `translate(${b.offsetLeft - base}px, ${rows[i].top}px)`, width: b.offsetWidth + 'px', height: b.offsetHeight + 'px' })
+    })
     return buttons.map((b) => ({ left: b.offsetLeft - base, width: b.offsetWidth }))
   }
 
@@ -252,8 +276,10 @@ export function mountSegment(container, {
   let fadeAnim
 
   const clipFor = (snap) => {
-    const radius = getComputedStyle(ink).borderTopLeftRadius || '9999px'
-    return `inset(0 ${snap.right.toFixed(2)}px 0 ${snap.left.toFixed(2)}px round ${radius})`
+    // The chosen button owns the pill's corners; a wrapped ink layer is square.
+    const radius = getComputedStyle(buttons[snap.index] ?? ink).borderTopLeftRadius || '9999px'
+    const row = rows[snap.index] ?? { top: 0, bottom: 0 }
+    return `inset(${row.top}px ${snap.right.toFixed(2)}px ${row.bottom}px ${snap.left.toFixed(2)}px round ${radius})`
   }
 
   const follower = followSpring(state, motion, (frame) => {
@@ -340,6 +366,9 @@ export function mountSegment(container, {
       follower.destroy()
       fadeAnim?.cancel()
       pin.clear()
+      copies.forEach(({ pin: frame }) => frame.clear())
+      ink.removeAttribute('data-measured')
+      container.removeAttribute('data-wrapped')
       ro?.disconnect()
       if (manageSelection) {
         container.removeEventListener('click', onClick)

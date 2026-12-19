@@ -82,3 +82,62 @@ export function mountRouteShell(panel) {
   }
   return { show, destroy() { revision++; stop(); media.removeEventListener('change', stop) } }
 }
+
+/**
+ * Collapse a navigation rail to its icons and back. CSS owns every frame of
+ * the width change; this only keeps data-collapsed, aria-expanded and the
+ * reader's remembered choice in step, and marks data-rail-moving while the
+ * width travels so labels clip and fade in place instead of reflowing.
+ * Transitions start with the first change after mount, so a remembered
+ * collapsed rail never animates on load. The toggle keeps one home in both
+ * states (navigation.css anchors it as the rail's last row in the icon
+ * column); an icon-only toggle is named "Collapse <name>" or "Expand <name>"
+ * here so it is never an unlabeled button.
+ */
+export function mountRail(rail, toggle, { storageKey, collapsed, onChange, name = 'navigation' } = {}) {
+  const controller = new AbortController()
+  const { signal } = controller
+  const remembered = () => { try { return storageKey ? localStorage.getItem(storageKey) : null } catch { return null } }
+  const saved = remembered()
+  let state = saved === 'true' || saved === 'false' ? saved === 'true'
+    : collapsed ?? rail.getAttribute('data-collapsed') === 'true'
+  // Settled once no size transition is left on the rail itself (browsers
+  // report inline-size by its physical name). Reversing mid-flight cancels
+  // one transition and starts the next, so the rail stays moving.
+  const sizes = ['inline-size', 'width', 'block-size', 'height']
+  const settle = event => {
+    if (event && event.target !== rail) return
+    if (!rail.getAnimations?.().some(a => sizes.includes(a.transitionProperty))) rail.removeAttribute('data-rail-moving')
+  }
+  // Only name a toggle that shows no words and was not named by its app.
+  const naming = !toggle.textContent?.trim() && !toggle.getAttribute('aria-label')
+  function set(next, initial = false) {
+    state = !!next
+    if (!initial) rail.setAttribute('data-rail-live', ''), rail.setAttribute('data-rail-moving', '')
+    rail.setAttribute('data-collapsed', String(state))
+    toggle.setAttribute('aria-expanded', String(!state))
+    if (naming) toggle.setAttribute('aria-label', (state ? 'Expand ' : 'Collapse ') + name)
+    if (initial) return
+    settle()
+    if (storageKey) try { localStorage.setItem(storageKey, String(state)) } catch {}
+    onChange?.(state)
+  }
+  if (rail.id) toggle.setAttribute('aria-controls', rail.id)
+  toggle.addEventListener('click', () => set(!state), { signal })
+  rail.addEventListener('transitionend', settle, { signal })
+  rail.addEventListener('transitioncancel', settle, { signal })
+  set(state, true)
+  return {
+    collapse: () => set(true),
+    expand: () => set(false),
+    toggle: () => set(!state),
+    isCollapsed: () => state,
+    destroy() {
+      controller.abort()
+      rail.removeAttribute('data-rail-live')
+      rail.removeAttribute('data-rail-moving')
+      toggle.removeAttribute('aria-expanded')
+      if (naming) toggle.removeAttribute('aria-label')
+    },
+  }
+}

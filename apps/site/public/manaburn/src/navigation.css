@@ -65,3 +65,132 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 @keyframes mb-layer { from { opacity: 0; translate: 40px; } }
 @keyframes mb-arrive { from { opacity: 0; translate: var(--mb-travel); } }
 @keyframes mb-depart { to { opacity: 0; translate: calc(-1 * var(--mb-travel)); } }
+
+/* Collapsible rail (mountRail). Icons hold their position; the rail's width
+   moves and everything wider than an icon stays laid out at its open size.
+   While data-rail-moving is set the rail clips its own edge, so labels and
+   wide controls slide under it and fade in step instead of wrapping,
+   squeezing or ellipsizing mid-flight. Collapsed labels stay in the
+   accessibility tree and appear as a chip beside the icon on hover or
+   keyboard focus once the rail has settled. */
+.mb-rail {
+  --mb-rail-width: 15rem;
+  --mb-rail-collapsed: calc(var(--mb-tap) + 2 * var(--mb-rail-pad));
+  --mb-rail-pad: 10px;
+  --mb-rail-icon: 20px;
+  --mb-rail-time: 340ms;
+  --mb-rail-ease: linear(0, .32 10%, .62 22%, .86 38%, .98 55%, 1.012 70%, 1.004 85%, 1);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: none;
+  inline-size: var(--mb-rail-width);
+  padding: var(--mb-rail-pad);
+  color: var(--mb-ink);
+}
+.mb-rail[data-collapsed='true'] { inline-size: var(--mb-rail-collapsed); }
+.mb-rail[data-rail-moving] { overflow-x: clip; }
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--mb-tap);
+  padding: 0 calc((var(--mb-tap) - var(--mb-rail-icon)) / 2);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: 500 .9375rem/1.2 var(--mb-sans);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  /* clip, not hidden: a row must never scroll, or find-in-page or a
+     scrolled-into-view label would slide its icon out of the rail. */
+  overflow: clip;
+  cursor: pointer;
+}
+.mb-rail [hidden] { display: none; }
+/* The toggle has one home, open or closed: the rail's last row, in the
+   leading icon column. It never moves when the rail collapses and never
+   lands under the logo. Anything else that lives at the foot (a theme
+   switch, an account) goes in .mb-rail-foot above it; the foot stacks as a
+   column in both states, so nothing refolds around the toggle. */
+.mb-rail > :is(.mb-rail-foot, .mb-rail-toggle) { margin-block-start: auto; }
+.mb-rail > .mb-rail-foot ~ .mb-rail-toggle { margin-block-start: 0; }
+.mb-rail-foot { display: flex; flex-direction: column; gap: 2px; }
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle) > :is(svg, img, .mb-rail-icon) { inline-size: var(--mb-rail-icon); block-size: var(--mb-rail-icon); flex: none; }
+:where(.mb-rail) :is(.mb-rail-item, .mb-rail-toggle):hover { background: color-mix(in srgb, var(--mb-ink) 6%, transparent); }
+.mb-rail-item:is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
+  background: var(--mb-surface);
+  color: var(--mb-accent-text);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
+}
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle):focus-visible { outline-offset: -2px; }
+/* One active cue: the tile and its coloured icon. Collapsed and settled, the
+   row is the icon's own square with the icon dead centre; trailing markers
+   (dots, counts, badges) belong to the open rail and leave with the label. */
+.mb-rail[data-collapsed='true'] .mb-rail-item::after { content: none; }
+/* The icon never moves (its row padding centres a --mb-rail-icon square in
+   --mb-tap); once settled the row is exactly that square, even when a rail
+   border trims the content box, so the active tile sits square on the icon. */
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item { inline-size: var(--mb-tap); }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item > .mb-rail-label { position: absolute; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item > :not(:first-child, .mb-rail-label) { display: none; }
+.mb-rail-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Mid-flight the row edge cuts the label cleanly; no ellipsis creeping in. */
+.mb-rail[data-rail-moving] .mb-rail-label { text-overflow: clip; }
+/* A wide control keeps its open width while the rail moves, so it is clipped, never squeezed. */
+.mb-rail[data-rail-moving] .mb-rail-wide:not(.mb-rail-label *) {
+  flex: none;
+  min-inline-size: calc(var(--mb-rail-width) - 2 * var(--mb-rail-pad));
+  white-space: nowrap;
+}
+.mb-rail[data-collapsed='true'] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) { opacity: 0; translate: -4px 0; }
+.mb-rail-toggle > svg { transition: rotate var(--mb-rail-time) var(--mb-rail-ease); }
+.mb-rail-toggle[aria-expanded='false'] > svg { rotate: 180deg; }
+/* Swap wide and narrow forms only at the ends of the motion: the wide form
+   rides the whole collapse out, the narrow form leaves as expansion starts. */
+.mb-rail:not([data-collapsed='true']) .mb-rail-narrow,
+.mb-rail[data-collapsed='true'][data-rail-moving] .mb-rail-narrow,
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-wide { display: none; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:hover, :focus-visible) { overflow: visible; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:hover, :focus-visible) .mb-rail-label {
+  position: absolute;
+  inset-inline-start: calc(100% + 8px);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  z-index: 3;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+  font: 500 .8125rem/1.2 var(--mb-sans);
+  opacity: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mb-rail[data-rail-live] { transition: inline-size var(--mb-rail-time) var(--mb-rail-ease); }
+  /* Opening: labels arrive once the rail has room for them. Closing: they leave first. */
+  .mb-rail[data-rail-live] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) {
+    transition: opacity calc(var(--mb-rail-time) * .6) var(--mb-ease-out) calc(var(--mb-rail-time) * .3),
+      translate calc(var(--mb-rail-time) * .6) var(--mb-ease-out) calc(var(--mb-rail-time) * .3);
+  }
+  .mb-rail[data-rail-live][data-collapsed='true'] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) {
+    transition: opacity calc(var(--mb-rail-time) * .4) var(--mb-ease-out), translate calc(var(--mb-rail-time) * .4) var(--mb-ease-out);
+  }
+  .mb-rail[data-rail-live] .mb-rail-narrow:not(.mb-rail-label *) { transition: opacity 160ms var(--mb-ease-out); }
+  @starting-style {
+    .mb-rail[data-rail-live] .mb-rail-wide:not(.mb-rail-label *) { opacity: 0; translate: -4px 0; }
+    .mb-rail[data-rail-live] .mb-rail-narrow:not(.mb-rail-label *) { opacity: 0; }
+  }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus-visible .mb-rail-label { transition: opacity 120ms var(--mb-ease-out); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-rail, .mb-rail *, .mb-rail-toggle > svg { transition: none; }
+}

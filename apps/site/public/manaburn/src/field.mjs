@@ -7,9 +7,8 @@ import { snapSpring, spring, stepSpring } from './springs.mjs'
  *   0. organic  — original Studio drifting metaballs, lens swell & circular ripples
  *   1. currents — curl-noise ink streamlines, velocity-driven wake swirl & vortex eddies
  *   2. caustics — Voronoi ridge optical caustics, gravitational tethers & shock fission
- *   3. flock    — distant wings and a low sun
- *   4. bloom   — layered petals and unfurling ink
- *   5. cinders  — updrafts of ash, crosswind & ballistic sparks
+ *   3. bloom   — layered petals and unfurling ink
+ *   4. cinders  — updrafts of ash, crosswind & ballistic sparks
  *
  * Palette (paper or slate) and behavior are independent: any change sweeps a
  * dithered seam from the control that triggered it and can be interrupted mid-sweep.
@@ -19,7 +18,7 @@ import { snapSpring, spring, stepSpring } from './springs.mjs'
  * motion. Without WebGL2 the CSS halftone shows through.
  */
 
-export const FIELD_FORMS = Object.freeze(['organic', 'currents', 'caustics', 'flock', 'bloom', 'cinders'])
+export const FIELD_FORMS = Object.freeze(['organic', 'currents', 'caustics', 'bloom', 'cinders'])
 export const FIELD_TEXTURES = Object.freeze(['halftone', 'still', 'dots', 'hatch', 'off'])
 
 export const FIELD_BEHAVIORS = Object.freeze({
@@ -50,18 +49,9 @@ export const FIELD_BEHAVIORS = Object.freeze({
     poke: 'Faceted shock-front scatter and re-heal',
     summary: 'Luminous optical caustic ridges that gather toward the pointer and fracture then re-coalesce on poke.',
   }),
-  flock: Object.freeze({
-    id: 'flock',
-    index: 3,
-    label: 'Flock',
-    motion: 'Wings beat in loose formation',
-    pointer: 'Birds veer away from the pointer',
-    poke: 'Startle the flock into flight',
-    summary: 'A flight of swifts crosses the sun. Move among them or tap to scatter the flock.',
-  }),
   bloom: Object.freeze({
     id: 'bloom',
-    index: 4,
+    index: 3,
     label: 'Bloom',
     motion: 'Interleaved petals unfurl',
     pointer: 'Petals turn toward the pointer',
@@ -70,7 +60,7 @@ export const FIELD_BEHAVIORS = Object.freeze({
   }),
   cinders: Object.freeze({
     id: 'cinders',
-    index: 5,
+    index: 4,
     label: 'Cinders',
     motion: 'Sparks rise through layers of ash',
     pointer: 'A crosswind bends the trails',
@@ -79,9 +69,12 @@ export const FIELD_BEHAVIORS = Object.freeze({
   }),
 })
 
-export const fieldName = name => name === 'dunes' ? 'flock' : name === 'orbits' ? 'bloom' : name
+export const fieldName = name => name === 'orbits' ? 'bloom' : name
 const FORM_INDEX = Object.fromEntries(FIELD_FORMS.map((name, index) => [name, index]))
-const formIndexOf = (name) => (Object.hasOwn(FORM_INDEX, name) ? FORM_INDEX[name] : 0)
+const formIndexOf = (name) => {
+  if (!Object.hasOwn(FORM_INDEX, name)) throw new RangeError('Unknown field form: ' + name)
+  return FORM_INDEX[name]
+}
 
 const VS = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
@@ -193,35 +186,6 @@ vec2 caustics(vec2 p,float t){
  float ac=clamp(glint*.72,0.,1.);
  return vec2(v,ac);}
 
-// A travelling grid keeps neighbours together. Each cell holds one pair
-// of curved wings, with a slower and finer flight in the distance.
-vec2 flock(vec2 p,float t){
- vec2 sun=p-vec2(.69*uAsp,.59);
- float disc=1.-smoothstep(.178,.189,length(sun));
- vec2 d=p-uPtr;
- p-=d*min(1.,uPres)*exp(-12.*dot(d,d)/(uLensR*uLensR));
- for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
-  d=p-R.xy;
-  p.y-=.32*uRipS*sin(min(3.14,2.2*R.z))*exp(-5.*dot(d,d)/(uRipR*uRipR));}
- float birds=0.;
- for(int i=0;i<2;i++){
-  float depth=float(i);
-  float scale=(2.25+depth*1.7)*(.75+.05*uCount);
-  float x=(p.x-t*(.095-.043*depth))*scale;
-  float column=floor(x);
-  vec2 seed=h22(vec2(column,depth+.31));
-  // Sample the flight path once per bird to keep the wings unsheared.
-  float center=(column+.5)/scale;
-  float y=.47+.20*sin(3.6*center+depth*3.1+.27*t)+.12*(seed.y-.5);
-  float across=fract(x)-.5-.18*(seed.x-.5);
-  float wing=abs(across)/(.26+.11*seed.x);
-  float flap=sin(3.6*t+seed.y*6.);
-  float bow=wing*(.48+.16*flap-.27*wing)+across*(seed.x-.5)*.27;
-  float line=abs((p.y-y)*scale-bow);
-  float body=(1.-smoothstep(.72,1.,wing))*(1.-smoothstep(.012,.075,line));
-  birds=max(birds,body*(1.58-.42*depth));}
- return vec2(birds,disc*(.53+.36*sun.y)*(1.-smoothstep(.1,.6,birds)));}
-
 // Nested whorls with staggered tips and fine folds down each petal.
 vec2 flower(vec2 q,float phase){
  float r=length(q),a=atan(q.y,q.x+.00001);
@@ -280,8 +244,7 @@ vec2 evalForm(int id,vec2 p,float t,float rp,out float isSec){
  if(id==0)return organic(p,t,rp);
  if(id==1)return currents(p,t);
  if(id==2)return caustics(p,t);
- if(id==3)return flock(p,t);
- if(id==4)return bloom(p,t);
+ if(id==3)return bloom(p,t);
  return cinders(p,t);}
 
 void main(){
@@ -690,8 +653,9 @@ export function mountField(
     sweep(st.formFollows ? defaultFormForPalette(pal) : target().form, pal, origin)
   }
   function setForm(to, origin = null) {
+    const form = formIndexOf(fieldName(to))
     st.formFollows = false
-    sweep(formIndexOf(fieldName(to)), target().pal, origin)
+    sweep(form, target().pal, origin)
   }
 
   function poke(x, y) {
