@@ -1,7 +1,13 @@
 // The static asset binding can return a whole MP4 even for a byte-range request.
 // Native players need single ranges to scrub, and some probe bytes 0-1 on open.
 export async function filmResponse(request: Request, asset: Response): Promise<Response> {
-  if (asset.status !== 200 || !asset.body || request.method !== "GET") return asset;
+  if (asset.status !== 200) return asset;
+  if (request.method === "HEAD") {
+    const headers = new Headers(asset.headers);
+    headers.set("Accept-Ranges", "bytes");
+    return new Response(null, { status: 200, headers });
+  }
+  if (!asset.body || request.method !== "GET") return asset;
   const headers = new Headers(asset.headers);
   headers.set("Accept-Ranges", "bytes");
   const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get("Range") ?? "");

@@ -922,13 +922,14 @@ summary:focus-visible {
 .join-symbol span {
   display: grid;
   place-items: center;
-  width: 1.85rem;
-  height: 2.15rem;
+  width: 1.9rem;
+  height: 2.2rem;
+  border: 1px solid light-dark(transparent, #445370);
   border-radius: 0.4rem;
-  background: var(--felt);
-  box-shadow: var(--tile-edge) var(--felt-deep);
-  color: #ffffff;
-  font: 600 0.95rem/1 var(--body);
+  background: light-dark(var(--felt), #242f46);
+  box-shadow: var(--tile-edge) light-dark(var(--felt-deep), #090d14);
+  color: light-dark(#ffffff, #f2eee4);
+  font: 600 0.95rem/1 var(--mono);
   transition: transform 360ms var(--ease-spring);
 }
 
@@ -1008,9 +1009,10 @@ summary:focus-visible {
 }
 
 .rematch-symbol span:last-child {
-  background: var(--felt);
-  color: #ffffff;
-  box-shadow: var(--tile-edge) var(--felt-deep);
+  border: 1px solid light-dark(transparent, #445370);
+  background: light-dark(var(--felt), #242f46);
+  color: light-dark(#ffffff, #f2eee4);
+  box-shadow: var(--tile-edge) light-dark(var(--felt-deep), #090d14);
 }
 
 .rematch-symbol svg {
@@ -1507,12 +1509,13 @@ summary:focus-visible {
 .path-symbol {
   width: 2.75rem;
   height: 2.75rem;
+  border: 1px solid light-dark(transparent, #445370);
   border-radius: 0.7rem;
   display: grid;
   place-items: center;
-  background: var(--felt);
-  box-shadow: var(--tile-edge) var(--felt-deep);
-  color: #ffffff;
+  background: light-dark(var(--felt), #242f46);
+  box-shadow: var(--tile-edge) light-dark(var(--felt-deep), #090d14);
+  color: light-dark(#ffffff, #f2eee4);
 }
 
 .start-path h3 {
@@ -1635,6 +1638,12 @@ summary:focus-visible {
 .agent-path .copy-button:hover {
   color: #ffffff;
   border-color: #53678c;
+}
+
+.agent-path .copy-button[data-copied] {
+  background: #1d4a3a;
+  color: #e8fff5;
+  border-color: #4db892;
 }
 
 .agent-path .text-link {
@@ -2330,7 +2339,7 @@ body .button-outline:focus {
 :is(.hero-actions, .showcase-actions, .start-path-actions).mb {
   background: transparent;
 }
-.mb .mb-pill:not(.mb-pill-secondary):hover {
+.mb .mb-pill:not(.mb-pill-secondary, .mb-pill-ghost, .mb-pill-accent):hover {
   background: var(--mb-accent-text);
 }
 .hero-section,

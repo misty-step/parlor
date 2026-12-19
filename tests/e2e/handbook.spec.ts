@@ -73,3 +73,47 @@ test("cold API links stay clear of the compact toolbar after reflow and reload",
       .toBeGreaterThan(108);
   }
 });
+
+test("wrapped CLI flags stay intact and copy confirmation stays legible at 390px in both themes", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("/docs/installation/");
+    const block = page.locator(".sample").first();
+    const expected = await block.locator("code").textContent();
+    const flagRects = await block
+      .locator(".cli-token")
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.textContent?.startsWith("--"))
+          .map((el) => ({ text: el.textContent, lines: el.getClientRects().length })),
+      );
+    expect(flagRects.length).toBeGreaterThan(5);
+    for (const flag of flagRects) {
+      expect(flag.lines, `CLI flag ${flag.text} should not split across lines`).toBe(1);
+    }
+
+    const copyBtn = block.locator(".sample-tools button").nth(1);
+    await expect(copyBtn).toHaveAccessibleName("Copy code");
+    await copyBtn.scrollIntoViewIfNeeded();
+    await copyBtn.hover();
+    await copyBtn.click();
+    await expect(copyBtn).toHaveAttribute("data-copied", "");
+    await expect(copyBtn).toHaveAccessibleName("Code copied");
+    await expect(copyBtn).toContainText("Copied");
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+
+    const colors = await copyBtn.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { fg: s.color, bg: s.backgroundColor };
+    });
+    expect(colors.fg).not.toBe(colors.bg);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+});

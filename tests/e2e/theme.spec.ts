@@ -78,10 +78,53 @@ test("an explicit preference follows the visitor to the guide and can return to 
   await toggle.click();
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-look", "dark");
-  await page.locator(".hero").getByRole("link", { name: "Run First Tap" }).click();
+  await page.locator(".hero").getByRole("link", { name: "Local quickstart" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-look", "dark");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-look", "light");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveAttribute("data-look", "dark");
+});
+
+test("dark mode PLAY tiles and copy confirmation maintain clear WCAG contrast", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const tileColors = await page
+    .locator(".join-symbol span")
+    .first()
+    .evaluate((el) => {
+      const style = getComputedStyle(el);
+      const section = getComputedStyle(el.closest("section")!);
+      return {
+        bg: style.backgroundColor,
+        fg: style.color,
+        borderColor: style.borderTopColor,
+        borderWidth: style.borderTopWidth,
+        sectionBg: section.backgroundColor,
+      };
+    });
+  expect(tileColors.borderWidth).not.toBe("0px");
+  expect(contrast(tileColors.fg, tileColors.bg)).toBeGreaterThanOrEqual(7);
+  expect(contrast(tileColors.borderColor, tileColors.sectionBg)).toBeGreaterThanOrEqual(2);
+
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("/docs/installation/");
+    const copyBtn = page.locator(".sample .sample-tools button").nth(1);
+    await copyBtn.hover();
+    await copyBtn.click();
+    await expect(copyBtn).toHaveAttribute("data-copied", "");
+    const { fg, bg } = await copyBtn.evaluate(async (el) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.all(el.getAnimations().map((animation) => animation.finished.catch(() => {})));
+      const s = getComputedStyle(el);
+      return { fg: s.color, bg: s.backgroundColor };
+    });
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  }
 });

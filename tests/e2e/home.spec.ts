@@ -24,13 +24,14 @@ test("explore a room, find the example and reach the games in the catalog", asyn
   await expect(code).toHaveAttribute("aria-label", dealt!);
 
   const gallery = page.locator("#in-the-wild");
+  await expect(gallery).not.toContainText("Double Take");
   for (const game of Object.values(catalog)) {
     for (const href of [game.href, game.source]) {
       await expect(gallery.locator(`a[href="${href}"]`)).toBeVisible();
     }
   }
-  await page.locator(".hero").getByRole("link", { name: "Run First Tap" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Run First Tap");
+  await page.locator(".hero").getByRole("link", { name: "Local quickstart" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Run First Tap locally");
 });
 
 for (const [width, height, cut] of [
@@ -44,7 +45,7 @@ for (const [width, height, cut] of [
     await page.setViewportSize({ width, height });
     const requests: string[] = [];
     page.on("request", (request) => {
-      if (request.url().endsWith(".mp4")) requests.push(request.url());
+      if (/\.(mp4|webm)$/.test(request.url())) requests.push(request.url());
     });
     await page.goto("http://127.0.0.1:4174/");
     expect(requests).toEqual([]);
@@ -57,7 +58,14 @@ for (const [width, height, cut] of [
     await expect(player).toBeInViewport({ ratio: 0.99 });
     await expect(player).toHaveAttribute("playsinline", "");
     await expect(player).toHaveAttribute("controls", "");
-    await expect(player).toHaveAttribute("src", new RegExp(`/whos-in-${cut}.mp4$`));
+    await expect(player).toHaveAttribute("poster", "/film/whos-in.webp");
+    await expect(player).toHaveAttribute("src", new RegExp(`/whos-in-${cut}\\.(mp4|webm)$`));
+    await expect
+      .poll(async () => player.evaluate((video: HTMLVideoElement) => video.readyState))
+      .toBeGreaterThanOrEqual(2);
+    await expect
+      .poll(async () => player.evaluate((video: HTMLVideoElement) => video.currentTime))
+      .toBeGreaterThan(0);
     await expect(film.getByRole("link", { name: "Read transcript" })).toBeVisible();
     const bounds = await player.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);

@@ -23,3 +23,24 @@ it.each([
   expect(response.headers.get("Content-Type")).toBe("video/mp4");
   expect(await response.text()).toBe(body);
 });
+
+it("advertises Accept-Ranges on HEAD requests and supports WebM byte ranges", async () => {
+  const head = await filmResponse(
+    new Request("https://parlor.mistystep.io/film/whos-in-wide.webm", { method: "HEAD" }),
+    new Response(null, { headers: { "Content-Length": "6", "Content-Type": "video/webm" } }),
+  );
+  expect(head.status).toBe(200);
+  expect(head.headers.get("Accept-Ranges")).toBe("bytes");
+  expect(head.headers.get("Content-Type")).toBe("video/webm");
+
+  const range = await filmResponse(
+    new Request("https://parlor.mistystep.io/film/whos-in-wide.webm", {
+      headers: { range: "bytes=0-3" },
+    }),
+    new Response("abcdef", { headers: { "Content-Length": "6", "Content-Type": "video/webm" } }),
+  );
+  expect(range.status).toBe(206);
+  expect(range.headers.get("Content-Range")).toBe("bytes 0-3/6");
+  expect(range.headers.get("Content-Type")).toBe("video/webm");
+  expect(await range.text()).toBe("abcd");
+});

@@ -66,7 +66,7 @@ import ExternalLink from "./ExternalLink.astro";
   }
   .shelf {
     --gap: clamp(1rem, 1.6vw, 1.4rem);
-    --columns: 5;
+    --columns: 4;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
@@ -109,14 +109,6 @@ import ExternalLink from "./ExternalLink.astro";
     --type: #0c3035;
     --motion: unfold;
     --tilt: 1.8deg;
-  }
-  [data-game="double-take"] {
-    --stock: #f8dce1;
-    --print: #16203a;
-    --stamp: #16203a;
-    --type: #fbebee;
-    --motion: chatter;
-    --tilt: -1.5deg;
   }
   .box {
     text-decoration: none;
@@ -197,12 +189,11 @@ import ExternalLink from "./ExternalLink.astro";
     text-decoration: underline;
     text-underline-offset: .2em;
   }
-  @media (max-width: 1070px) {
-    .shelf { --columns: 3; }
+  @media (max-width: 1020px) {
+    .shelf { --columns: 2; }
   }
   @media (max-width: 665px) {
-    .shelf { --columns: 2; }
-    .shelf-head { flex-direction: column-reverse; gap: .4rem; }
+    .shelf-head { flex-direction: column; gap: .35rem; }
   }
   @media (max-width: 440px) {
     .shelf { --columns: 1; row-gap: 1.2rem; }
@@ -216,10 +207,6 @@ import ExternalLink from "./ExternalLink.astro";
     h3 { grid-row: 1/3; border-radius: 0; align-self: stretch; }
     .back { height: 100%; mask-image: linear-gradient(90deg,black 84%,transparent); }
     .piece, .title { margin-block: auto; }
-    [data-game="double-take"] .back {
-      mask-image: none;
-      clip-path: polygon(0 0,100% 0,89% 56%,100% 100%,0 100%);
-    }
     p { padding: .85rem .7rem 0 .35rem; margin-bottom: .6rem; font-size: .925rem; }
     .box .play-game { justify-self: center; margin: 0 .25rem .8rem 0; }
     .credits { margin: .38rem .25rem 0; }
@@ -254,9 +241,5 @@ import ExternalLink from "./ExternalLink.astro";
   @keyframes unfold {
     47% { transform: rotate(9deg) scale(1.06); }
     100% { transform: rotate(5deg) scale(1.03); }
-  }
-  @keyframes chatter {
-    25%,75% { transform: rotate(-5deg); }
-    50% { transform: rotate(5deg); }
   }
 </style>

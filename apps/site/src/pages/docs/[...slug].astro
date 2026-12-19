@@ -78,23 +78,17 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
     </div>
     <main id="main" class="docs-main">
       <header class="doc-heading">
-        <div class="doc-bar">
-          <div class="mb-meta chapter">
-            <span>{entry.data.section}</span>
-            {String(current + 1).padStart(2, "0")} / {docs.length}
-          </div>
-          <div class="doc-tools mb">
-            <button type="button" class="copy-page-button mb-pill mb-pill-secondary" data-copy-page={`/docs/${entry.id}.md`} aria-label="Copy page as Markdown" hidden>
-              <Copy size={16} aria-hidden="true" />
-              <span data-copy-label>Copy page</span>
-            </button>
-            <a class="doc-markdown-link mb-pill mb-pill-ghost" href={`/docs/${entry.id}.md`}>
-              <FileCode size={16} aria-hidden="true" /> Markdown
-            </a>
-          </div>
-        </div>
         <h1 class="mb-display">{entry.data.title}</h1>
         <p class="doc-description">{entry.data.description}</p>
+        <div class="doc-tools mb">
+          <button type="button" class="copy-page-button mb-pill mb-pill-secondary" data-copy-page={`/docs/${entry.id}.md`} aria-label="Copy page as Markdown" hidden>
+            <Copy size={16} aria-hidden="true" />
+            <span data-copy-label>Copy page</span>
+          </button>
+          <a class="doc-markdown-link mb-pill mb-pill-ghost" href={`/docs/${entry.id}.md`}>
+            <FileCode size={16} aria-hidden="true" /> Markdown
+          </a>
+        </div>
       </header>
 
       <article class="prose"><Content /></article>

@@ -90,6 +90,35 @@ for (const table of document.querySelectorAll<HTMLTableElement>(".docs-main tabl
   table.dataset.stack = "";
 }
 
+function preserveCliTokens(block: HTMLPreElement) {
+  const code = block.querySelector("code");
+  if (!code) return;
+  const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node instanceof Text && node.data.trim()) textNodes.push(node);
+  }
+  for (const textNode of textNodes) {
+    const parts = textNode.data.split(/(\s+)/);
+    if (!parts.some((part) => part && !/^\s+$/.test(part) && part.length > 1)) continue;
+    const fragment = document.createDocumentFragment();
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        fragment.append(document.createTextNode(part));
+      } else {
+        const span = document.createElement("span");
+        // Keep short CLI flags and arguments intact when wrapping; allow only extra-long
+        // tokens (e.g. URLs or long env vars) to wrap internally so narrow screens never overflow.
+        span.className = part.length <= 28 ? "cli-token" : "cli-long";
+        span.textContent = part;
+        fragment.append(span);
+      }
+    }
+    textNode.replaceWith(fragment);
+  }
+}
+
 export function codePanel(block: HTMLPreElement, copy: HTMLButtonElement) {
   const sample = document.createElement("div");
   sample.className = "sample mb-card";
@@ -98,6 +127,7 @@ export function codePanel(block: HTMLPreElement, copy: HTMLButtonElement) {
   const language = document.createElement("span");
   language.className = "mb-meta";
   const lang = block.dataset.language;
+  if (lang === "sh") preserveCliTokens(block);
   language.textContent = lang === "sh" ? "Terminal" : (lang?.toUpperCase() ?? "Code");
   const wrap = document.createElement("button");
   wrap.type = "button";

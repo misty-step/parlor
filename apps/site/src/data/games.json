@@ -26,12 +26,5 @@
     "players": "2–12 players",
     "href": "https://chrondle.app/table",
     "source": "https://github.com/misty-step/chrondle"
-  },
-  "double-take": {
-    "name": "Double Take",
-    "pitch": "Write one line that’s both a wedding vow and a villain’s boast.",
-    "players": "2–8 players",
-    "href": "https://doubletake.mistystep.io",
-    "source": "https://github.com/misty-step/double-take"
   }
 }

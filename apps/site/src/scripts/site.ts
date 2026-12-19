@@ -5,6 +5,7 @@ import { reportDocsFailure } from "./errors";
 
 const copyStatus = document.querySelector<HTMLElement>("[data-copy-status]");
 const copyIconTemplate = document.querySelector<HTMLTemplateElement>("#copy-icon");
+const copyCheckIconTemplate = document.querySelector<HTMLTemplateElement>("#copy-check-icon");
 let dismiss: number | undefined;
 function announce(message: string) {
   if (!copyStatus) return;
@@ -34,15 +35,32 @@ for (const block of document.querySelectorAll<HTMLPreElement>(".prose pre, pre[d
   button.className = "copy-button";
   const label = document.createElement("span");
   label.textContent = "Copy";
+  let copyIcon: Element | null = null;
+  let checkIcon: Element | null = null;
   if (copyIconTemplate) {
-    button.append(copyIconTemplate.content.cloneNode(true));
+    const fragment = copyIconTemplate.content.cloneNode(true) as DocumentFragment;
+    copyIcon = fragment.firstElementChild;
+    button.append(fragment);
+  }
+  if (copyCheckIconTemplate) {
+    const fragment = copyCheckIconTemplate.content.cloneNode(true) as DocumentFragment;
+    checkIcon = fragment.firstElementChild;
+    if (checkIcon instanceof SVGElement || checkIcon instanceof HTMLElement) {
+      checkIcon.setAttribute("hidden", "");
+    }
+    button.append(fragment);
   }
   button.append(label);
   button.setAttribute("aria-label", "Copy code");
+  let resetTimer: number | undefined;
   button.addEventListener("click", async () => {
+    window.clearTimeout(resetTimer);
     if (await copyText(code.textContent ?? "", "Code copied")) {
       label.textContent = "Copied";
       button.dataset.copied = "";
+      button.setAttribute("aria-label", "Code copied");
+      copyIcon?.setAttribute("hidden", "");
+      checkIcon?.removeAttribute("hidden");
     } else {
       label.textContent = "Select code";
       const range = document.createRange();
@@ -50,10 +68,12 @@ for (const block of document.querySelectorAll<HTMLPreElement>(".prose pre, pre[d
       window.getSelection()?.removeAllRanges();
       window.getSelection()?.addRange(range);
     }
-    window.setTimeout(() => {
+    resetTimer = window.setTimeout(() => {
       label.textContent = "Copy";
       delete button.dataset.copied;
       button.setAttribute("aria-label", "Copy code");
+      copyIcon?.removeAttribute("hidden");
+      checkIcon?.setAttribute("hidden", "");
     }, 2500);
   });
   if (block.closest(".prose")) codePanel(block, button);

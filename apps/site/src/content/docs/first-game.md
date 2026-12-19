@@ -1,9 +1,11 @@
 ---
-title: Run First Tap
-description: Start a local Convex game, join from two browser profiles and race to tap first. The server picks the winner.
+title: Run First Tap locally
+description: Clone the repo, start a local Convex backend (no account required), and race two browser profiles.
 section: Start
 order: 14
 ---
+
+> **Want to play in your browser without local setup?** First Tap is a local repository quickstart using Node.js, pnpm, and a local Convex backend. To try Parlor live right away, [play one of the hosted games](/#in-the-wild) or test the [interactive room invitation](/#why-parlor).
 
 ## Before you start
 

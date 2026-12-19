@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, Copy } from "@lucide/astro";
+import { ArrowUpRight, Check, Copy } from "@lucide/astro";
 import "../styles/global.css";
 import Brand from "../components/Brand.astro";
 import ExternalLink from "../components/ExternalLink.astro";
@@ -91,6 +91,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </footer>
     <div class="sr-only" role="status" data-copy-status></div>
     <template id="copy-icon"><Copy size={15} stroke-width={1.75} aria-hidden="true" /></template>
+    <template id="copy-check-icon"><Check size={15} stroke-width={2} aria-hidden="true" /></template>
     <template id="external-link-icon"><ArrowUpRight size={14} stroke-width={1.75} class="external-link__icon" aria-hidden="true" /></template>
     <script src="../scripts/site.ts"></script>
   </body>

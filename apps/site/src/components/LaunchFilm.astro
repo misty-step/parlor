@@ -3,9 +3,18 @@ import { ArrowDown, Play, Image } from "@lucide/astro";
 
 const wide = "/film/whos-in-wide.mp4";
 const tall = "/film/whos-in-tall.mp4";
+const wideWebm = "/film/whos-in-wide.webm";
+const tallWebm = "/film/whos-in-tall.webm";
 ---
 <div class="ticket" id="film">
-  <a class="preview" href={wide} data-tall={tall} aria-label="Watch the Parlor film, Who’s in? 36 seconds">
+  <a
+    class="preview"
+    href={wide}
+    data-tall={tall}
+    data-wide-webm={wideWebm}
+    data-tall-webm={tallWebm}
+    aria-label="Watch the Parlor film, Who’s in? 36 seconds"
+  >
     <img src="/film/whos-in.webp" width="1440" height="810" alt="" fetchpriority="high" />
     <span class="stub">
       <span class="play"><Play size={20} fill="currentColor" aria-hidden="true" /></span>
@@ -19,7 +28,14 @@ const tall = "/film/whos-in-tall.mp4";
   </a>
 
   <div class="player" hidden>
-    <video controls playsinline preload="none" tabindex="0" aria-label="Parlor launch film, Who’s in?">
+    <video
+      controls
+      playsinline
+      preload="none"
+      poster="/film/whos-in.webp"
+      tabindex="0"
+      aria-label="Parlor launch film, Who’s in?"
+    >
       <track kind="captions" src="/film/whos-in.vtt" srclang="en" label="English" />
     </video>
     <p role="status" hidden>Can’t play the film? <a href={wide}>Open the video file</a></p>
@@ -91,6 +107,8 @@ const tall = "/film/whos-in-tall.mp4";
   .preview:focus-visible, video:focus-visible { outline-offset: -5px; }
   .ticket:has(.player:not([hidden])) {
     transform: none;
+    background: light-dark(#f8f3e6, var(--cream));
+    border-color: light-dark(#211d17, var(--line));
     scroll-margin-block: calc(var(--header-height) + 1rem) 1rem;
   }
   video {
@@ -98,10 +116,14 @@ const tall = "/film/whos-in-tall.mp4";
     width: 100%;
     aspect-ratio: 16/9;
     background: #151411;
+    object-fit: cover;
   }
   .ticket.tall { width: min(100%, max(17rem, (100svh - 12rem) * 9 / 16)); }
   .tall video { aspect-ratio: 9/16; max-height: max(12rem, 100svh - 11rem); }
   .controls {
+    background: light-dark(#f4e9d3, var(--cream));
+    color: light-dark(#211d17, var(--ink));
+    border-top-color: light-dark(#33241155, var(--line));
     font-size: clamp(.8125rem, 1.25vw, 1rem);
     justify-content: space-between;
     gap: .3rem;
@@ -118,10 +140,10 @@ const tall = "/film/whos-in-tall.mp4";
     background: none;
     justify-content: center;
     width: 2.75rem;
-    border: 1px solid #33241155;
+    border: 1px solid light-dark(#33241155, var(--line));
     border-radius: 50%;
     cursor: pointer;
   }
-  .controls :is(a, button):hover { color: #992812; }
-  .player p { margin: 1rem; }
+  .controls :is(a, button):hover { color: light-dark(#992812, var(--accent)); }
+  .player p { margin: 1rem; color: light-dark(#211d17, var(--ink)); }
 </style>

@@ -48,12 +48,11 @@ const { poppycock } = catalog;
       <div class="mb-field" data-mb-texture="dots" aria-hidden="true"></div>
       <div class="container hero">
         <div class="hero-copy">
-          <p class="overline mb-meta">Open-source multiplayer toolkit</p>
           <h1 class="mb-display" id="hero-title">Build a game<br/>for <em>one room.</em></h1>
-          <p class="hero-detail">Friends join on their phones with one code. Parlor handles the room, reconnects and rematches. You make the rules.</p>
+          <p class="hero-detail">An open-source multiplayer toolkit for phone-first games. Friends join with one code; Parlor handles the room, reconnects and rematches while you make the rules.</p>
           <div class="hero-actions mb">
             <a class="mb-pill" href="#in-the-wild">Find a game <ArrowRight size={16} aria-hidden="true" /></a>
-            <a class="mb-pill mb-pill-secondary" href="/docs/first-game/">Run First Tap</a>
+            <a class="mb-pill mb-pill-secondary" href="/docs/first-game/">Local quickstart</a>
           </div>
           <p class="hero-footnote">
             <a href="/license.txt">MIT license</a>
@@ -207,7 +206,6 @@ const { poppycock } = catalog;
           <figcaption class="showcase-caption">Try a round here. No room code required.</figcaption>
         </figure>
         <div class="showcase-copy">
-          <p class="section-kicker">A hand of Poppycock</p>
           <h2 id="showcase-title">Can you spot<br />the bluff?</h2>
           <p>In {poppycock.name}, friends write fake answers to a real question. Pick one to see who fooled you.</p>
           <p>Parlor tracks who’s playing. {poppycock.name} keeps the authors secret until the reveal.</p>
@@ -230,11 +228,11 @@ const { poppycock } = catalog;
             <span class="path-symbol" aria-hidden="true">
               <Play size={20} stroke-width={2} />
             </span>
-            <h3>Run First Tap</h3>
+            <h3>Run First Tap locally</h3>
             <p>
-              Two players race to tap a button. The first tap to reach the server wins.
+              Clone our two-player tap-race example and run it locally with an anonymous Convex backend—no account required.
             </p>
-            <ol class="path-steps" aria-label="What running First Tap involves">
+            <ol class="path-steps" aria-label="What running First Tap locally involves">
               <li>Install the checkout</li>
               <li>Start a Convex development backend</li>
               <li>Set up guest access and start the app</li>
@@ -242,7 +240,7 @@ const { poppycock } = catalog;
             </ol>
             <div class="start-path-actions mb">
               <a class="mb-pill" href="/docs/first-game/">
-                Run the example
+                Local quickstart
                 <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
               </a>
               <a class="path-secondary" href="/docs/installation/">Already have a game? Integrate Parlor.</a>

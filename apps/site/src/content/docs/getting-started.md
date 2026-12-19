@@ -7,7 +7,7 @@ order: 10
 
 ## Choose your path
 
-- [**Run First Tap** Bring two players into a room and race for the first tap.](/docs/first-game/)
+- [**Run First Tap locally** Clone the repo, start a local Convex backend, and race two browser profiles.](/docs/first-game/)
 - [**Install from source** Add Parlor to an existing React and Convex app.](/docs/installation/)
 - [**Build with an agent** Give Codex or Claude Code the skill and a game brief.](/docs/agents/)
 
