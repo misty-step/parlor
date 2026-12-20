@@ -62,9 +62,20 @@ function labelFor(select) {
 }
 
 /**
+ * MultiSelect retains the native multiple field, including repeated form
+ * entries. Click, Space and Enter toggle one row; Tab / Escape simply leave.
+ * Typing locates a row without changing the selection.
+ */
+export function mountMultiSelect(select, options) {
+  if (!select.multiple) throw new TypeError('MultiSelect requires a <select multiple>')
+  return mountSelect(select, options)
+}
+
+/**
  * mountSelect(select, { placement, onChange }) → { sync, open, close, destroy }
  */
-export function mountSelect(select, { placement = 'bottom-start', onChange } = {}) {
+export function mountSelect(select, { placement = 'bottom-start', onChange, placeholder = 'Choose options' } = {}) {
+  const multiple = select.multiple
   const doc = select.ownerDocument
   const life = new AbortController()
   const on = (target, type, fn, options = {}) => target.addEventListener(type, fn, { ...options, signal: life.signal })
@@ -100,6 +111,11 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
   for (const attr of ['aria-describedby', 'aria-required']) {
     if (select.hasAttribute(attr)) trigger.setAttribute(attr, select.getAttribute(attr))
   }
+  if (multiple) {
+    list.setAttribute('aria-multiselectable', 'true')
+    value.id = id + '-value'
+    trigger.setAttribute('aria-describedby', [trigger.getAttribute('aria-describedby'), value.id].filter(Boolean).join(' '))
+  }
   if (select.required) trigger.setAttribute('aria-required', 'true')
 
   select.classList.add('mb-select-native')
@@ -112,7 +128,8 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
   ;(wraps && named.element.parentNode ? named.element : trigger).after(list)
 
   let options = [], active = -1, buffer = '', bufferTimer
-  const disabled = i => options[i]?.disabled
+  const disabled = i => !options[i] || options[i].matches(':disabled')
+  const firstActive = () => !disabled(select.selectedIndex) ? select.selectedIndex : stepIndex(options.length, -1, 1, disabled)
   const labels = () => options.map(o => o.label)
 
   function render() {
@@ -130,7 +147,7 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
       const check = createIcon('check')
       check.classList.add('mb-listbox-check')
       row.append(text, check)
-      if (option.disabled) row.setAttribute('aria-disabled', 'true')
+      if (disabled(i)) row.setAttribute('aria-disabled', 'true')
       const parent = option.parentElement?.tagName === 'OPTGROUP' ? option.parentElement : null
       if (parent && parent !== group?.source) {
         const box = doc.createElement('div')
@@ -149,22 +166,30 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
       else rows.push(row)
     })
     list.replaceChildren(...rows)
+    if (layer.isOpen() && disabled(active)) active = firstActive()
     paint()
   }
 
   function paint() {
     const chosen = select.selectedIndex
     const option = options[chosen]
-    value.textContent = option ? option.label : ''
-    trigger.classList.toggle('mb-select-placeholder', !!option && option.value === '' && option.disabled)
+    if (multiple) {
+      const selected = [...select.selectedOptions]
+      value.textContent = selected.length > 1 ? selected.length + ' selected' : selected[0]?.label ?? placeholder
+      trigger.classList.toggle('mb-select-placeholder', !selected.length)
+    } else {
+      value.textContent = option ? option.label : ''
+      trigger.classList.toggle('mb-select-placeholder', !!option && option.value === '' && option.disabled)
+    }
     trigger.disabled = select.disabled
     // Validation set on the native select shows on the field.
-    if (select.hasAttribute('aria-invalid')) trigger.setAttribute('aria-invalid', select.getAttribute('aria-invalid'))
+    if (select.matches(':user-invalid')) trigger.setAttribute('aria-invalid', 'true')
+    else if (select.hasAttribute('aria-invalid')) trigger.setAttribute('aria-invalid', select.getAttribute('aria-invalid'))
     else trigger.removeAttribute('aria-invalid')
     if (select.disabled && layer.isOpen()) layer.close({ instant: true })
     for (const row of list.querySelectorAll('[role=option]')) {
       const i = Number(row.dataset.index)
-      row.setAttribute('aria-selected', String(i === chosen))
+      row.setAttribute('aria-selected', String(options[i].selected))
       row.toggleAttribute('data-active', i === active)
     }
     if (layer.isOpen() && options[active]) trigger.setAttribute('aria-activedescendant', list.id + '-' + active)
@@ -188,14 +213,15 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
 
   function choose(index) {
     if (index < 0 || disabled(index)) return
-    const changed = select.selectedIndex !== index
-    select.selectedIndex = index
+    const changed = multiple || select.selectedIndex !== index
+    if (multiple) options[index].selected = !options[index].selected
+    else select.selectedIndex = index
     active = index
     paint()
     if (!changed) return
     select.dispatchEvent(new Event('input', { bubbles: true }))
     select.dispatchEvent(new Event('change', { bubbles: true }))
-    onChange?.(select.value, index)
+    onChange?.(multiple ? [...select.selectedOptions].map(item => item.value) : select.value, index)
   }
 
   const width = pinFrame(list)
@@ -208,7 +234,7 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
     onToggle(open) {
       trigger.classList.toggle('mb-select-open', open)
       if (open) {
-        active = select.selectedIndex >= 0 && !disabled(select.selectedIndex) ? select.selectedIndex : stepIndex(options.length, -1, 1, disabled)
+        active = firstActive()
         paint()
         reveal()
       } else paint()
@@ -218,7 +244,7 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
   function openAt(index) {
     if (trigger.disabled) return
     layer.open()
-    if (index !== undefined) move(index)
+    if (index !== undefined && !disabled(index)) move(index)
   }
   function type(key) {
     clearTimeout(bufferTimer)
@@ -227,7 +253,8 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
     const from = layer.isOpen() ? active : select.selectedIndex
     const next = typeahead(labels(), buffer, from, disabled)
     if (next < 0) return
-    if (layer.isOpen()) move(next)
+    if (multiple) openAt(next)
+    else if (layer.isOpen()) move(next)
     else choose(next)
   }
 
@@ -238,7 +265,7 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
       event.preventDefault()
       return type(key)
     }
-    if (key === ' ' && buffer) {
+    if (key === ' ' && buffer && !multiple) {
       event.preventDefault()
       return type(' ')
     }
@@ -262,13 +289,19 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
       PageDown: () => stepIndex(options.length, active, 10, disabled),
       PageUp: () => stepIndex(options.length, active, -10, disabled),
     }[key]
+    if (multiple && (key === 'Enter' || key === ' ')) {
+      event.preventDefault()
+      buffer = ''
+      if (!event.repeat) choose(active)
+      return
+    }
     if (key === 'ArrowUp' && altKey || key === 'Enter' || key === ' ') {
       event.preventDefault()
-      choose(active)
+      if (!multiple) choose(active)
       return layer.close()
     }
     if (key === 'Tab') {
-      choose(active)
+      if (!multiple) choose(active)
       return layer.close()
     }
     if (to) {
@@ -291,7 +324,7 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
     const row = event.target.closest?.('[role=option]')
     if (!row || row.getAttribute('aria-disabled') === 'true') return
     choose(Number(row.dataset.index))
-    layer.close()
+    if (!multiple) layer.close()
     trigger.focus({ preventScroll: true })
   })
   // The label focuses the field; a click inside the list is the list's own.
@@ -300,9 +333,19 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
     event.preventDefault()
     if (!list.contains(event.target)) trigger.focus()
   })
+  on(select, 'invalid', event => {
+    event.preventDefault()
+    trigger.setAttribute('aria-invalid', 'true')
+    trigger.focus()
+  })
   on(select, 'change', paint)
   on(select, 'input', paint)
-  select.form && on(select.form, 'reset', () => queueMicrotask(paint))
+  // A click can checkpoint microtasks before the reset's default action.
+  let resetTimer
+  if (select.form) on(select.form, 'reset', () => {
+    clearTimeout(resetTimer)
+    resetTimer = setTimeout(paint, 0)
+  })
   const watch = typeof MutationObserver === 'function' ? new MutationObserver(() => render()) : null
   watch?.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'label', 'selected', 'aria-invalid'] })
   render()
@@ -315,6 +358,8 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
     close: () => layer.close(),
     isOpen: () => layer.isOpen(),
     destroy() {
+      clearTimeout(bufferTimer)
+      clearTimeout(resetTimer)
       watch?.disconnect()
       layer.destroy()
       width.clear()

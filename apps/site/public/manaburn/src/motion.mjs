@@ -236,11 +236,19 @@ export function mountSegment(container, {
   }
 
   const motion = reducedMotion()
+  const scroller = container.parentElement?.classList.contains('mb-segment-scroll') ? container.parentElement : null
   const pin = pinFrame(ink)
   // Each copy is pinned over its button, so consumer padding, widths or
   // wrapping on the buttons alone can never misalign the inverse label.
   const copies = ink.children.length === buttons.length ? [...ink.children].map((copy) => ({ copy, pin: pinFrame(copy) })) : []
   const isTablist = container.getAttribute('role') === 'tablist' || buttons.some((b) => b.getAttribute('role') === 'tab')
+
+  const syncScroll = () => {
+    if (!scroller) return
+    const max = scroller.scrollWidth - scroller.clientWidth
+    scroller.toggleAttribute('data-overflow-start', max > 6 && scroller.scrollLeft > 6)
+    scroller.toggleAttribute('data-overflow-end', max > 6 && scroller.scrollLeft < max - 6)
+  }
 
   const readSelected = () => {
     if (typeof getSelectedIndex === 'function') return getSelectedIndex()
@@ -302,6 +310,7 @@ export function mountSegment(container, {
 
   function sync(snap = false) {
     const boxes = measure()
+    syncScroll()
     if (!boxes) return
     state.resize(boxes)
     follower.render(state.select(readSelected(), { snap: snap || motion.matches }))
@@ -318,13 +327,18 @@ export function mountSegment(container, {
     applyDomSelection(idx)
     const instant = snap || motion.matches || keyboard
     follower.render(state.select(idx, { snap: instant }))
+    const chosen = buttons[state.inspect().index]
+    if (scroller && typeof chosen?.scrollIntoView === 'function') {
+      chosen.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: instant ? 'instant' : 'smooth' })
+      syncScroll()
+    }
     if (motion.matches && !snap && typeof ink.animate === 'function') {
       fadeAnim?.cancel()
       fadeAnim = ink.animate([{ opacity: 0.78 }, { opacity: 1 }], { duration: 130, easing: 'ease-out' })
     }
-    if (focus) buttons[state.inspect().index]?.focus()
+    if (focus) chosen?.focus()
     if (!silent && typeof onSelect === 'function') {
-      onSelect(state.inspect().index, { button: buttons[state.inspect().index], keyboard })
+      onSelect(state.inspect().index, { button: chosen, keyboard })
     }
   }
 
@@ -352,6 +366,11 @@ export function mountSegment(container, {
 
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => sync(true)) : null
   ro?.observe(container)
+  if (scroller) {
+    ro?.observe(scroller)
+    scroller.addEventListener('scroll', syncScroll, { passive: true })
+    scroller.addEventListener('scrollend', syncScroll, { passive: true })
+  }
   sync(true)
 
   return {
@@ -369,6 +388,12 @@ export function mountSegment(container, {
       copies.forEach(({ pin: frame }) => frame.clear())
       ink.removeAttribute('data-measured')
       container.removeAttribute('data-wrapped')
+      if (scroller) {
+        scroller.removeEventListener('scroll', syncScroll)
+        scroller.removeEventListener('scrollend', syncScroll)
+        scroller.removeAttribute('data-overflow-start')
+        scroller.removeAttribute('data-overflow-end')
+      }
       ro?.disconnect()
       if (manageSelection) {
         container.removeEventListener('click', onClick)

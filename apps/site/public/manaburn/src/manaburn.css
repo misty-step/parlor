@@ -82,6 +82,9 @@
   --mb-gap-groups: 16px;
   --mb-gap-sections: 24px;
   --mb-gap-regions: 40px;
+  --mb-card-padding: 16px;
+  --mb-quiet-inset: 16px;
+  --mb-optical-shift: .06em;
   --mb-inset-compact: 16px;
   --mb-inset-regular: 24px;
   --mb-inset-roomy: 32px;

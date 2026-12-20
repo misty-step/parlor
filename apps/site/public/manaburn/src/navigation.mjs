@@ -19,7 +19,15 @@ function mountLayer(trigger, panel, modal) {
   }
   if (!modal) panel.popover = 'auto'
   trigger.setAttribute('aria-controls', panel.id)
+  let dismissing = false
+  if (!modal) {
+    // Pressing a visible trigger light-dismisses an auto popover before click fires;
+    // remember it was open so the click toggles closed instead of reopening.
+    trigger.addEventListener('pointerdown', () => { dismissing = open() }, { signal })
+    trigger.addEventListener('keydown', () => { dismissing = false }, { signal })
+  }
   trigger.addEventListener('click', () => {
+    if (dismissing) { dismissing = false; return }
     if (open()) return close()
     if (modal) panel.showModal()
     else panel.showPopover({ source: trigger })

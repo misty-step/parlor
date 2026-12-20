@@ -1,0 +1,88 @@
+/* Pair with primitives.css and navigation.css. Keep the whole rail track,
+   even when only icons are visible. The adjacent page never moves. */
+.mb-rail-layout {
+  --mb-rail-width: 15rem;
+  display: grid;
+  grid-template-columns: min(var(--mb-rail-width), 50%) minmax(0, 1fr);
+  gap: var(--mb-gap-groups);
+}
+.mb-rail-layout > .mb-rail {
+  --mb-rail-width: inherit;
+  --mb-rail-pad: var(--mb-gap-siblings);
+  max-inline-size: 100%;
+}
+.mb-rail-layout > .mb-rail > .mb-rail-item { gap: var(--mb-gap-siblings); }
+.mb-listbox-option > span { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* Locking document scroll must not move any of the page's columns. */
+html:has(:is(.mb-drawer, .mb-modal)) { scrollbar-gutter: stable; }
+html:has(.mb-modal:modal) { overflow: hidden; }
+.mb-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(var(--mb-modal-width, 32rem), 100% - 2 * var(--mb-gap-groups));
+  block-size: min(var(--mb-modal-height, 26rem), 100dvh - 2 * var(--mb-gap-groups));
+  max-inline-size: none;
+  max-block-size: none;
+  padding: var(--mb-gap-groups);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-drawer-radius);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mb-modal[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-gap-groups);
+}
+.mb-modal::backdrop { background: rgb(6 7 9 / .48); }
+.mb-modal > :not(.mb-modal-body) { flex: none; }
+.mb-modal-body {
+  flex: 1;
+  min-block-size: min(5rem, 25dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  overflow-wrap: anywhere;
+}
+.mb-modal-body:focus-visible { outline-offset: -2px; }
+
+.mb-toast {
+  position: fixed;
+  z-index: 100;
+  inset-block-end: calc(var(--mb-gap-groups) + env(safe-area-inset-bottom));
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--mb-gap-groups));
+  display: flex;
+  align-items: center;
+  gap: var(--mb-gap-siblings);
+  background: var(--mb-ink);
+  color: var(--mb-canvas);
+  border-radius: var(--mb-card-radius);
+  overflow-wrap: anywhere;
+}
+/* Stay in the accessibility tree between announcements. */
+.mb-toast:not([data-visible]) { pointer-events: none; opacity: 0; }
+.mb-toast[data-visible] { padding: var(--mb-gap-label) var(--mb-gap-label) var(--mb-gap-label) var(--mb-gap-groups); }
+.mb-toast > button.mb-icon {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--mb-tap);
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--mb-pill-radius);
+}
+.mb-toast > button.mb-icon:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.mb-toast > button.mb-icon:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mb-toast[data-visible], .mb-modal[open] { animation: mb-control-arrive var(--mb-lift-time) var(--mb-ease-out); }
+  @keyframes mb-control-arrive { from { opacity: 0; translate: 0 var(--mb-gap-siblings); } }
+  .mb-badge { transition: color var(--mb-tint-time), background-color var(--mb-tint-time); }
+}
