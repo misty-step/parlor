@@ -45,6 +45,8 @@ async function appearance(page: Page, linkSelector: string) {
 for (const [path, link] of [
   ["/", ".text-link"],
   ["/docs/getting-started/", ".prose a:not(.heading-anchor)"],
+  ["/privacy/", ".prose a:not(.heading-anchor)"],
+  ["/terms/", ".prose a:not(.heading-anchor)"],
 ]) {
   test(`follows the system appearance on ${path}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });

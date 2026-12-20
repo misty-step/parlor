@@ -106,7 +106,9 @@ if (copyPage) {
   });
 }
 
-for (const menu of document.querySelectorAll<HTMLDetailsElement>(".mobile-menu")) {
+for (const menu of document.querySelectorAll<HTMLDetailsElement>(
+  ".mobile-menu, .legal-toc-mobile",
+)) {
   menu.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest("a")) menu.open = false;
   });

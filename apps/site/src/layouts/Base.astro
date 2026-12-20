@@ -85,6 +85,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </div>
       <div class="container footer-bottom site-frame">
         <span>© {new Date().getFullYear()} <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer" class="plain-ext-link">Misty Step</a></span>
+        <nav class="footer-legal" aria-label="Legal">
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/terms/">Terms of Service</a>
+        </nav>
         <a href="/llms.txt">Documentation for agents</a>
         <ExternalLink href={catalog.poppycock.href}>Try Poppycock</ExternalLink>
       </div>

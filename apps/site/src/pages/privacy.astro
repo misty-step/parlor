@@ -1,0 +1,150 @@
+---
+import LegalDocument from "../components/LegalDocument.astro";
+
+const sections = [
+  { id: "who-we-are", label: "Who operates this site" },
+  { id: "what-we-collect", label: "What we collect" },
+  { id: "how-we-use-it", label: "How we use information" },
+  { id: "service-providers", label: "Service providers & disclosure" },
+  { id: "retention-and-deletion", label: "Retention & 30-day deletion" },
+  { id: "external-links", label: "Showcase games & external links" },
+  { id: "changes", label: "Changes to this policy" },
+  { id: "contact", label: "Contact" },
+];
+
+const summary = [
+  {
+    term: "Zero user accounts",
+    detail:
+      "Parlor’s website is public documentation and a showcase. You never create an account, sign in, or submit a profile here.",
+  },
+  {
+    term: "No ad pixels or tracking analytics",
+    detail:
+      "We do not run advertising pixels, cross-site trackers, or third-party behavioral analytics on parlor.mistystep.io.",
+  },
+  {
+    term: "30-day deletion",
+    detail:
+      "Email hello@mistystep.io if you want personal information you have sent us removed, and we will delete it within 30 days.",
+  },
+];
+---
+<LegalDocument
+  title="Privacy Policy — Parlor"
+  description="How Misty Step handles information on parlor.mistystep.io: zero user accounts, no advertising pixels, and a 30-day deletion commitment via hello@mistystep.io."
+  heading="Privacy Policy"
+  lead="How Misty Step handles data on the Parlor documentation and showcase site — plainly and without boilerplate."
+  effectiveDate="December 20, 2026"
+  summary={summary}
+  sections={sections}
+  tools={[
+    { href: "/terms/", label: "Terms of Service", variant: "secondary" },
+    { href: "mailto:hello@mistystep.io", label: "hello@mistystep.io", variant: "ghost" },
+  ]}
+  sibling={{ href: "/terms/", label: "Terms of Service" }}
+>
+  <h2 id="who-we-are">1. Who operates this site</h2>
+  <p>
+    <strong>Parlor</strong> (<a href="https://parlor.mistystep.io/">parlor.mistystep.io</a>) is operated by
+    <strong>Misty Step</strong> as the public documentation, handbook, and showcase website for the Parlor
+    open-source multiplayer game framework. This Privacy Policy explains what information is processed when you
+    visit this website or contact us about it.
+  </p>
+
+  <h2 id="what-we-collect">2. What we collect — and what we don’t</h2>
+  <p>
+    This website is built to be read and explored without giving up personal information.
+  </p>
+  <ul>
+    <li>
+      <strong>No accounts, logins, or forms:</strong> You do not register, sign in, or submit a profile to read
+      the handbook, try the interactive room invitation or sample game demos, or watch the launch film.
+    </li>
+    <li>
+      <strong>No advertising pixels or behavioral tracking:</strong> We do not run advertising pixels, tracking
+      cookies, or third-party marketing or behavioral analytics on <code>parlor.mistystep.io</code>.
+    </li>
+    <li>
+      <strong>Theme preference stays on your device:</strong> If you switch between System, Light, and Dark
+      appearance, your browser saves that preference locally on your device so it carries across pages. That
+      setting is not sent to Misty Step.
+    </li>
+    <li>
+      <strong>Standard hosting and network logs:</strong> This site is delivered through Cloudflare. As with any
+      website, Cloudflare processes standard request information — such as your IP address, requested page,
+      browser user agent, and timestamp — to deliver content, cache assets, and protect the site against abuse.
+    </li>
+    <li>
+      <strong>Minimal documentation error notices:</strong> Only if documentation search or the copy-as-Markdown
+      feature fails to load in your browser, the page sends a stripped technical error notice to Sentry containing
+      just the static failure label and site version. Page URLs, cookies, referrers, stack traces, and user
+      identity are intentionally excluded.
+    </li>
+    <li>
+      <strong>Messages you choose to send us:</strong> If you email
+      <a href="mailto:hello@mistystep.io">hello@mistystep.io</a>, we receive your email address, name (if
+      included), and the contents of your message. If you open an issue or pull request on GitHub, that
+      information is public under GitHub’s own privacy policy.
+    </li>
+  </ul>
+
+  <h2 id="how-we-use-it">3. How we use information</h2>
+  <p>We use the limited information described above only to:</p>
+  <ul>
+    <li>Deliver, secure, and keep <code>parlor.mistystep.io</code> fast and available.</li>
+    <li>Notice and fix broken documentation search or Markdown loading issues.</li>
+    <li>Reply to questions, feedback, bug reports, or privacy requests sent to us.</li>
+    <li>Prevent abuse and comply with applicable legal obligations.</li>
+  </ul>
+  <p>
+    We do not sell your personal information, rent it, or share it for cross-context behavioral advertising.
+  </p>
+
+  <h2 id="service-providers">4. Service providers and disclosure</h2>
+  <p>
+    We rely on two infrastructure providers strictly to run this site: <strong>Cloudflare</strong> (edge
+    hosting, caching, and security) and <strong>Sentry</strong> (de-identified documentation load error notices
+    as described above).
+  </p>
+  <p>
+    We may also disclose information if required to do so by law or valid legal process, to protect the safety
+    and integrity of our services or users, or as part of a merger, acquisition, or transfer of business assets.
+  </p>
+
+  <h2 id="retention-and-deletion">5. Retention and 30-day deletion</h2>
+  <p>
+    Because <code>parlor.mistystep.io</code> has no user accounts, we do not maintain personal visitor profiles.
+    Routine Cloudflare network logs rotate automatically on short operational cycles.
+  </p>
+  <p>
+    If you have sent us personal information directly — such as an email to
+    <a href="mailto:hello@mistystep.io">hello@mistystep.io</a> — you can ask us to access, correct, or delete
+    it at any time by writing to <a href="mailto:hello@mistystep.io">hello@mistystep.io</a>. We will complete
+    verified deletion requests within <strong>30 days</strong>, except where retention is required by law.
+  </p>
+
+  <h2 id="external-links">6. Showcase games and external links</h2>
+  <p>
+    This site links to playable games built with Parlor (including Tripwire, Poppycock, Linejam, and Chrondle)
+    as well as external destinations such as GitHub, Convex, React, and
+    <a href="https://mistystep.io">mistystep.io</a>. Those games and websites are operated separately and are
+    governed by their own privacy policies.
+  </p>
+  <p>
+    This website is a general-audience developer documentation and showcase site. It is not directed to children
+    under 13, and we do not knowingly collect personal information from children under 13.
+  </p>
+
+  <h2 id="changes">7. Changes to this policy</h2>
+  <p>
+    If Parlor’s website features or data practices change, we will update this page and change the effective
+    date at the top. Revisions take effect when posted here.
+  </p>
+
+  <h2 id="contact">8. Contact</h2>
+  <p>
+    For privacy questions, data requests, or deletion requests, email Misty Step at
+    <a href="mailto:hello@mistystep.io">hello@mistystep.io</a>.
+  </p>
+</LegalDocument>

@@ -1,0 +1,145 @@
+---
+import LegalDocument from "../components/LegalDocument.astro";
+
+const sections = [
+  { id: "acceptance", label: "Acceptance of terms" },
+  { id: "open-source", label: "Open-source software license" },
+  { id: "acceptable-use", label: "Acceptable use" },
+  { id: "intellectual-property", label: "Intellectual property" },
+  { id: "external-links", label: "External links & games" },
+  { id: "disclaimers", label: "Disclaimers" },
+  { id: "liability", label: "Limitation of liability" },
+  { id: "governing-law", label: "Governing law" },
+  { id: "changes", label: "Changes to these terms" },
+  { id: "contact", label: "Contact" },
+];
+
+const summary = [
+  {
+    term: "MIT-licensed software",
+    detail:
+      "Parlor’s source code, packages, and examples are open source under the MIT License. These Terms govern the website and never restrict your MIT rights.",
+  },
+  {
+    term: "Public documentation & showcase",
+    detail:
+      "Browsing parlor.mistystep.io, reading the handbook, and trying the interactive examples is free and requires no account.",
+  },
+  {
+    term: "Tennessee law & direct contact",
+    detail:
+      "Operated by Misty Step under the laws of the State of Tennessee, USA. Reach us anytime at hello@mistystep.io.",
+  },
+];
+---
+<LegalDocument
+  title="Terms of Service — Parlor"
+  description="Terms of Service for parlor.mistystep.io, operated by Misty Step under Tennessee law, alongside Parlor's MIT open-source software license."
+  heading="Terms of Service"
+  lead="Plain-English rules for using the Parlor website, and how they sit alongside Parlor’s MIT open-source license."
+  effectiveDate="December 20, 2026"
+  summary={summary}
+  sections={sections}
+  tools={[
+    { href: "/privacy/", label: "Privacy Policy", variant: "secondary" },
+    { href: "/license.txt", label: "MIT License", variant: "ghost" },
+  ]}
+  sibling={{ href: "/privacy/", label: "Privacy Policy" }}
+>
+  <h2 id="acceptance">1. Acceptance of these terms</h2>
+  <p>
+    These Terms of Service (“Terms”) govern your access to and use of the Parlor website at
+    <a href="https://parlor.mistystep.io/">parlor.mistystep.io</a> (the “Site”), operated by
+    <strong>Misty Step</strong>. By accessing or using the Site, you agree to these Terms and to our
+    <a href="/privacy/">Privacy Policy</a>. If you do not agree, do not use the Site.
+  </p>
+
+  <h2 id="open-source">2. Open-source software license</h2>
+  <p>
+    Parlor is an open-source multiplayer game framework. Its source code, workspace packages, documentation
+    sources, and example applications in the
+    <a href="https://github.com/misty-step/parlor">Parlor repository</a> are licensed under the
+    <a href="/license.txt">MIT License</a>.
+  </p>
+  <p>
+    Nothing in these website Terms limits your rights to use, copy, modify, merge, publish, distribute,
+    sublicense, or sell copies of the Parlor software under the MIT License. If there is any conflict between
+    these Terms and the MIT License with respect to the Parlor software, the MIT License controls.
+  </p>
+
+  <h2 id="acceptable-use">3. Acceptable use</h2>
+  <p>
+    You may read and link to the Site, try the interactive demos, download the plain-text documentation and
+    brand mark, and evaluate Parlor for personal or commercial projects. You agree to use the Site only for
+    lawful purposes and not to:
+  </p>
+  <ul>
+    <li>Disrupt, overload, or interfere with the Site, its hosting infrastructure, or other visitors’ access.</li>
+    <li>Attempt unauthorized access to any server, worker, or system supporting the Site.</li>
+    <li>Use automated scraping or traffic in a way that degrades availability for others.</li>
+    <li>Misrepresent your affiliation with Misty Step or imply endorsement without permission.</li>
+  </ul>
+
+  <h2 id="intellectual-property">4. Intellectual property</h2>
+  <p>
+    Except for material explicitly licensed under the <a href="/license.txt">MIT License</a> or another
+    open-source license, the Site’s visual presentation, original illustrations, launch film, and the
+    <strong>Misty Step</strong> and <strong>Parlor</strong> names and marks belong to Misty Step or their
+    respective owners.
+  </p>
+  <p>
+    You may use the downloadable Parlor brand mark to reference Parlor accurately (for instance, crediting
+    Parlor in a game or guide), provided you do not alter the mark misleadingly or imply official endorsement.
+    Showcase games featured on the Site remain the property of their respective creators and repositories.
+  </p>
+
+  <h2 id="external-links">5. External links and showcase games</h2>
+  <p>
+    The Site links to playable showcase games (such as Tripwire, Poppycock, Linejam, and Chrondle), source
+    repositories on GitHub, and third-party tools including Convex and React. Misty Step does not control and is
+    not responsible for the availability, content, or terms of external websites or services.
+  </p>
+
+  <h2 id="disclaimers">6. Disclaimers</h2>
+  <p>
+    The Site, its documentation, and its interactive examples are provided on an <strong>“as is”</strong> and
+    <strong>“as available”</strong> basis. To the fullest extent permitted by applicable law, Misty Step
+    disclaims all warranties of any kind — express, implied, or statutory — including implied warranties of
+    merchantability, fitness for a particular purpose, accuracy, and non-infringement.
+  </p>
+  <p>
+    Misty Step does not warrant that the Site or its servers will be uninterrupted, error-free, or free of
+    harmful components. Your use of the Site is at your sole risk.
+  </p>
+
+  <h2 id="liability">7. Limitation of liability</h2>
+  <p>
+    To the fullest extent permitted by applicable law, Misty Step and its contributors will not be liable for
+    any indirect, incidental, special, consequential, or punitive damages, or for any loss of data, profits,
+    goodwill, or revenue, arising out of or relating to your use of or inability to use the Site.
+  </p>
+  <p>
+    Because this Site is offered free of charge, Misty Step’s total aggregate liability for any claim relating to
+    the Site or these Terms will not exceed $100 USD, or the minimum amount permitted by applicable law.
+  </p>
+
+  <h2 id="governing-law">8. Governing law</h2>
+  <p>
+    These Terms are governed by and construed in accordance with the laws of the
+    <strong>State of Tennessee, USA</strong>, without regard to its conflict-of-law provisions.
+  </p>
+
+  <h2 id="changes">9. Changes to these terms</h2>
+  <p>
+    We may revise these Terms from time to time by posting the updated version on this page and updating the
+    effective date at the top. For material changes, we will provide notice on this page before the changes take
+    effect where practical. Continued use of the Site after changes take effect constitutes acceptance of the
+    revised Terms.
+  </p>
+
+  <h2 id="contact">10. Contact</h2>
+  <p>
+    Questions about these Terms or Parlor can be sent to Misty Step at
+    <a href="mailto:hello@mistystep.io">hello@mistystep.io</a>.
+  </p>
+</LegalDocument>

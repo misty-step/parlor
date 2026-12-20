@@ -1,0 +1,348 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/docs.css";
+
+interface SectionLink {
+  id: string;
+  label: string;
+}
+
+interface SummaryItem {
+  term: string;
+  detail: string;
+}
+
+interface ToolLink {
+  href: string;
+  label: string;
+  variant?: "secondary" | "ghost";
+}
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  lead: string;
+  effectiveDate: string;
+  summary: SummaryItem[];
+  sections: SectionLink[];
+  tools: ToolLink[];
+  sibling: { href: string; label: string };
+}
+
+const {
+  title,
+  description,
+  heading,
+  lead,
+  effectiveDate,
+  summary,
+  sections,
+  tools,
+  sibling,
+} = Astro.props;
+---
+<Base title={title} description={description} isDocs>
+  <main id="main" class="legal-shell site-frame">
+    <div class="legal-main">
+      <header class="doc-heading">
+        <h1>{heading}</h1>
+        <p class="doc-description">{lead}</p>
+        <p class="legal-meta mb-meta">
+          <span>Operated by Misty Step</span>
+          <span class="legal-meta-sep" aria-hidden="true">·</span>
+          <span>Effective {effectiveDate}</span>
+        </p>
+        <div class="doc-tools mb">
+          {tools.map((tool) => (
+            <a
+              class:list={[
+                "mb-pill",
+                tool.variant === "ghost" ? "mb-pill-ghost" : "mb-pill-secondary",
+              ]}
+              href={tool.href}
+            >
+              {tool.label}
+            </a>
+          ))}
+        </div>
+      </header>
+
+      <details class="legal-toc-mobile">
+        <summary>Jump to a section</summary>
+        <nav aria-label="On this page">
+          {sections.map((section) => (
+            <a class="toc-link" href={`#${section.id}`}>{section.label}</a>
+          ))}
+        </nav>
+      </details>
+
+      <section class="legal-summary" aria-labelledby="at-a-glance">
+        <h2 id="at-a-glance" class="legal-summary-title">At a glance</h2>
+        <dl class="legal-summary-list">
+          {summary.map((item) => (
+            <div class="legal-summary-item">
+              <dt>{item.term}</dt>
+              <dd>{item.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <article class="prose legal-prose" aria-label={heading}>
+        <slot />
+      </article>
+
+      <div class="legal-see-also">
+        <span class="mb-meta">See also</span>
+        <nav aria-label="Related legal documents">
+          <a href={sibling.href}>{sibling.label}</a>
+          <a href="/license.txt">MIT License</a>
+          <a href="/">Back to Parlor</a>
+        </nav>
+      </div>
+    </div>
+
+    <aside class="legal-rail" aria-label="On this page">
+      <div class="legal-rail-sticky">
+        <span class="mb-meta">On this page</span>
+        <nav aria-label="Section links">
+          {sections.map((section) => (
+            <a class="toc-link" href={`#${section.id}`}>{section.label}</a>
+          ))}
+        </nav>
+      </div>
+    </aside>
+  </main>
+</Base>
+
+<style>
+  .legal-shell.site-frame {
+    width: min(64rem, 100% - 2 * var(--frame-gutter));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 44rem) 14rem;
+    column-gap: clamp(2rem, 4.5vw, 4.5rem);
+    justify-content: center;
+    align-items: start;
+    padding-block: var(--mb-gap-regions) 5rem;
+  }
+
+  .legal-main {
+    min-width: 0;
+  }
+
+  .legal-main .doc-tools .mb-pill-secondary {
+    background: var(--paper);
+  }
+
+  .legal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legal-summary {
+    margin: 0 0 2.25rem;
+    padding: 1.15rem 1.25rem;
+    border: var(--mb-hairline);
+    border-radius: var(--mb-card-radius);
+    background: var(--paper);
+  }
+
+  .legal-summary-title {
+    margin: 0 0 0.85rem;
+    font: 500 0.78rem/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .legal-summary-list {
+    margin: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .legal-summary-item {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .legal-summary-item dt {
+    font: 600 0.96rem/1.4 var(--body);
+    color: var(--ink);
+  }
+
+  .legal-summary-item dd {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .legal-prose :global(h2) {
+    font-size: clamp(1.85rem, 2.8vw, 2.3rem);
+    margin-top: 2.5rem;
+  }
+
+  .legal-prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .legal-see-also {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: var(--mb-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .legal-see-also .mb-meta {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .legal-see-also nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .legal-see-also a {
+    color: var(--accent);
+    font-size: 0.94rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .legal-see-also a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .legal-rail {
+    min-width: 0;
+  }
+
+  .legal-rail-sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    padding-top: 0.4rem;
+  }
+
+  .legal-rail-sticky .mb-meta {
+    display: block;
+    margin: 0 0 0.75rem 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .legal-rail-sticky nav {
+    margin-left: 0.65rem;
+    border-left: var(--mb-hairline);
+  }
+
+  .legal-rail-sticky a {
+    text-decoration: none;
+  }
+
+  .legal-rail-sticky a:hover {
+    color: var(--accent);
+  }
+
+  .legal-toc-mobile {
+    display: none;
+    margin: 0 0 1.5rem;
+    border: var(--mb-hairline);
+    border-radius: var(--mb-card-radius);
+    background: var(--paper);
+  }
+
+  .legal-toc-mobile summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--mb-tap, 44px);
+    padding: 0.5rem 1rem;
+    font: 500 0.92rem/1.3 var(--body);
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .legal-toc-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .legal-toc-mobile summary::after {
+    content: "+";
+    font: 400 1.1rem/1 var(--mono);
+    color: var(--muted);
+  }
+
+  .legal-toc-mobile[open] summary::after {
+    content: "−";
+    color: var(--accent);
+  }
+
+  .legal-toc-mobile nav {
+    padding: 0 0.75rem 0.75rem 1rem;
+    border-top: var(--mb-hairline);
+  }
+
+  .legal-toc-mobile .toc-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 0;
+    border-left: 0;
+    padding: 0.35rem 0;
+    text-decoration: none;
+  }
+
+  .legal-toc-mobile .toc-link:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 960px) {
+    .legal-shell.site-frame {
+      display: block;
+      max-width: 44rem;
+      padding-block: 2rem 3.5rem;
+    }
+
+    .legal-rail {
+      display: none;
+    }
+
+    .legal-toc-mobile {
+      display: block;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .legal-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+    }
+
+    .legal-meta-sep {
+      display: none;
+    }
+  }
+</style>
