@@ -21,7 +21,8 @@ interface ToolLink {
 interface Props {
   title: string;
   description: string;
-  heading: string;
+  headingLead: string;
+  headingEmphasis: string;
   lead: string;
   effectiveDate: string;
   summary: SummaryItem[];
@@ -33,7 +34,8 @@ interface Props {
 const {
   title,
   description,
-  heading,
+  headingLead,
+  headingEmphasis,
   lead,
   effectiveDate,
   summary,
@@ -41,12 +43,13 @@ const {
   tools,
   sibling,
 } = Astro.props;
+const heading = `${headingLead} ${headingEmphasis}`;
 ---
 <Base title={title} description={description} isDocs>
   <main id="main" class="legal-shell site-frame">
     <div class="legal-main">
-      <header class="doc-heading">
-        <h1>{heading}</h1>
+      <header class="doc-heading legal-heading">
+        <h1>{headingLead} <em>{headingEmphasis}</em></h1>
         <p class="doc-description">{lead}</p>
         <p class="legal-meta mb-meta">
           <span>Operated by Misty Step</span>
@@ -78,12 +81,23 @@ const {
       </details>
 
       <section class="legal-summary" aria-labelledby="at-a-glance">
-        <h2 id="at-a-glance" class="legal-summary-title">At a glance</h2>
+        <div class="legal-summary-head">
+          <h2 id="at-a-glance" class="legal-summary-title">At a glance</h2>
+          <span class="legal-seats" aria-hidden="true">
+            <span class="legal-seat"></span>
+            <span class="legal-seat legal-seat--accent"></span>
+            <span class="legal-seat"></span>
+            <span class="legal-seat"></span>
+          </span>
+        </div>
         <dl class="legal-summary-list">
-          {summary.map((item) => (
+          {summary.map((item, idx) => (
             <div class="legal-summary-item">
-              <dt>{item.term}</dt>
-              <dd>{item.detail}</dd>
+              <span class="legal-summary-num" aria-hidden="true">0{idx + 1}</span>
+              <div>
+                <dt>{item.term}</dt>
+                <dd>{item.detail}</dd>
+              </div>
             </div>
           ))}
         </dl>
@@ -136,6 +150,11 @@ const {
     background: var(--paper);
   }
 
+  .legal-heading h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
   .legal-meta {
     display: flex;
     flex-wrap: wrap;
@@ -147,35 +166,83 @@ const {
   }
 
   .legal-summary {
-    margin: 0 0 2.25rem;
-    padding: 1.15rem 1.25rem;
+    margin: 0 0 2.5rem;
+    padding: 1.25rem 1.35rem;
     border: var(--mb-hairline);
     border-radius: var(--mb-card-radius);
     background: var(--paper);
+    box-shadow: var(--tile-edge) color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+
+  .legal-summary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.95rem;
+    border-bottom: 1.5px dashed var(--line);
   }
 
   .legal-summary-title {
-    margin: 0 0 0.85rem;
+    margin: 0;
     font: 500 0.78rem/1.4 var(--mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--muted);
   }
 
+  .legal-seats {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 0.42rem);
+    gap: 0.24rem;
+  }
+
+  .legal-seat {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.75;
+  }
+
+  .legal-seat--accent {
+    background: var(--accent);
+    opacity: 1;
+  }
+
   .legal-summary-list {
     margin: 0;
     display: grid;
-    gap: 0.85rem;
+    gap: 0.95rem;
   }
 
   .legal-summary-item {
     display: grid;
-    gap: 0.2rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.25rem 0.9rem;
+    align-items: baseline;
+  }
+
+  .legal-summary-item + .legal-summary-item {
+    padding-top: 0.95rem;
+    border-top: 1px dashed var(--line);
+  }
+
+  .legal-summary-num {
+    font: 500 0.76rem/1.4 var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    padding: 0.12rem 0.42rem;
+    border-radius: 999px;
+    border: var(--mb-hairline);
+    background: var(--cream);
   }
 
   .legal-summary-item dt {
     font: 600 0.96rem/1.4 var(--body);
     color: var(--ink);
+    margin-bottom: 0.15rem;
   }
 
   .legal-summary-item dd {
