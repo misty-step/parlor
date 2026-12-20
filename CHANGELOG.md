@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/misty-step/parlor/compare/v1.4.0...v1.5.0) (2026-12-20)
+
+
+### Features
+
+* **site:** publish standalone Privacy Policy (`/privacy/`) and Terms of Service (`/terms/`) pages matching Parlor's Manaburn Light/Dark theme, linked from the site footer and sitemap ([b259836](https://github.com/misty-step/parlor/commit/b259836a9ed1943541f09065c58c7c1fe1734d67), [428b0ab](https://github.com/misty-step/parlor/commit/428b0abde30eb29f238f8c00f9c09e6b82d7f047))
+
 ## [1.4.0](https://github.com/misty-step/parlor/compare/v1.3.0...v1.4.0) (2026-12-19)
 
 
