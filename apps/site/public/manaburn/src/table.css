@@ -1,0 +1,532 @@
+/* Pair with manaburn.css and primitives.css.
+   Zero-dependency table behaviors styling: gliding sort headers, bounded
+   column resize handles with full-height live guide, shift-range selection,
+   gliding focus ring, and zero-jump row expansion. Full Light & Dark and
+   register parity via --mb-* tokens. */
+
+html:has(.mb-table-wrap) {
+  scrollbar-gutter: stable;
+}
+
+.mb-table-wrap {
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  overflow: hidden;
+}
+
+.mb-table-wrap[data-resizing='true'] {
+  user-select: none;
+  cursor: col-resize;
+}
+
+.mb-table-scroll {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mb-muted) 45%, transparent) transparent;
+}
+
+/* Edge affordance when horizontally scrollable on narrow viewports. */
+.mb-table-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  inline-size: 20px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  background: linear-gradient(to left, color-mix(in srgb, var(--mb-ink) 9%, transparent), transparent);
+  transition: opacity var(--mb-tint-time) var(--mb-ease-out);
+}
+.mb-table-wrap[data-scrolled-end]::after { opacity: 1; }
+
+.mb-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  text-align: start;
+  font: var(--mb-body-weight) calc(.875rem * var(--mb-type-scale) * var(--mb-body-scale))/1.4 var(--mb-sans);
+  font-variant-numeric: var(--mb-figures, tabular-nums);
+  color: var(--mb-ink);
+}
+
+.mb-table[data-mb-columns-locked='true'] {
+  table-layout: fixed;
+}
+
+/* Sticky opaque header with scroll-activated bottom rule/shadow. */
+.mb-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  padding: 0;
+  background: color-mix(in srgb, var(--mb-ink) 3.5%, var(--mb-surface));
+  color: var(--mb-muted);
+  font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.3 var(--mb-mono);
+  letter-spacing: .02em;
+  text-align: start;
+  white-space: nowrap;
+  border-block-end: var(--mb-hairline);
+  vertical-align: middle;
+}
+
+.mb-table thead th:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-end: 0;
+  inline-size: var(--mb-stroke);
+  background: color-mix(in srgb, var(--mb-ink) 10%, transparent);
+  pointer-events: none;
+}
+
+.mb-table-wrap[data-scrolled-y] .mb-table thead th {
+  box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--mb-ink) 26%, transparent);
+}
+
+.mb-table tbody tr.mb-table-row > :is(th, td)[data-align='end'],
+.mb-table tfoot td[data-align='end'] {
+  text-align: end;
+}
+
+.mb-table .mb-badge {
+  white-space: nowrap;
+}
+
+.mb-table thead th[data-align='end'] {
+  text-align: end;
+}
+
+.mb-table thead th[data-resizing-col='true'],
+.mb-table thead th:has(.mb-table-resizer:hover),
+.mb-table thead th:has(.mb-table-resizer:focus-visible) {
+  z-index: 5;
+}
+
+.mb-table thead th[data-resizing-col='true'] {
+  color: var(--mb-ink);
+  background: color-mix(in srgb, var(--mb-accent) 7%, var(--mb-surface));
+}
+
+/* Plain non-sortable header label padding. */
+.mb-table thead th > .mb-table-head-label {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--mb-tap);
+  padding: 0 var(--mb-space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sortable header button with rotating chevron indicator. */
+.mb .mb-table-sort,
+.mb-table-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-gap-siblings);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--mb-tap);
+  padding: 0 18px 0 var(--mb-space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table thead th[data-align='end'] .mb-table-sort {
+  flex-direction: row-reverse;
+  text-align: end;
+}
+
+.mb-table-sort-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mb-table-sort-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  opacity: .38;
+  transform: rotate(0deg);
+  transition: transform var(--mb-lift-time) var(--mb-ease-out), opacity var(--mb-tint-time) var(--mb-ease-out), color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table-sort-icon svg {
+  inline-size: 14px;
+  block-size: 14px;
+  display: block;
+}
+
+.mb-table thead th[aria-sort='ascending'] .mb-table-sort,
+.mb-table thead th[aria-sort='descending'] .mb-table-sort {
+  color: var(--mb-ink);
+}
+
+.mb-table thead th[aria-sort='ascending'] .mb-table-sort-icon {
+  opacity: 1;
+  color: var(--mb-accent-text);
+  transform: rotate(180deg);
+}
+
+.mb-table thead th[aria-sort='descending'] .mb-table-sort-icon {
+  opacity: 1;
+  color: var(--mb-accent-text);
+  transform: rotate(0deg);
+}
+
+.mb .mb-table-sort:focus-visible,
+.mb-table-sort:focus-visible {
+  outline: 2px solid var(--mb-accent);
+  outline-offset: -3px;
+}
+
+/* Column resize handle (10px hit area tucked inside the trailing edge so
+   sibling sticky headers never occlude its pointer target). */
+.mb .mb-table-resizer,
+.mb-table-resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 10px;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.mb-table-resizer::after {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-end: 1px;
+  inline-size: 2px;
+  border-radius: 9999px;
+  background: transparent;
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out), inset-block var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table-resizer:hover::after,
+.mb-table-resizer:focus-visible::after,
+.mb-table thead th[data-resizing-col='true'] .mb-table-resizer::after {
+  inset-block: 4px;
+  background: var(--mb-accent);
+}
+
+.mb .mb-table-resizer:focus-visible,
+.mb-table-resizer:focus-visible {
+  outline: none;
+}
+
+/* Full-height live vertical guide line during column resize. */
+.mb-table-guide {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  z-index: 6;
+  pointer-events: none;
+  background: var(--mb-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mb-accent) 24%, transparent);
+}
+
+.mb-table-guide[data-clamped] {
+  inline-size: 3px;
+  background: var(--mb-accent-text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mb-accent) 34%, transparent);
+}
+
+/* Data rows and cells. */
+.mb-table tbody tr.mb-table-row {
+  position: relative;
+  background: var(--mb-surface);
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table tbody tr.mb-table-row > :is(th, td) {
+  padding: 10px var(--mb-space-3);
+  border-block-end: var(--mb-hairline);
+  font-weight: inherit;
+  text-align: start;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mb-table[data-density='compact'] tbody tr.mb-table-row > :is(th, td) {
+  padding-block: 6px;
+}
+
+.mb-table tbody tr.mb-table-row[data-selected] {
+  background: color-mix(in srgb, var(--mb-accent) 9%, var(--mb-surface));
+}
+
+.mb-table tbody tr.mb-table-row[data-expanded='true'] {
+  background: color-mix(in srgb, var(--mb-ink) 3%, var(--mb-surface));
+}
+
+.mb-table tbody tr.mb-table-row[data-selected][data-expanded='true'] {
+  background: color-mix(in srgb, var(--mb-accent) 11%, var(--mb-surface));
+}
+
+.mb-table tbody tr.mb-table-row:focus {
+  outline: none;
+}
+
+/* Native fallback outline when the gliding spring ring is not active. */
+.mb-table-wrap:not([data-focus-ring-active]) .mb-table tbody tr.mb-table-row:focus-visible {
+  outline: 2px solid var(--mb-accent);
+  outline-offset: -2px;
+}
+
+/* Let the moving ring replace (not duplicate) the browser outline. */
+@media (forced-colors: none) {
+  .mb-table-wrap[data-focus-ring-active] tr.mb-table-row > :is(td, th):focus-visible {
+    outline: none;
+  }
+}
+
+.mb-table-sparkline {
+  inline-size: 84px;
+  max-inline-size: 100%;
+  block-size: 24px;
+  vertical-align: middle;
+  color: var(--mb-accent-text);
+  fill: currentColor;
+}
+
+.mb-table-sparkline polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Gliding spring focus ring tracking row or cell navigation. */
+.mb-table-focus-ring {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px var(--mb-accent), inset 0 0 0 3px color-mix(in srgb, var(--mb-surface) 75%, transparent);
+}
+
+.mb-table-focus-ring[data-visible] {
+  opacity: 1;
+}
+
+/* Utility columns: selection checkbox and expand toggle with 44px touch targets. */
+.mb-table .mb-table-col-check,
+.mb-table .mb-table-col-expand,
+.mb-table tbody tr.mb-table-row > td.mb-table-cell-check,
+.mb-table tbody tr.mb-table-row > td.mb-table-cell-expand {
+  padding: 0;
+  text-align: center;
+  overflow: visible;
+}
+
+.mb-table-check-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--mb-tap);
+  block-size: var(--mb-tap);
+  cursor: pointer;
+}
+
+.mb-table input[type='checkbox'].mb-table-check,
+.mb-table input[type='checkbox'].mb-table-check-all {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  border: var(--mb-stroke) solid color-mix(in srgb, var(--mb-ink) 38%, transparent);
+  border-radius: max(2px, calc(var(--mb-card-radius) * .25));
+  background: var(--mb-surface);
+  color: var(--mb-cta-fg);
+  cursor: pointer;
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out), border-color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table input[type='checkbox'].mb-table-check::after,
+.mb-table input[type='checkbox'].mb-table-check-all::after {
+  content: '';
+  inline-size: 9px;
+  block-size: 9px;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table input[type='checkbox'].mb-table-check:checked,
+.mb-table input[type='checkbox'].mb-table-check-all:checked,
+.mb-table input[type='checkbox'].mb-table-check-all:indeterminate {
+  border-color: var(--mb-accent);
+  background: var(--mb-accent);
+  color: var(--mb-surface);
+}
+
+.mb-table input[type='checkbox'].mb-table-check:checked::after,
+.mb-table input[type='checkbox'].mb-table-check-all:checked::after {
+  clip-path: polygon(14% 52%, 41% 78%, 88% 24%, 78% 14%, 41% 58%, 24% 42%);
+  transform: scale(1);
+}
+
+.mb-table input[type='checkbox'].mb-table-check-all:indeterminate::after {
+  clip-path: inset(40% 10% 40% 10%);
+  transform: scale(1);
+}
+
+.mb .mb-table-expand,
+.mb-table-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--mb-tap);
+  block-size: var(--mb-tap);
+  padding: 0;
+  border: 0;
+  border-radius: max(2px, calc(var(--mb-card-radius) * .4));
+  background: transparent;
+  color: var(--mb-muted);
+  cursor: pointer;
+  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table-expand svg {
+  inline-size: 16px;
+  block-size: 16px;
+  transform: rotate(-90deg);
+  transition: transform var(--mb-lift-time) var(--mb-ease-out);
+}
+
+.mb-table-expand[aria-expanded='true'] {
+  color: var(--mb-ink);
+}
+
+.mb-table-expand[aria-expanded='true'] svg {
+  transform: rotate(0deg);
+}
+
+.mb .mb-table-expand:focus-visible,
+.mb-table-expand:focus-visible {
+  outline: 2px solid var(--mb-accent);
+  outline-offset: -4px;
+}
+
+/* Zero-jump expandable detail rows (CSS Grid 0fr -> 1fr inside fixed-track table). */
+.mb-table tr.mb-table-detail-row > td.mb-table-detail-cell {
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--mb-ink) 2.5%, var(--mb-canvas));
+}
+
+.mb-table-detail-clip {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--mb-lift-time) var(--mb-ease-out), opacity 180ms var(--mb-ease-out);
+}
+
+.mb-table tr.mb-table-detail-row[data-expanded='true'] .mb-table-detail-clip {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.mb-table-detail-inner {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.mb-table-detail-body {
+  padding: var(--mb-space-4) var(--mb-space-5);
+  border-block-end: var(--mb-hairline);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Footer totals row. */
+.mb-table tfoot td {
+  padding: 10px var(--mb-space-3);
+  background: color-mix(in srgb, var(--mb-ink) 2.5%, var(--mb-surface));
+  color: var(--mb-muted);
+  font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.4 var(--mb-mono);
+  border-block-start: var(--mb-hairline);
+  white-space: nowrap;
+}
+
+.mb-table-mono {
+  font-family: var(--mb-mono);
+  font-size: calc(.8125rem * var(--mb-type-scale) * var(--mb-meta-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mb-table-sort:hover {
+    color: var(--mb-ink);
+    background: color-mix(in srgb, var(--mb-ink) 4%, transparent);
+  }
+  .mb-table tbody tr.mb-table-row:hover {
+    background: color-mix(in srgb, var(--mb-ink) 3.5%, var(--mb-surface));
+  }
+  .mb-table tbody tr.mb-table-row[data-selected]:hover {
+    background: color-mix(in srgb, var(--mb-accent) 13%, var(--mb-surface));
+  }
+  .mb-table-expand:hover {
+    color: var(--mb-ink);
+    background: color-mix(in srgb, var(--mb-ink) 7%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-table-wrap::after,
+  .mb-table-sort,
+  .mb-table-sort-icon,
+  .mb-table-resizer::after,
+  .mb-table tbody tr.mb-table-row,
+  .mb-table input[type='checkbox'].mb-table-check,
+  .mb-table input[type='checkbox'].mb-table-check-all,
+  .mb-table input[type='checkbox'].mb-table-check::after,
+  .mb-table input[type='checkbox'].mb-table-check-all::after,
+  .mb-table-expand,
+  .mb-table-expand svg,
+  .mb-table-detail-clip {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .mb-table-focus-ring { display: none; }
+  .mb-table tbody tr.mb-table-row:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  .mb-table input[type='checkbox'].mb-table-check,
+  .mb-table input[type='checkbox'].mb-table-check-all { appearance: auto; }
+}

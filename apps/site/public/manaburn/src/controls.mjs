@@ -3,6 +3,7 @@ import { mountSegment } from './motion.mjs'
 import { createIcon } from './icons.mjs'
 export { mountSelect, mountMultiSelect } from './select.mjs'
 export { mountDrawer, mountRail } from './navigation.mjs'
+export { mountTable } from './table.mjs'
 
 let ids = 0
 

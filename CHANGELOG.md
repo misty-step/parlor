@@ -5,7 +5,7 @@
 
 ### Features
 
-* **site:** publish standalone Privacy Policy (`/privacy/`) and Terms of Service (`/terms/`) pages matching Parlor's Manaburn Light/Dark theme, linked from the site footer and sitemap ([b259836](https://github.com/misty-step/parlor/commit/b259836a9ed1943541f09065c58c7c1fe1734d67), [428b0ab](https://github.com/misty-step/parlor/commit/428b0abde30eb29f238f8c00f9c09e6b82d7f047))
+* **site:** publish standalone Privacy Policy (`/privacy/`) and Terms of Service (`/terms/`) pages matching Parlor's Light/Dark theme, linked from the site footer and sitemap ([b259836](https://github.com/misty-step/parlor/commit/b259836a9ed1943541f09065c58c7c1fe1734d67), [428b0ab](https://github.com/misty-step/parlor/commit/428b0abde30eb29f238f8c00f9c09e6b82d7f047))
 
 ## [1.4.0](https://github.com/misty-step/parlor/compare/v1.3.0...v1.4.0) (2026-12-19)
 
@@ -15,20 +15,20 @@
 * **site:** illustrate the Parlor game shelf ([#51](https://github.com/misty-step/parlor/issues/51)) ([708beac](https://github.com/misty-step/parlor/commit/708beac17f0975fff5d56a8e5aa684a625d9c47e))
 * **site:** put the Parlor film on a playable cinema ticket ([#49](https://github.com/misty-step/parlor/issues/49)) ([bcc5ee4](https://github.com/misty-step/parlor/commit/bcc5ee4cac9f6625c3369c93bc6e29b00d3c29bd))
 * **site:** refresh the handbook and link API search to signatures ([#54](https://github.com/misty-step/parlor/issues/54)) ([472b810](https://github.com/misty-step/parlor/commit/472b810bf76e75eff9dc223f4f30e04f6ae047ce))
-* **site:** use Manaburn components and play the Parlor film inline ([#53](https://github.com/misty-step/parlor/issues/53)) ([d2f8b51](https://github.com/misty-step/parlor/commit/d2f8b51283ab5096bef8519b0c2105cf9512955c))
+* **site:** use shared design-kit components and play the Parlor film inline ([#53](https://github.com/misty-step/parlor/issues/53)) ([d2f8b51](https://github.com/misty-step/parlor/commit/d2f8b51283ab5096bef8519b0c2105cf9512955c))
 
 
 ### Bug Fixes
 
 * **site:** make the entire game box a native link ([#52](https://github.com/misty-step/parlor/issues/52)) ([2a762cf](https://github.com/misty-step/parlor/commit/2a762cfab2cc26c83c03afbcc9f0d19f4fe6ef67))
-* **site:** polish docs copy confirmation, remove retired Double Take, clarify local quickstart and add dual-codec WebM/MP4 hero film ([59e7943](https://github.com/misty-step/parlor/commit/59e794357745d2ec60ed66dd2e484bda5feeca94), [23c01b9](https://github.com/misty-step/parlor/commit/23c01b9b081e3354170ad26db2275901fb1d1a9f))
+* **site:** polish docs copy confirmation, remove a retired game, clarify local quickstart and add dual-codec WebM/MP4 hero film ([59e7943](https://github.com/misty-step/parlor/commit/59e794357745d2ec60ed66dd2e484bda5feeca94), [23c01b9](https://github.com/misty-step/parlor/commit/23c01b9b081e3354170ad26db2275901fb1d1a9f))
 
 ## [1.3.0](https://github.com/misty-step/parlor/compare/v1.2.0...v1.3.0) (2026-12-15)
 
 
 ### Features
 
-* **site:** bring the game shelf and room invitation to Manaburn ([#47](https://github.com/misty-step/parlor/issues/47)) ([f5bf2ba](https://github.com/misty-step/parlor/commit/f5bf2ba4895e856820a6daea19d042f578fe5ea3))
+* **site:** restyle the game shelf and room invitation ([#47](https://github.com/misty-step/parlor/issues/47)) ([f5bf2ba](https://github.com/misty-step/parlor/commit/f5bf2ba4895e856820a6daea19d042f578fe5ea3))
 
 ## [1.2.0](https://github.com/misty-step/parlor/compare/v1.1.0...v1.2.0) (2026-12-14)
 

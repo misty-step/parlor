@@ -680,3 +680,12 @@ html:has(.docs-page) {
     scroll-margin-top: 14.5rem;
   }
 }
+
+.prose .heading-anchor {
+  min-height: 2.75rem;
+}
+
+.release-notes h2 a.external-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+}

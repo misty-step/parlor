@@ -4,7 +4,7 @@
  * construction (no markup strings, strict-CSP safe).
  */
 const SVG_NS_ATTR = 'xmlns="http://www.w3.org/2000/svg"'
-const SVG_NS = SVG_NS_ATTR.slice(7, -1)
+export const SVG_NS = SVG_NS_ATTR.slice(7, -1)
 
 const p = (d, extra = {}) => ['path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra }]
 const c = (cx, cy, r, extra = {}) => ['circle', { cx: String(cx), cy: String(cy), r: String(r), fill: 'none', stroke: 'currentColor', 'stroke-width': '1.4', ...extra }]

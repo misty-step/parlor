@@ -69,7 +69,7 @@ The current task determines scope. For an existing integration, read and verify 
 
 The skill covers library mechanics. Your brief supplies player bounds, rules, spectator visibility, timer policy, and the device experience. This example describes a complete game while leaving implementation choices to the existing repository:
 
-```text
+```md
 Use the installed Parlor skill to build Common Ground in this repository.
 Inspect the app/workspace first, identify the Parlor commit and skill path,
 and preserve existing configuration. Use the source-install guide if absent.

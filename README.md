@@ -4,6 +4,8 @@ An accountless, phone-first multiplayer toolkit for game night. Built on [Convex
 
 Parlor handles rooms, guest credentials, presence, host transfer, frozen match participants, and abandonment sweeping. Each game keeps its own rules, prompts, scoring, and look.
 
+Parlor is v0, pre-1.0 software: APIs can change. Release numbers label source snapshots, not a stability promise.
+
 **[parlor.mistystep.io](https://parlor.mistystep.io)** · MIT licensed · [source releases](https://parlor.mistystep.io/changelog/)
 
 ## Try it

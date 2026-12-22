@@ -14,6 +14,7 @@ import {
 } from "@lucide/astro";
 import BrandMark from "../components/BrandMark.astro";
 import catalog from "../data/games.json";
+import project from "../../../../package.json";
 
 const codeThemes = { light: "github-light", dark: "github-dark-default" } as const;
 const schemaCode = `import { parlorTables } from "@parlor/convex/schema";
@@ -238,6 +239,10 @@ const { poppycock } = catalog;
               <li>Set up guest access and start the app</li>
               <li>Open two browsers and play each other</li>
             </ol>
+            <p>
+              Just want to watch a room first? After installing, <code>pnpm dev</code> opens a one-tab
+              playground that needs no backend.
+            </p>
             <div class="start-path-actions mb">
               <a class="mb-pill" href="/docs/first-game/">
                 Local quickstart
@@ -254,7 +259,7 @@ const { poppycock } = catalog;
             <p>
               Start with the source your game uses. Ask your agent to test the room with two separate players.
             </p>
-            <pre data-copy><code>Read https://parlor.mistystep.io/skill.md
+            <pre data-copy><code>Read https://parlor.mistystep.io<wbr />/skill.md
 and the getting-started guide.
 Help me build a party game with Parlor.
 Use the source APIs. Verify two players.</code></pre>
@@ -288,7 +293,7 @@ Use the source APIs. Verify two players.</code></pre>
           </details>
           <details>
             <summary>How stable is the API?</summary>
-            <p class="mb-reading">Parlor powers Poppycock. Read the <a href="/changelog/">source release notes</a>, pin a source revision, and verify your own game’s behavior before updating. <a href="/docs/installation/">The installation guide</a> covers that workflow.</p>
+            <p class="mb-reading">Not yet. Parlor is v0, pre-1.0 software, so APIs can change. Release numbers such as {project.version} label source snapshots, not a stability promise. Read the <a href="/changelog/">release notes</a>, pin a source revision, and test your own game before updating. <a href="/docs/installation/">The installation guide</a> covers that workflow.</p>
           </details>
         </div>
       </div>

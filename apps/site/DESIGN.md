@@ -6,7 +6,7 @@ The four dots stand for seats around one table. The guest who just joined is red
 
 The kit in `public/manaburn` is pinned to its upstream revision. Use canvas behind the invitation and surface for the page of a handbook. Use the kit's Ink, Muted and Accent Text roles in both appearances. Preserve the high contrast between ink and paper on primary actions. Keep fixed colors for physical objects such as the back cards and printed mark samples. The appearance control starts with the system, cycles through light and dark and remembers a choice across pages. The organic field stays local to the invitation and responds to the pointer.
 
-Use Instrument Serif at weight 400 for the title and section headings. One italic phrase picks up the vermilion seat. Use IBM Plex Sans for prose and controls. Set metadata and codes in IBM Plex Mono. Self-host the full set needed for the site. Use Manaburn’s pill actions, tab controls and accordion on the homepage. Keep main actions large enough for a thumb.
+Use Instrument Serif at weight 400 for the title and section headings. One italic phrase picks up the vermilion seat. Use IBM Plex Sans for prose and controls. Set metadata and codes in IBM Plex Mono. Self-host the full set needed for the site. Use Manaburn’s pill actions, tab controls and accordion on the homepage. Keep main actions large enough for a thumb. Every standalone link and control is at least 44px; links inside running text keep their line height.
 
 ## Journeys
 

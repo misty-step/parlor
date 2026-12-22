@@ -553,7 +553,7 @@ summary:focus-visible {
 }
 
 .deal-button {
-  flex: 0 0 2.6rem;
+  flex: 0 0 2.75rem;
   display: grid;
   place-items: center;
   border: 1.5px dashed #c3cce0;
@@ -2688,4 +2688,39 @@ body .agent-path pre code {
   .hero-detail {
     font-size: 1rem;
   }
+}
+
+/* Standalone controls stay thumb-sized. Links inside running text are left alone. */
+.brand-link,
+.hero-footnote a,
+.benefit-link,
+.inline-link,
+.showcase-source,
+.path-secondary,
+.faq-heading .external-link,
+.release-link,
+.footer-credit a,
+.footer-bottom span a,
+.kit-nav a,
+.kit-section .text-link,
+.design-kit .text-link,
+.docs-help,
+.doc-edit-link,
+.docs-index summary,
+.docs-index .mb-badge,
+.release-notes h2 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.docs-home a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.prose .heading-anchor {
+  min-width: 2.75rem;
 }

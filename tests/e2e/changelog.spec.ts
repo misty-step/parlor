@@ -66,10 +66,13 @@ for (const width of [1440, 390]) {
       const text = line
         .slice(2)
         .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-        .replace(/\*\*/g, "");
-      expect((await notes.textContent())?.replace(/\s*\(opens in a new tab\)\s*/g, "")).toContain(
-        text,
-      );
+        // Inline code renders without backticks.
+        .replace(/\*\*|`/g, "");
+      const rendered = (await notes.textContent())
+        ?.replace(/\s*\(opens in a new tab\)\s*/g, "")
+        // The Markdown renderer prints typographic apostrophes.
+        .replace(/’/g, "'");
+      expect(rendered).toContain(text);
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),

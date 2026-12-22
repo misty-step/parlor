@@ -169,3 +169,20 @@
 }
 :root[data-mb-theme='light'] { color-scheme: light; }
 :root[data-mb-theme='dark'] { color-scheme: dark; }
+
+/* Figure, field and spot inks stay paired across both exposures. */
+[data-mb-pair="alpine"] {
+  --mb-field: light-dark(#dce9ff, #0b1c42);
+  --mb-figure: light-dark(#102e79, #d6e8ff);
+  --mb-spot: light-dark(#ff5324, #ff8555);
+}
+[data-mb-pair="grove"] {
+  --mb-field: light-dark(#e1f3ce, #092f29);
+  --mb-figure: light-dark(#004a3d, #d5f8bf);
+  --mb-spot: light-dark(#ff9714, #ffd364);
+}
+[data-mb-pair="orchid"] {
+  --mb-field: light-dark(#ffe0ed, #351239);
+  --mb-figure: light-dark(#59145c, #ffd6f1);
+  --mb-spot: light-dark(#eb2064, #ff668b);
+}

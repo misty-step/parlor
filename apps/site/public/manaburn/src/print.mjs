@@ -78,6 +78,9 @@ export function mountPrint(canvas, { tone, process = 'am', pitch = 5, seed = 1, 
     plate?.retarget(tone, true)
     refresh()
   }, { signal })
+  const theme = new MutationObserver(refresh)
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh, { signal })
   const size = new ResizeObserver(resize)
   size.observe(canvas)
   const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh() })
@@ -92,6 +95,7 @@ export function mountPrint(canvas, { tone, process = 'am', pitch = 5, seed = 1, 
     pause(value = true) { paused = value; refresh() },
     destroy() {
       events.abort()
+      theme.disconnect()
       size.disconnect()
       view.disconnect()
       cancelAnimationFrame(frame)
