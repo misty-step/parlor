@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.1](https://github.com/misty-step/parlor/compare/v1.5.0...v1.5.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **site:** bring header, footer, sidebar and action links up to 44px ([11f58b7](https://github.com/misty-step/parlor/commit/11f58b705e42d13e166af4fb82af613c65cd5611))
+* **site:** give links inside sentences and the quiz replay button a 44px hit area ([b7ae4c0](https://github.com/misty-step/parlor/commit/b7ae4c0cb361c4f15513be1ec86f5b209411b0a1))
+* **site:** night-shift craft pass — thumb-sized controls, honest v0 wording, working try-it, green deploy ([fb994dd](https://github.com/misty-step/parlor/commit/fb994dd2581641b00801be4b3a36aaef7b8432be))
+
 ## [1.5.0](https://github.com/misty-step/parlor/compare/v1.4.0...v1.5.0) (2026-12-20)
 
 
