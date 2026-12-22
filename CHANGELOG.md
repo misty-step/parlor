@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/misty-step/parlor/compare/v1.5.3...v1.6.0) (2026-12-22)
+
+
+### Features
+
+* **site:** put Frantic on the game shelf and lay out all five games ([60cb220](https://github.com/misty-step/parlor/commit/60cb220aec742741fae1dbd5cea4071cb3485e9f))
+
 ## [1.5.3](https://github.com/misty-step/parlor/compare/v1.5.2...v1.5.3) (2026-12-22)
 
 
