@@ -2749,3 +2749,16 @@ body .agent-path pre code {
   width: 2.75rem;
   height: 2.75rem;
 }
+
+/* Links inside sentences get a larger hit area without moving any text:
+   vertical padding on an inline box adds no height, and the side padding is cancelled out. */
+main :is(p, li, td) a:not(.heading-anchor, .mb-pill),
+.footer-inner p a {
+  display: inline;
+  padding: 0.8rem 0.25rem;
+  margin-inline: -0.25rem;
+}
+
+.poppy-again {
+  min-height: 2.75rem;
+}
