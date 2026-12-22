@@ -689,3 +689,21 @@ html:has(.docs-page) {
   display: inline-flex;
   min-height: 2.75rem;
 }
+
+.docs-index .docs-nav-link,
+.docs-index .toc-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* Vertical padding on an inline link widens its hit area without moving text. */
+.prose :is(p, li, td) a:not(.heading-anchor) {
+  padding-block: 0.8rem;
+}
+
+.legal-shell .toc-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}

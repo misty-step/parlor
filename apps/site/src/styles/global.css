@@ -2724,3 +2724,28 @@ body .agent-path pre code {
 .prose .heading-anchor {
   min-width: 2.75rem;
 }
+
+.code-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+}
+
+.code-links a,
+.footer-inner nav a,
+.footer-bottom a,
+.search-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.footer-inner nav {
+  gap: 0;
+}
+
+.header-actions .nav-tool {
+  width: 2.75rem;
+  height: 2.75rem;
+}
