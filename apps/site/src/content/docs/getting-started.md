@@ -28,13 +28,23 @@ The [First Tap source](https://github.com/misty-step/parlor/tree/master/examples
 ## How the pieces fit
 
 ```text
-React game ── guest request ──> your trusted HTTP issuer
-     │                              │
-     │ guestToken                   │ signed continuity cookie
-     ▼                              ▼
-your Convex backend             same browser identity
-     ├─ Parlor: players, rooms, members, matches, participants
-     └─ Your game: rules, phases, submissions, results
+React game
+  │ guest request
+  ▼
+Your HTTP issuer (trusted)
+  │ returns guestToken and
+  │ a signed cookie
+  ▼
+React game
+  │ sends guestToken
+  ▼
+Your Convex backend
+  ├─ Parlor: players,
+  │  rooms, members,
+  │  matches, participants
+  └─ Your game: rules,
+     phases, submissions,
+     results
 ```
 
 Parlor's Convex tables and helpers run **inside your application's backend**. Start a match and initialize game state in one mutation; validate player intentions and calculate results on the server. A room's membership can change while the current match keeps its frozen participant roster.
@@ -51,4 +61,11 @@ Read [architecture and ownership](/docs/architecture/) for the five packages and
 - [React and browser capabilities](/docs/react/): hook contracts, styling, connection state, and optional capabilities.
 - [Agent onboarding](/docs/agents/): the [portable skill](/skill.md), [documentation index](/llms.txt), and [full documentation](/llms-full.txt).
 
-To try the room without a backend, run `pnpm install` and `pnpm dev` from the repository root. Open [the local playground](http://127.0.0.1:4173/) to rehearse a host change and rematch in one tab. The [game gallery](/#in-the-wild) links to public games and their source.
+To rehearse a host change and rematch in one tab without a backend, run these from the repository root, then type the address the terminal prints (`http://127.0.0.1:4173/`) into your browser:
+
+```sh
+pnpm install
+pnpm dev
+```
+
+The [game gallery](/#in-the-wild) links to public games and their source.

@@ -13,7 +13,6 @@ const tallWebm = "/film/whos-in-tall.webm";
     data-tall={tall}
     data-wide-webm={wideWebm}
     data-tall-webm={tallWebm}
-    aria-label="Watch the Parlor film, Who’s in? 36 seconds"
   >
     <img src="/film/whos-in.webp" width="1440" height="810" alt="" fetchpriority="high" />
     <span class="stub">
@@ -24,6 +23,7 @@ const tallWebm = "/film/whos-in-tall.webm";
           <path d={`M${i*5+1.5} ${16-h/2}v${h}`} style={`--delay: ${-i*73}ms`} />)}
       </svg>
       <span class="time">0:36</span>
+      <span class="sr-only">, Who’s in?</span>
     </span>
   </a>
 

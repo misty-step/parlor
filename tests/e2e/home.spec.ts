@@ -30,8 +30,8 @@ test("explore a room, find the example and reach the games in the catalog", asyn
       await expect(gallery.locator(`a[href="${href}"]`)).toBeVisible();
     }
   }
-  await page.locator(".hero").getByRole("link", { name: "Local quickstart" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Run First Tap locally");
+  await page.locator(".hero").getByRole("link", { name: "Start building" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Start here");
 });
 
 for (const [width, height, cut] of [
@@ -49,7 +49,7 @@ for (const [width, height, cut] of [
     });
     await page.goto("http://127.0.0.1:4174/");
     expect(requests).toEqual([]);
-    const ticket = page.getByRole("link", { name: /Watch the Parlor film/ });
+    const ticket = page.getByRole("link", { name: /Watch the film/ });
     await ticket.press("Enter");
     const film = page.locator(".hero #film");
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -108,7 +108,9 @@ for (const width of [320, 1440]) {
       await art.evaluate((node) => node.scrollIntoView({ block: "center" }));
       await expect(box.getByText(game.players)).toBeVisible();
       await expect(box.getByRole("link", { name: /source/i })).toHaveAttribute("href", game.source);
-      await expect(box.getByRole("link", { name: /^Play / })).toHaveAttribute("href", game.href);
+      await expect(
+        box.getByRole("link", { name: new RegExp(`^${game.name} .* Play`) }),
+      ).toHaveAttribute("href", game.href);
       await expect(art.locator("img")).toHaveCount(3);
       await art.evaluate((node) =>
         Promise.all(Array.from(node.querySelectorAll("img"), (img) => img.decode())),

@@ -25,7 +25,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   markdown: {
     processor: satteri({ hastPlugins: [signatureLinks] }),
-    shikiConfig: { themes: { light: "github-light", dark: "github-dark-default" } },
+    shikiConfig: { themes: { light: "github-light-high-contrast", dark: "github-dark-default" } },
   },
   vite: {
     build: {

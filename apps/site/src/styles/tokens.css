@@ -9,8 +9,11 @@
   --muted: var(--mb-muted);
   --line: var(--mb-line);
   --soft: color-mix(in srgb, var(--ink) 6%, var(--paper));
-  --accent: var(--mb-accent-text);
-  --accent-strong: var(--mb-accent-text);
+  /* Light vermilion is one step deeper than the kit's so it holds 4.5:1 on tinted paper too. */
+  --accent: light-dark(#a8321a, #e85b3a);
+  --accent-strong: var(--accent);
+  /* Source sits on a paler card in light so syntax colors, comments included, stay legible. */
+  --code-paper: light-dark(#fbf9f4, var(--mb-surface));
   --mint: #bacbb8;
   --mustard: #f0c77b;
   --lilac: #d4c9de;

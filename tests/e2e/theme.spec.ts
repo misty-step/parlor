@@ -80,7 +80,7 @@ test("an explicit preference follows the visitor to the guide and can return to 
   await toggle.click();
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-look", "dark");
-  await page.locator(".hero").getByRole("link", { name: "Local quickstart" }).click();
+  await page.locator(".hero").getByRole("link", { name: "Start building" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-look", "dark");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-look", "light");

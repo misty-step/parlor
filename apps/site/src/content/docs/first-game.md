@@ -43,7 +43,7 @@ pnpm --filter @parlor/first-tap run setup
 pnpm --filter @parlor/first-tap dev
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** in both profiles. Use this exact address. The guest issuer checks the origin, including the hostname and port.
+Type `http://localhost:3000` into the address bar of both profiles. Use this exact address. The guest issuer checks the origin, including the hostname and port.
 
 [Setup](https://github.com/misty-step/parlor/blob/master/examples/first-tap/scripts/setup.mjs) runs once. It saves development keys locally and shares only the access verification settings with the selected backend. On later runs, restart `dev:backend` and `dev`. If setup stops halfway, keep the saved keys and follow the recovery message for that same backend.
 

@@ -91,13 +91,10 @@ const heading = `${headingLead} ${headingEmphasis}`;
           </span>
         </div>
         <dl class="legal-summary-list">
-          {summary.map((item, idx) => (
+          {summary.map((item) => (
             <div class="legal-summary-item">
-              <span class="legal-summary-num" aria-hidden="true">0{idx + 1}</span>
-              <div>
-                <dt>{item.term}</dt>
-                <dd>{item.detail}</dd>
-              </div>
+              <dt>{item.term}</dt>
+              <dd>{item.detail}</dd>
             </div>
           ))}
         </dl>
@@ -215,6 +212,7 @@ const heading = `${headingLead} ${headingEmphasis}`;
     margin: 0;
     display: grid;
     gap: 0.95rem;
+    counter-reset: legal-summary;
   }
 
   .legal-summary-item {
@@ -229,7 +227,11 @@ const heading = `${headingLead} ${headingEmphasis}`;
     border-top: 1px dashed var(--line);
   }
 
-  .legal-summary-num {
+  .legal-summary-item::before {
+    counter-increment: legal-summary;
+    content: counter(legal-summary, decimal-leading-zero) / "";
+    grid-row: span 2;
+    align-self: start;
     font: 500 0.76rem/1.4 var(--mono);
     font-variant-numeric: tabular-nums;
     color: var(--accent);

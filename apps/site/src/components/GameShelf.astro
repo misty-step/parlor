@@ -16,8 +16,6 @@ import ExternalLink from "./ExternalLink.astro";
           href={game.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Play ${game.name} (opens in a new tab)`}
-          aria-describedby={id + "-pitch"}
         >
           <h3 id={id + "-title"}>
             {["back", "piece", "title"].map(layer => (
@@ -36,6 +34,7 @@ import ExternalLink from "./ExternalLink.astro";
           <span class="play-game">
             <Play size={15} fill="currentColor" aria-hidden="true" /> Play
           </span>
+          <span class="sr-only"> (opens in a new tab)</span>
         </a>
         <div class="credits">
           <span><UsersRound size={16} aria-hidden="true" /> {game.players}</span>

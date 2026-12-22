@@ -27,3 +27,7 @@ Give the handbook a persistent index and a live outline. On a phone, fold them i
 ## Reading sizes
 
 At large widths the film sits beside the headline and the invitation fans out beside its explanation. Stack each pair on phones, wrap the shelf into fewer columns and stack it on small phones, and keep navigation accessible through the menu. Use a narrow measure for prose. Test at 320px, 390px and desktop with both color schemes, live system changes, explicit theme changes and reduced motion.
+
+## Contrast and phones
+
+Light text holds 4.5:1 on paper, tinted chips and code cards: links use a deeper vermilion than the kit's, and code uses GitHub's high-contrast theme on a paler card. Text diagrams are one narrow column, at most 26 characters wide, so they fit a 320px phone without wrapping. Local addresses are shown as code to type, never as links.

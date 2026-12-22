@@ -17,7 +17,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the local playground](http://127.0.0.1:4173/). Let Cal join late. Watch Bea take over when the host drops out. The entire rehearsal runs in one tab.
+Then type `http://127.0.0.1:4173/` into your browser. Let Cal join late. Watch Bea take over when the host drops out. The entire rehearsal runs in one tab.
 
 For **real players**, [run First Tap](apps/site/src/content/docs/first-game.md#run-the-example) in two browser profiles with a local Convex backend. No account required. Both players see the same winner, and a late arrival can win the rematch.
 

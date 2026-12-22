@@ -30,13 +30,13 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 ---
 <Base title={`${entry.data.title} — Parlor docs`} description={entry.data.description} isDocs>
   <div class="docs-shell site-frame mb-feedback">
-    <div class="docs-index">
+    <aside class="docs-index" aria-label="Handbook">
       <details class="docs-sidebar">
         <summary><BookOpen size={17} aria-hidden="true" /> Handbook <ChevronDown size={15} aria-hidden="true" /></summary>
         <div class="index-panel">
           <div class="docs-home">
             <a href="/docs/getting-started/">Handbook</a>
-            <a class="mb-badge" href="/changelog/" aria-label="Parlor is pre-1.0 software: release notes">v0</a>
+            <a class="mb-badge" href="/changelog/" aria-label="v0: pre-1.0 release notes">v0</a>
           </div>
           <button class="docs-find" type="button" data-doc-search aria-haspopup="dialog" aria-controls="doc-search" hidden>
             <Search size={16} aria-hidden="true" /> Search docs <kbd>/</kbd>
@@ -75,7 +75,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
           </div>
         </details>
       )}
-    </div>
+    </aside>
     <main id="main" class="docs-main">
       <header class="doc-heading">
         <h1 class="mb-display">{entry.data.title}</h1>

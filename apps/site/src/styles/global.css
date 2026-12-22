@@ -360,10 +360,6 @@ summary:focus-visible {
   vertical-align: 0.1em;
 }
 
-.hero-footnote > :nth-child(3)::before {
-  background: var(--mint);
-}
-
 .hero-footnote a {
   color: var(--ink);
   font-weight: 650;
@@ -1175,7 +1171,7 @@ summary:focus-visible {
 }
 
 .integration-code pre {
-  background-color: var(--cream) !important;
+  background-color: var(--code-paper) !important;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 0;
@@ -2373,6 +2369,15 @@ body .not-found {
   max-width: 41ch;
   color: var(--muted);
 }
+.hero-posture {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.hero-posture a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
 .hero-actions :is(.button, .mb-pill) {
   min-height: 52px;
   font-size: 1rem;
@@ -2380,7 +2385,7 @@ body .not-found {
 }
 .hero-footnote {
   font-family: var(--mono);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   gap: 0.75rem;
 }
 .overline,
@@ -2548,8 +2553,10 @@ body .prose h3 {
 }
 @media (max-width: 640px) {
   .hero-footnote {
-    font-size: 0.67rem;
-    flex-wrap: wrap;
+    column-gap: 0.55rem;
+  }
+  .hero-footnote > * + *::before {
+    margin-right: 0.4rem;
   }
   .hero-actions {
     gap: 0.6rem;
@@ -2628,7 +2635,7 @@ body .agent-path pre code {
   }
 
   .astro-code {
-    background-color: var(--cream) !important;
+    background-color: var(--code-paper) !important;
   }
 }
 @media (prefers-color-scheme: dark) {
@@ -2640,7 +2647,7 @@ body .agent-path pre code {
     }
 
     .astro-code {
-      background-color: var(--cream) !important;
+      background-color: var(--code-paper) !important;
     }
   }
 }
