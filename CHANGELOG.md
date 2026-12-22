@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/misty-step/parlor/compare/v1.5.1...v1.5.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **site:** meet 4.5:1 in light mode, drop localhost links, fit the diagram on phones ([b07468a](https://github.com/misty-step/parlor/commit/b07468a4db669b639ac1aebab48b3f6f826a1f43))
+
 ## [1.5.1](https://github.com/misty-step/parlor/compare/v1.5.0...v1.5.1) (2026-12-22)
 
 
