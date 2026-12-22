@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3](https://github.com/misty-step/parlor/compare/v1.5.2...v1.5.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **site:** stop inline link hit areas stealing taps, freeze-polish nits ([30496b6](https://github.com/misty-step/parlor/commit/30496b6399810703c76daa4307f816b772ff9718))
+
 ## [1.5.2](https://github.com/misty-step/parlor/compare/v1.5.1...v1.5.2) (2026-12-22)
 
 
