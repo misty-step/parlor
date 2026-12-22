@@ -117,3 +117,25 @@ test("wrapped CLI flags stay intact and copy confirmation stays legible at 390px
     );
   }
 });
+
+test("no link's hit area covers a neighbouring link's text", async ({ page }) => {
+  for (const path of ["/docs/first-game/", "/docs/agents/"]) {
+    await page.goto(`http://127.0.0.1:4174${path}`);
+    const stolen = await page.locator(".prose a[href]").evaluateAll((links) =>
+      links.flatMap((link) => {
+        link.scrollIntoView({ block: "center" });
+        return [...link.getClientRects()].flatMap((rect) =>
+          [0.2, 0.5, 0.8].flatMap((across) =>
+            [0.2, 0.5, 0.8].flatMap((down) => {
+              const hit = document
+                .elementFromPoint(rect.left + rect.width * across, rect.top + rect.height * down)
+                ?.closest("a");
+              return hit && hit !== link ? [`${link.textContent} -> ${hit.textContent}`] : [];
+            }),
+          ),
+        );
+      }),
+    );
+    expect(stolen).toEqual([]);
+  }
+});

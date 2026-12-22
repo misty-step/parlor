@@ -161,6 +161,11 @@ html:has(.docs-page) {
 .docs-home a:hover {
   color: var(--accent);
 }
+/* Accent text on the badge's tinted pill misses 4.5:1 in dark. */
+.docs-home .mb-badge:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
 .docs-index :focus-visible {
   outline-offset: -2px;
 }
@@ -328,6 +333,15 @@ html:has(.docs-page) {
 }
 .prose td:first-child {
   min-width: 8.2rem;
+}
+/* File links in a table's first column are standalone targets: a row each,
+   never padding that reaches into the line above or below. */
+.prose td:first-child > a {
+  display: flex;
+  align-items: center;
+  column-gap: 0.25rem;
+  min-height: 2.75rem;
+  white-space: nowrap;
 }
 .prose pre {
   max-width: 100%;
