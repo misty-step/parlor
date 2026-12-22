@@ -1,0 +1,189 @@
+.mb-plate, .mb-signature {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--mb-figure, var(--mb-ink));
+  background-color: var(--mb-field, var(--mb-surface));
+}
+.mb-plate > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.mb-flow, .mb-scrub {
+  background: var(--mb-surface);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  container-type: inline-size;
+  overflow: clip;
+  color: var(--mb-ink);
+}
+.mb-map {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(20px,4cqi,56px);
+  gap: 48px;
+  background: radial-gradient(circle, var(--mb-line) .85px, transparent 1px) center / 14px 14px;
+}
+.mb-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--mb-muted);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+.mb-map .wire.active { stroke: currentColor; }
+.mb-map .pulse {
+  stroke: var(--mb-accent);
+  stroke-dasharray: 4 46;
+  stroke-width: 5;
+  animation: mb-flow-pulse 1.35s linear infinite;
+}
+.mb-map .pulse:not(.active) { opacity: .4; stroke-width: 3; }
+@keyframes mb-flow-pulse { to { stroke-dashoffset: -50; } }
+.mb-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 0 1 152px;
+  min-inline-size: 0;
+}
+.mb .mb-node {
+  display: grid;
+  padding: 14px 8px;
+  justify-items: center;
+  gap: 4px;
+  position: relative;
+  font: 500 .94rem/1.3 var(--mb-sans);
+  overflow-wrap: anywhere;
+  color: var(--mb-ink);
+  background: var(--mb-surface);
+  border-radius: 12% 8px 13% 10px / 8px 12% 10px 12%;
+  border: 1.6px solid;
+  box-shadow: 1px 3px 0 currentColor;
+  transition: transform 140ms var(--mb-ease-out);
+  cursor: pointer;
+}
+.mb-node small { color: var(--mb-muted); font: .71rem var(--mb-mono); text-transform: uppercase; letter-spacing: .07em; }
+.mb-node svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 4px;
+}
+.mb .mb-node[aria-pressed=true] {
+  background: var(--mb-ink);
+  color: var(--mb-surface);
+  box-shadow: 2px 4px 0 var(--mb-accent);
+}
+.mb-node[aria-pressed=true] small { color: inherit; }
+.mb-node:hover { transform: translateY(-2px); }
+.mb-node:active { transform: translateY(1px); }
+.mb-inspection, .mb-transport {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: var(--mb-hairline);
+  padding: 16px 24px;
+  font-size: .94rem;
+}
+.mb-inspection strong { flex: none; font-weight: 600; }
+.mb-inspection span { color: var(--mb-muted); }
+.mb-transport input { flex: 1; min-inline-size: 0; height: 44px; margin: 0; accent-color: var(--mb-accent); cursor: ew-resize; }
+.mb-transport output { font: .9rem var(--mb-mono); }
+.mb-transport .mb-pill { min-width: 88px; }
+@container (width < 700px) {
+  .mb-map { flex-direction: column; padding: 16px; gap: 36px; }
+  .mb-stage { flex: auto; flex-direction: row; width: 100%; justify-content: center; gap: 12px; }
+  .mb .mb-node { flex: 0 1 158px; min-width: 0; padding: 10px 4px; font-size: .87rem; }
+  .mb-node svg { width: 23px; height: 23px; margin: 0; }
+  .mb-stage:has(> :only-child) .mb-node {
+    grid-template-columns: auto 1fr;
+    column-gap: 12px;
+    flex-basis: 182px;
+    justify-items: start;
+    text-align: left;
+    padding: 8px 14px;
+  }
+  .mb-stage:has(> :only-child) .mb-node svg { grid-row: span 2; align-self: center; }
+  .mb-inspection { align-items: start; flex-direction: column; gap: 4px; min-height: 110px; }
+  .mb-inspection, .mb-transport { padding: 12px 16px; }
+}
+.mb-scrub { padding: clamp(16px,3vw,32px); }
+.mb-scrub output, .mb-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: .86rem var(--mb-mono);
+  flex-wrap: wrap;
+}
+.mb-scrub strong { font: 400 clamp(1.7rem,5cqi,2.7rem)/1.1 var(--mb-display); }
+.mb-axis { font-size: .76rem; color: var(--mb-muted); }
+.mb-plot { position: relative; margin: 24px 8px 12px; touch-action: pan-y; cursor: ew-resize; user-select: none; }
+.mb-plot svg { width: 100%; height: 170px; overflow: visible; display: block; fill: var(--mb-accent-text); }
+.mb-plot rect { opacity: .08; }
+.mb-plot circle:not(.active) { fill: var(--mb-muted); opacity: .45; }
+.mb-plot path { stroke: var(--mb-accent-text); stroke-width: 2; stroke-linejoin: round; }
+.mb-plot input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; pointer-events: none; }
+.mb-plot:has(input:first-of-type:focus-visible) path:first-of-type,
+.mb-plot:has(input:last-of-type:focus-visible) path:last-of-type { stroke: var(--mb-ink); stroke-width: 5; }
+
+.mb-signature { padding: clamp(20px,4vw,56px); border-block-start: 4px solid; container-type: inline-size; }
+.mb-signature > strong { display: block; font: 400 clamp(3rem,15cqi,12rem)/1 var(--mb-display); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.mb-signature nav { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 24px; border-top: 1px solid; padding-top: 8px; }
+.mb-signature nav a {
+  display: inline-flex;
+  min-height: var(--mb-tap);
+  min-width: var(--mb-tap);
+  align-items: center;
+  position: relative;
+  text-decoration: none;
+  font-weight: 500;
+}
+.mb-signature a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 4px;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 150ms var(--mb-ease-out);
+}
+.mb-signature a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.mb-signature::before {
+  content: '';
+  display: block;
+  width: 34%;
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  z-index: -1;
+  background: repeating-radial-gradient(ellipse at 100% 100%, currentColor 0 2px, transparent 2px 8px);
+  clip-path: polygon(0 0,100% 0,100% 100%,88% 100%,88% 88%,76% 88%,76% 76%,64% 76%,64% 64%,52% 64%,52% 52%,40% 52%,40% 40%,28% 40%,28% 28%,16% 28%,16% 16%,0 16%);
+}
+.mb-signature :is(nav,strong) { width: 72%; }
+@container (width < 600px) {
+  .mb-signature nav { column-gap: 16px; font-size: .875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-map .pulse { animation: none; }
+  .mb .mb-node { transition: none; transform: none; }
+  .mb-signature a::after { transition: none; }
+}

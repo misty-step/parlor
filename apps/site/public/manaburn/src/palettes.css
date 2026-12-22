@@ -1,0 +1,101 @@
+/* Expressive palettes. Load after manaburn.css, then set data-mb-palette on
+   <html> or on any .mb wrapper. Each family fills the same roles in Light and
+   Dark and follows the system live, exactly like the default paper and slate.
+   Text pairs and --mb-accent-secondary meet 4.5:1 (ink 7:1); --mb-line-strong
+   and --mb-accent meet 3:1.
+   test/palettes.test.mjs holds these values to tokens.json and to those ratios. */
+
+/* Cool paper and vermilion. The neutral one. */
+[data-mb-palette='slate'] {
+  --mb-canvas: light-dark(#EEF0F3, #0C0D10);
+  --mb-surface: light-dark(#FFFFFF, #181A1F);
+  --mb-ink: light-dark(#0C0D10, #F3F4F6);
+  --mb-muted: light-dark(#4D525B, #A5AAB4);
+  --mb-line: light-dark(#BFC5CE, #3A3F48);
+  --mb-line-strong: light-dark(#6F7682, #757C89);
+  --mb-accent: light-dark(#D23F1E, #FF6A45);
+  --mb-accent-text: light-dark(#B23214, #FF8463);
+  --mb-accent-secondary: light-dark(#1F4FD8, #8FB4FF);
+  --mb-cta-bg: light-dark(#0C0D10, #F3F4F6);
+  --mb-cta-fg: light-dark(#FFFFFF, #0C0D10);
+}
+
+/* Electric yellow and violet. Loud and fast. */
+[data-mb-palette='volt'] {
+  --mb-canvas: light-dark(#DCFF00, #0A0A0C);
+  --mb-surface: light-dark(#FFFFFF, #19191E);
+  --mb-ink: light-dark(#0A0A0A, #F8F9EC);
+  --mb-muted: light-dark(#3B4200, #B9BCA4);
+  --mb-line: light-dark(#0A0A0A, #DCFF00);
+  --mb-line-strong: light-dark(#0A0A0A, #DCFF00);
+  --mb-accent: light-dark(#5B12F0, #DCFF00);
+  --mb-accent-text: light-dark(#4B0BD6, #DCFF00);
+  --mb-accent-secondary: light-dark(#C2185B, #9A6BFF);
+  --mb-cta-bg: light-dark(#5B12F0, #DCFF00);
+  --mb-cta-fg: light-dark(#FFFFFF, #0A0A0A);
+}
+
+/* White, oxblood and wine. Formal and exact. */
+[data-mb-palette='claret'] {
+  --mb-canvas: light-dark(#FFFFFF, #160A0E);
+  --mb-surface: light-dark(#F5F6F8, #241318);
+  --mb-ink: light-dark(#12151C, #F7EEEE);
+  --mb-muted: light-dark(#555B67, #BBA6AA);
+  --mb-line: light-dark(#C6CBD3, #4C2F37);
+  --mb-line-strong: light-dark(#7A818E, #8E6A73);
+  --mb-accent: light-dark(#8C1D2B, #F0A3AA);
+  --mb-accent-text: light-dark(#8C1D2B, #F0A3AA);
+  --mb-accent-secondary: light-dark(#8A6A00, #E8C66A);
+  --mb-cta-bg: light-dark(#8C1D2B, #F0A3AA);
+  --mb-cta-fg: light-dark(#FFFFFF, #1B0A0D);
+}
+
+/* Sage and forest. Quiet and patient. */
+[data-mb-palette='moss'] {
+  --mb-canvas: light-dark(#D8DDD5, #0D110E);
+  --mb-surface: light-dark(#E7EBE4, #161C17);
+  --mb-ink: light-dark(#1B211B, #DEE5DA);
+  --mb-muted: light-dark(#4C554B, #9AA598);
+  --mb-line: light-dark(#B0B9AD, #303A31);
+  --mb-line-strong: light-dark(#6D776B, #6A776A);
+  --mb-accent: light-dark(#3A5C34, #A9CA98);
+  --mb-accent-text: light-dark(#335230, #A9CA98);
+  --mb-accent-secondary: light-dark(#8A4B12, #E3B27A);
+  --mb-cta-bg: light-dark(#3A5C34, #A9CA98);
+  --mb-cta-fg: light-dark(#F3F6F0, #0E140D);
+}
+
+/* Instrument grey and safety orange. Precise. */
+[data-mb-palette='signal'] {
+  --mb-canvas: light-dark(#DADEE1, #111214);
+  --mb-surface: light-dark(#F1F3F4, #1E2024);
+  --mb-ink: light-dark(#14161A, #ECEDEF);
+  --mb-muted: light-dark(#4D535B, #9FA5AD);
+  --mb-line: light-dark(#A4AAB1, #41464D);
+  --mb-line-strong: light-dark(#6A7179, #757B84);
+  --mb-accent: light-dark(#D94100, #FF5A14);
+  --mb-accent-text: light-dark(#A32C00, #FF8147);
+  --mb-accent-secondary: light-dark(#14161A, #C9CDD2);
+  --mb-cta-bg: light-dark(#FF4D00, #FF5A14);
+  --mb-cta-fg: light-dark(#14161A, #111214);
+}
+
+/* Ice blue and plotter ink. Always moving. */
+[data-mb-palette='cobalt'] {
+  --mb-canvas: light-dark(#EFF4FF, #0A1036);
+  --mb-surface: light-dark(#FFFFFF, #131B4E);
+  --mb-ink: light-dark(#1A25C4, #E9EEFF);
+  --mb-muted: light-dark(#4651B4, #A9B5F0);
+  --mb-line: light-dark(#A9B6F2, #3E4BA8);
+  --mb-line-strong: light-dark(#6F7DDB, #6C79DC);
+  --mb-accent: light-dark(#E8482A, #FFE04A);
+  --mb-accent-text: light-dark(#B92E0B, #FFE04A);
+  --mb-accent-secondary: light-dark(#1A25C4, #FF8063);
+  --mb-cta-bg: light-dark(#1A25C4, #FFE04A);
+  --mb-cta-fg: light-dark(#FFFFFF, #0A1036);
+}
+
+/* A palette can start anywhere, so it brings its own paper, rules and focus color. */
+[data-mb-palette] { --mb-hairline: var(--mb-stroke) solid var(--mb-line); }
+:where([data-mb-palette]) { background-color: var(--mb-canvas); color: var(--mb-ink); }
+[data-mb-palette] :focus-visible { outline-color: var(--mb-accent-text); }

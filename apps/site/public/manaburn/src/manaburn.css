@@ -124,6 +124,8 @@
   --mb-ink: light-dark(#1B1A16, #ECE8DE);
   --mb-muted: light-dark(#5E5A4F, #9AA2AB);
   --mb-line: light-dark(#1B1A1626, #ECE8DE1F);
+  /* Edges a person has to find, like an input or an outlined button: 3:1. */
+  --mb-line-strong: light-dark(#807A6A, #6B727B);
   --mb-accent: light-dark(#D23F1E, #E85B3A);
   /* The accent for small text: 4.5:1 on paper and slate. --mb-accent is for marks, rules and large type. */
   --mb-accent-text: light-dark(#BB381B, #E85B3A);
@@ -150,6 +152,7 @@
   --mb-ink: light-dark(#05080C, #F4F8FF);
   --mb-muted: light-dark(#3A4452, #A9B6C8);
   --mb-line: light-dark(#05080C3D, #F4F8FF38);
+  --mb-line-strong: light-dark(#6C7685, #6C7D95);
   --mb-accent: light-dark(#0047D6, #4D9BFF);
   --mb-accent-text: light-dark(#0047D6, #6AACFF);
   --mb-accent-secondary: light-dark(#C2300A, #FF8A4C);

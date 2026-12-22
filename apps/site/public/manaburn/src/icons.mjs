@@ -89,6 +89,9 @@ export const ICONS = Object.freeze({
   unlock: icon(p('M3 7h10v7H3zM5 7V4.5a3 3 0 0 1 6 0M8 10v1')),
   eye: icon(p('M1.25 8Q8-2.25 14.75 8 8 18.25 1.25 8Z'), c(8,8,2.25)),
 
+  'sound-on': icon(p('M2 6v4h2.5L8 13V3L4.5 6H2Z', { 'stroke-width': '1.35' }), p('M10.5 6a2.8 2.8 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8', { 'stroke-width': '1.35' })),
+  'sound-off': icon(p('M2 6v4h2.5L8 13V3L4.5 6H2Z', { 'stroke-width': '1.35' }), p('m10.8 6.3 3.4 3.4m0-3.4-3.4 3.4', { 'stroke-width': '1.35' })),
+
   // Library and tools
   file: icon(p('M3 1.5h6L13 5.5v9H3ZM9 1.5v4h4M6 9h4m-4 2.5h3', { 'stroke-width': '1.35' })),
   folder: icon(p('M1.5 3H6l2 2h6.5v8.5h-13ZM1.5 7.5h13')),

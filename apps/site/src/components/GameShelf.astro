@@ -65,7 +65,7 @@ import ExternalLink from "./ExternalLink.astro";
   }
   .shelf {
     --gap: clamp(1rem, 1.6vw, 1.4rem);
-    --columns: 4;
+    --columns: 5;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
@@ -76,6 +76,14 @@ import ExternalLink from "./ExternalLink.astro";
     min-width: 0;
     display: flex;
     flex-direction: column;
+  }
+  [data-game="frantic"] {
+    --stock: #d0fb37;
+    --print: #11110f;
+    --stamp: #5242e8;
+    --type: #fffdf1;
+    --motion: pounce;
+    --tilt: 1.4deg;
   }
   [data-game="tripwire"] {
     --stock: #ffd14c;
@@ -188,10 +196,11 @@ import ExternalLink from "./ExternalLink.astro";
     text-decoration: underline;
     text-underline-offset: .2em;
   }
-  @media (max-width: 1020px) {
-    .shelf { --columns: 2; }
+  @media (max-width: 1160px) {
+    .shelf { --columns: 3; }
   }
   @media (max-width: 665px) {
+    .shelf { --columns: 2; }
     .shelf-head { flex-direction: column; gap: .35rem; }
   }
   @media (max-width: 440px) {
@@ -222,6 +231,12 @@ import ExternalLink from "./ExternalLink.astro";
     .box:is(:hover, :focus-within) .piece { animation: var(--motion) .62s ease both; }
     .box:is(:hover, :focus-within) .title { transform: scale(1.045); }
     .box:active { transform: translateY(2px); box-shadow: 0 1px 0 #211b17; transition-duration: 80ms; }
+  }
+  @keyframes pounce {
+    22% { transform: translateY(3%) scale(.97); }
+    48% { transform: translateY(-4%) scale(1.07) rotate(-2deg); }
+    70% { transform: translateY(-1%) scale(1.03) rotate(1.5deg); }
+    100% { transform: translateY(-2%) scale(1.04); }
   }
   @keyframes shout {
     28% { transform: scale(1.14) rotate(-3deg); }

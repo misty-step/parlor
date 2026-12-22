@@ -1,4 +1,11 @@
 {
+  "frantic": {
+    "name": "Frantic",
+    "pitch": "Same letters. Same clock. Find the words your friends miss.",
+    "players": "1–24 players",
+    "href": "https://frantic.mistystep.io",
+    "source": "https://github.com/misty-step/frantic"
+  },
   "tripwire": {
     "name": "Tripwire",
     "pitch": "Eight seconds. Three answers. Dodge your friends’ guesses.",
