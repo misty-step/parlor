@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.1](https://github.com/misty-step/parlor/compare/v1.5.0...v1.5.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **site:** make links and buttons at least 44px on phone and desktop ([fb994dd](https://github.com/misty-step/parlor/commit/fb994dd2581641b00801be4b3a36aaef7b8432be), [11f58b7](https://github.com/misty-step/parlor/commit/11f58b705e42d13e166af4fb82af613c65cd5611), [b7ae4c0](https://github.com/misty-step/parlor/commit/b7ae4c0cb361c4f15513be1ec86f5b209411b0a1))
+* **site:** say plainly that Parlor is early, pre-1.0 software and that APIs can change ([fb994dd](https://github.com/misty-step/parlor/commit/fb994dd2581641b00801be4b3a36aaef7b8432be))
+* **site:** keep the agent prompt and brief readable on phones, and point to the one-tab playground ([fb994dd](https://github.com/misty-step/parlor/commit/fb994dd2581641b00801be4b3a36aaef7b8432be))
+
+
 ## [1.5.0](https://github.com/misty-step/parlor/compare/v1.4.0...v1.5.0) (2026-12-20)
 
 
