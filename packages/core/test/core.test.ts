@@ -297,6 +297,49 @@ describe("match decisions", () => {
     expect(begun.ok && begun.value.participants).toHaveLength(2);
   });
 
+  it("includes an aged calling host at 30,001 ms while still excluding aged remote peers", () => {
+    const now = timestamp(30_001);
+    const members = [
+      member("host", 0, 0, 1, 0),
+      member("bea", 1, 0, 1, 30_001),
+      member("cy", 2, 0, 1, 30_001),
+      member("stale-peer", 3, 0, 1, 0),
+    ];
+    const begun = decideBeginMatch({
+      room: room("host"),
+      actorPlayerId: playerId("host"),
+      matchId: matchId("aged-host"),
+      members,
+      matches: [],
+      now,
+      minPlayers: 2,
+      maxPlayers: 4,
+    });
+    expect(begun.ok).toBe(true);
+    if (begun.ok) {
+      expect(begun.value.participants.map((p) => p.playerId)).toEqual([
+        playerId("host"),
+        playerId("bea"),
+        playerId("cy"),
+      ]);
+    }
+    expect(
+      decideBeginMatch({
+        room: room("host"),
+        actorPlayerId: playerId("host"),
+        matchId: matchId("corrupt-host"),
+        members: [member("host", 0, 10, 1, 5), member("bea", 1, 0, 1, 30_001)],
+        matches: [],
+        now,
+        minPlayers: 2,
+        maxPlayers: 4,
+      }),
+    ).toMatchObject({
+      ok: false,
+      error: { _tag: "InvalidInput", field: "members" },
+    });
+  });
+
   it("allows only active envelopes to transition and requires terminal fields", () => {
     const active = activeMatch();
     const completed = completeMatchEnvelope({

@@ -39,12 +39,12 @@ Import `beginMatch` from `@parlor/convex`. Initialize your game state using `mat
 1. Requires an open room, the actor's membership, and current host authority.
 2. Rejects an existing active envelope. An expired one yields `MATCH_NOT_ACTIVE`; starting again does not sweep or recycle it.
 3. Chooses the cycle after the highest recorded room cycle.
-4. Selects members with `eligibleFromCycle <= cycle` and presence classified `present`, sorted by seat.
-5. Validates player bounds, then writes the envelope and `{ matchId, playerId, seatIndex }` participant rows in the caller's transaction.
+4. Refreshes the calling actor's presence at `now` (never moving `lastSeenAt` backwards) and selects members with `eligibleFromCycle <= cycle` and presence classified `present`, sorted by seat.
+5. Validates player bounds, then persists the actor's refreshed `lastSeenAt` (when advanced) along with the envelope and `{ matchId, playerId, seatIndex }` participant rows in the caller's transaction.
 
 Convex helper defaults are **2–12 players**. Overrides must be integers satisfying `1 <= minPlayers <= maxPlayers <= 12`. Too many eligible players is an error rather than an arbitrary subset selection. The lower-level core selector has a separate **1–12** default.
 
-`nowMs?: number` is a trusted-server input, not a browser-selected timestamp. Host membership is required, but the host need not be in the selected snapshot; enforce a playing-host requirement in your game if it has one.
+`nowMs?: number` is a trusted-server input, not a browser-selected timestamp. The calling actor's presence is refreshed before participant selection so an active host or authorized starter with an aged heartbeat cannot launch a match that excludes themselves, while remote peers still obey the 30-second present window. If a game uses `authorization: "member"` or custom eligibility and still requires the host to play, enforce that in the game.
 
 ### Opt out of the default hard deadline
 

@@ -169,8 +169,10 @@ pretending to remain at the table.
    `away`, and over forty-five is `stale`. Future evidence has zero age. Host-stale
    is separate: evidence must be more than sixty seconds old. The thirty-second
    present window allows one extra fifteen-second send interval for scheduling or
-   network delay. Initial starts and rematches use that same bounded window for
-   the actor and peers; evidence older than thirty seconds is excluded by default.
+   network delay. Initial starts and rematches refresh the calling actor's
+   presence at start time without moving timestamps backwards, and apply that same
+   thirty-second window to remote peers; peer evidence older than thirty seconds
+   is excluded by default.
    A deliberate leave removes membership immediately. A connection alone cannot
    guarantee inclusion through an unbounded delay or partition.
 2. Time facts let a client age an unchanged roster locally. An authorized heartbeat
