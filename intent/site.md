@@ -17,8 +17,6 @@
       including code changes. The example bluff can reveal truth or a named author's
       bluff and reset; code-example tabs display only the selected example.
 
-***
-
 12. **US-012 · Find and reuse documentation without an account**
 
     As a human or coding agent, I can find focused setup/reference guidance and obtain
@@ -76,8 +74,6 @@
        semantic version, otherwise the source package version. Configured URLs,
        credentials, or other strings are never reflected.
     3. Every other route stays a static asset; Worker observability is enabled.
-
-***
 
 20. **US-020 · Find a game at the table**
 

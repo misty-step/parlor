@@ -84,8 +84,6 @@
       clients are disconnected. A deliberate leave removes membership; a later rejoin
       does not guarantee the former seat or current-match authority.
 
-***
-
 5. **US-005 · Retain and renew guest identity safely**
 
    As a guest, I can keep playing when my short-lived access proof needs renewal,
