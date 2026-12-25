@@ -1,1 +1,1 @@
-Behavior specification: [SPEC.md](SPEC.md).
+Parlor's [intent](intent/) is the behavior contract. Open [rooms](intent/rooms.md), [phone controls and examples](intent/play.md), [website](intent/site.md) or [product boundaries and design](intent/product.md). [Verification](docs/verification.md) maps stories to checks.
