@@ -191,7 +191,7 @@ The playground's local simulation does not prove guest signing, Convex functions
 
 ### Inside the Parlor repository
 
-Read [SPEC.md](../../SPEC.md) for behavior and [the verification guide](../../docs/verification.md) for checks by story. Use the repository skill directly. Do not self-import.
+In the tested checkout, read `intent/` for behavior, `people.md` for practice situations and `docs/verification.md` for checks by story. Use the repository skill directly. Do not self-import.
 
 - `pnpm check` covers formatting, TypeScript including First Tap, lint and deterministic tests.
 - `pnpm check:all` also builds, tests the site and rehearsal in Chromium, and runs First Tap’s backend with fresh generated types. It does not exercise the HTTP issuer or multiplayer UI.

@@ -1,8 +1,19 @@
-# Verify stories against SPEC.md
+# Verify Parlor's promises
 
-Read [SPEC.md](../SPEC.md), select the affected story IDs and numbered criteria,
-and compare fresh observed output with that contract. This page maps checks to
-stories; it does not define behavior or turn untested criteria green.
+Read the affected promise in [rooms](../intent/rooms.md), [play](../intent/play.md),
+[site](../intent/site.md) or [product](../intent/product.md). Compare fresh
+observations with its numbered criteria. For example, a remote peer last seen
+30,000 ms ago qualifies under US-006.1. At 30,001 ms the default start must
+exclude that peer. The actor starting the match refreshes their own presence.
+
+Use [people.md](../people.md) for a fresh, independent visit. Give the visitor
+only their situation and an isolated copy with invented data. Overmind needs
+a practice address and the `Practice-Copy: invented data` header on every response
+before automated visits can start. No such hosted copy is declared here. Use
+local role play where appropriate and label it. Record the version and observed
+journey. Leave missing, stale or partial evidence unproven. A simulated visit
+cannot establish a universal invariant. For a formal claim, record the rule,
+its checked scope and the implementation revision it covers.
 
 ## Existing executable checks
 
@@ -17,7 +28,7 @@ pnpm check:all
 The gate includes formatting, types, lint, deterministic tests, builds, the mobile
 playground walk, and a real anonymous local Convex consumer. For focused debugging:
 
-| SPEC stories                           | Executable check                                                                                                                                   | Boundary / limitation                                                                                                                         |
+| Stories                                | Executable check                                                                                                                                   | Boundary / limitation                                                                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | US-001, US-002, US-003, US-006, US-007 | `pnpm exec vitest run integrations/convex/test/lifecycle.test.ts integrations/convex/test/room-operations.test.ts packages/core/test/core.test.ts` | Deterministic room, identity, presence, deadline, opt-out and paginated-maintenance cases; not an HTTP/browser journey                        |
 | US-005                                 | `pnpm exec vitest run packages/auth/test/auth.test.ts packages/web/test/browser.test.ts packages/react/test/hooks.test.tsx`                        | Signed-proof failures, storage/renewal/cancellation; injected issuer/timers do not prove hosted cookies                                       |
@@ -25,7 +36,7 @@ playground walk, and a real anonymous local Convex consumer. For focused debuggi
 | US-009                                 | `pnpm exec vitest run packages/web/test/audio.test.ts`                                                                                             | Mute, finite-volume clamping, cue mapping, successful preference persistence/restoration and notifications; no claim of audible output        |
 | US-010                                 | `pnpm exec vitest run packages/react/test/components.test.tsx`                                                                                     | Rendered semantics, input/paste, completion, QR and avatars; use browser checks for actual interaction                                        |
 | US-011                                 | `pnpm test:e2e`                                                                                                                                    | Local rehearsal and website, without a shared game backend                                                                                    |
-| US-014                                 | `pnpm test:e2e`                                                                                                                                    | Emulated system preference and live switch on home and one guide; other pages and states need screenshots                                     |
+| US-014                                 | `pnpm test:e2e`                                                                                                                                    | Emulated system preference and live switch on home, one guide and legal pages; other pages and states need screenshots                        |
 | US-001, US-002, US-003, US-005, US-007 | `pnpm build:packages && pnpm smoke:convex`                                                                                                         | Real disposable backend, signed identities, renewal, expiry rejection with no stored winner, scheduled sweep, closure; not First Tap's issuer |
 
 Inspect the smoke JSON's `ok`, `backendVersion`, and `proved` fields. A nonzero
@@ -80,12 +91,20 @@ this plan does not support per-key rate caps. The browser sends at most two repo
 per page load and does not retry failed telemetry.
 
 The reusable audit runners `scripts/story-*.mjs` are retained in task t_1133c3dc's
-`parlor-audit-evidence.tar.gz`, not installed programs or an alternative spec.
+`parlor-audit-evidence.tar.gz`, not installed programs or an alternative contract.
 Run them with the checkout's pinned Playwright/Convex dependencies on the isolated
 target. They collect observations; assert those observations against the current
-SPEC (some original runners only log), and retain the assertion results with the
+intent (some original runners only log), and retain the assertion results with the
 run. Additional capability probes and screenshots belong in the same evidence
 bundle. Do not count an old audit receipt as a fresh candidate check.
+
+## Site review and release
+
+- For site/13 and site/20, use the changelog, home and theme browser tests. Compare source notes, navigation, Markdown and release links. Try both default and explicit appearance across pages. Check that the shelf explains each game's use of Parlor. Exercise the [catalog review](decisions/gallery-catalog.md) with `pnpm check:gallery-links` separately. Every Play and Source URL must return 200 directly. Inspect the live entry controls and linked code independently.
+- For site/15 run `pnpm exec vitest run apps/site/src/worker/health.test.ts apps/site/src/worker/film.test.ts`. Check the deployed health headers and GET body against the shipped revision. HEAD has the same metadata without a body. Inspect Worker observability and static asset delivery, including film range requests.
+- For product/1–4 use the home, handbook, legal and theme tests, then have a fresh reviewer try the build at 1440×900, 390×844 and 320×700 in both appearances. Inspect every page for overflow, console and page errors, stalled media, dead links, label mismatches and axe contrast violations. Check the invitation, art and typography against /design/, inspect Copy, hover and keyboard focus, and verify /changelog/ in the sitemap.
+- Sample visible inline text with `elementFromPoint` and actual clicks or taps in First game, Agents, Installation, Getting started, API and Terms. No adjacent link may steal a hit. Try the room boundary and maintenance filenames and the “Start here” link in particular.
+- For product/5 inspect the [site workflow](../.github/workflows/site-deploy.yml). Confirm both candidate checks, the deployment dry run, the current source revision and the saved previous version before promotion. Check the [public artifacts](../scripts/verify-site-deploy.mjs) after promotion or rollback. The forced rollback drill belongs on staging only. A local pass gives no deployment receipt.
 
 ## Handoff
 
@@ -94,4 +113,4 @@ concrete input and observed result, screenshots inspected, and known failures or
 unexercised cases. In particular distinguish physical-device wake lock/audio,
 real backgrounding, hosted secure cookies, and a consuming game's private rules
 from emulated or local evidence. Report a failing criterion without weakening the
-spec or silently implementing an out-of-scope behavior fix.
+contract or silently implementing an out-of-scope behavior fix.

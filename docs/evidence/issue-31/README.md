@@ -2,7 +2,7 @@
 
 Base: `1e8a134d7db0185dbb72cd67d829f1271aa1c6de`. Candidate: this change's
 `PRESENT_FOR_MS = 2 * HEARTBEAT_INTERVAL_MS` (30 seconds), with the same
-15-second send cadence. SPEC US-006.1, US-001 frozen participation and US-002
+15-second send cadence. [Room intent](../../../intent/rooms.md) US-006.1, US-001 frozen participation and US-002
 rematch eligibility are the affected contracts.
 
 ## Actual match-selection boundary
