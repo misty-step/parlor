@@ -106,8 +106,8 @@ export const beginMatch = async (
 ): Promise<Extract<MatchEnvelope, { status: "active" }>> => {
   const room = (await findRoom(ctx, input.roomId)) ?? parlorError("ROOM_NOT_OPEN");
   if (room.closedAt !== undefined) parlorError("ROOM_NOT_OPEN");
-  const membership = await findMember(ctx, input.roomId, input.actor.playerId);
-  if (!membership) parlorError("NOT_A_ROOM_MEMBER");
+  const membership =
+    (await findMember(ctx, input.roomId, input.actor.playerId)) ?? parlorError("NOT_A_ROOM_MEMBER");
   const authorization = input.authorization ?? "host";
   if (authorization !== "host" && authorization !== "member") {
     parlorError("MATCH_AUTHORIZATION_INVALID");
@@ -125,9 +125,27 @@ export const beginMatch = async (
   const minPlayers = input.minPlayers ?? DEFAULT_MIN_ELIGIBLE_PLAYERS;
   const maxPlayers = input.maxPlayers ?? DEFAULT_MAX_ELIGIBLE_PLAYERS;
   const members = await listRoomMembers(ctx, input.roomId);
+  // Refresh the calling actor's presence before selection so an active host or
+  // authorized starter cannot launch a match that excludes themselves, while
+  // preserving validation of invalid timestamps/rows and never moving lastSeenAt backwards.
+  const validNow = Number.isSafeInteger(now) && now >= 0;
+  const validActorTiming =
+    Number.isSafeInteger(membership.joinedAt) &&
+    membership.joinedAt >= 0 &&
+    (membership.lastSeenAt === undefined ||
+      (Number.isSafeInteger(membership.lastSeenAt) &&
+        membership.lastSeenAt >= membership.joinedAt));
+  const previousActorSeenAt = membership.lastSeenAt ?? membership.joinedAt;
+  const shouldRefreshActor =
+    validNow && validActorTiming && now >= previousActorSeenAt && membership.lastSeenAt !== now;
+  const candidateMembers = shouldRefreshActor
+    ? members.map((member) =>
+        member._id === membership._id ? { ...member, lastSeenAt: now } : member,
+      )
+    : members;
   const participation = input.participation ?? "present";
   const selection = selectMatchParticipants({
-    members,
+    members: candidateMembers,
     cycle,
     now,
     minPlayers,
@@ -152,6 +170,9 @@ export const beginMatch = async (
     if (error.field === "now") return parlorError("MATCH_TIMESTAMP_INVALID");
     if (error.field === "participation") return parlorError("MATCH_PARTICIPATION_INVALID");
     return parlorError("ROOM_DATA_INVALID");
+  }
+  if (shouldRefreshActor) {
+    await ctx.db.patch(membership._id, { lastSeenAt: now });
   }
   const matchId = await ctx.db.insert("matches", {
     roomId: input.roomId,

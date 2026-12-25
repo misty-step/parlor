@@ -829,10 +829,29 @@ export function decideBeginMatch(
     return cycleResult;
   }
   const cycle = cycleResult.value;
+  const roomMembers = input.members.filter((member) => member.roomId === input.room.id);
+  const validNow = Number.isSafeInteger(input.now) && input.now >= 0;
+  const refreshedMembers = validNow
+    ? roomMembers.map((member) => {
+        if (member.playerId !== input.actorPlayerId) return member;
+        const validTiming =
+          Number.isSafeInteger(member.joinedAt) &&
+          member.joinedAt >= 0 &&
+          (member.lastSeenAt === undefined ||
+            (Number.isSafeInteger(member.lastSeenAt) && member.lastSeenAt >= member.joinedAt));
+        if (!validTiming) return member;
+        const previousSeenAt = member.lastSeenAt ?? member.joinedAt;
+        if (input.now <= previousSeenAt) return member;
+        return {
+          ...member,
+          lastSeenAt: input.now,
+        };
+      })
+    : roomMembers;
   const participantResult = snapshotParticipants({
     matchId: input.matchId,
     cycle,
-    members: input.members.filter((member) => member.roomId === input.room.id),
+    members: refreshedMembers,
     now: input.now,
     minPlayers: input.minPlayers,
     maxPlayers: input.maxPlayers,

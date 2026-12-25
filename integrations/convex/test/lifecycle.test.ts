@@ -440,6 +440,225 @@ describe("private Convex room and match reference integration", () => {
     }
   });
 
+  it.each([30_001, 45_000, 60_000, 60_001])(
+    "refreshes and includes a live host whose heartbeat is %i ms old on initial start and rematch",
+    async (age) => {
+      const joinedAt = 2_000_000_000_000;
+      const clock = vi.spyOn(Date, "now").mockReturnValue(joinedAt);
+      try {
+        const t = testContext();
+        const host = await createRoom(t, "Ari");
+        const bea = await joinRoom(t, host.room.code, "Bea");
+        const cy = await joinRoom(t, host.room.code, "Cy");
+        for (const cycle of [1, 2]) {
+          const beatAt = joinedAt + (cycle - 1) * 120_000;
+          clock.mockReturnValue(beatAt);
+          for (const player of [host, bea, cy]) {
+            await player.authT.mutation(heartbeatRef, { roomId: host.room.roomId });
+          }
+          // Host heartbeat ages past the 30s present window while remote peers stay fresh.
+          const startAt = beatAt + age;
+          clock.mockReturnValue(startAt);
+          for (const peer of [bea, cy]) {
+            if (age <= 60_000) {
+              await peer.authT.mutation(heartbeatRef, { roomId: host.room.roomId });
+            } else {
+              // At 60,001 ms a peer heartbeat would migrate hosting; simulate fresh peer evidence
+              // before any host-healing mutation arrives.
+              await t.mutation(async (ctx) => {
+                const row = await ctx.db
+                  .query("roomMembers")
+                  .withIndex("by_room_player", (q) =>
+                    q.eq("roomId", host.room.roomId).eq("playerId", peer.playerId),
+                  )
+                  .unique();
+                if (!row) throw new Error("peer missing in test setup");
+                await ctx.db.patch(row._id, { lastSeenAt: startAt });
+              });
+            }
+          }
+          const match = await host.authT.mutation(startMatchRef, { roomId: host.room.roomId });
+          const state = await host.authT.query(roomStateRef, { roomId: host.room.roomId });
+          expect(match.cycle).toBe(cycle);
+          expect(state.activeMatch?.participantIds).toEqual([
+            host.room.playerId,
+            bea.playerId,
+            cy.playerId,
+          ]);
+          const hostMember = state.members.find((m) => m.playerId === host.room.playerId);
+          expect(hostMember?.lastSeenAt).toBe(startAt);
+          await host.authT.run(async (ctx) => {
+            await completeMatch(ctx, { matchId: match.id, actor: await resolvePlayer(ctx) });
+          });
+        }
+      } finally {
+        clock.mockRestore();
+      }
+    },
+  );
+
+  it("includes a 30,001 ms aged host in a two-player room while still excluding aged remote peers", async () => {
+    const joinedAt = 2_000_000_000_000;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(joinedAt);
+    try {
+      const t = testContext();
+      const host = await createRoom(t, "Ari");
+      const bea = await joinRoom(t, host.room.code, "Bea");
+      const cy = await joinRoom(t, host.room.code, "Cy");
+      const startAt = joinedAt + 30_001;
+      clock.mockReturnValue(startAt);
+      // Only Bea sends a fresh heartbeat; both Ari (calling host) and Cy (remote peer) are 30,001 ms old.
+      await bea.authT.mutation(heartbeatRef, { roomId: host.room.roomId });
+      const match = await host.authT.mutation(startMatchRef, { roomId: host.room.roomId });
+      const state = await host.authT.query(roomStateRef, { roomId: host.room.roomId });
+      expect(match.startedAt).toBe(startAt);
+      expect(state.activeMatch?.participantIds).toEqual([host.room.playerId, bea.playerId]);
+      expect(state.activeMatch?.participantIds).not.toContain(cy.playerId);
+      expect(state.members.find((m) => m.playerId === host.room.playerId)?.lastSeenAt).toBe(
+        startAt,
+      );
+      expect(state.members.find((m) => m.playerId === cy.playerId)?.lastSeenAt).toBeUndefined();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("refreshes the calling member on member-authorized start without refreshing an aged remote host", async () => {
+    const joinedAt = 2_000_000_000_000;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(joinedAt);
+    try {
+      const t = testContext();
+      const host = await createRoom(t, "Ari");
+      const bea = await joinRoom(t, host.room.code, "Bea");
+      const cy = await joinRoom(t, host.room.code, "Cy");
+      // Cycle 1: Bea is aged 30,001 ms and calls beginMatch with authorization: "member";
+      // Ari and Cy are fresh -> Bea must be refreshed and included.
+      const cycle1At = joinedAt + 30_001;
+      clock.mockReturnValue(cycle1At);
+      await host.authT.mutation(heartbeatRef, { roomId: host.room.roomId });
+      await cy.authT.mutation(heartbeatRef, { roomId: host.room.roomId });
+      const first = await bea.authT.mutation(async (ctx) =>
+        beginMatch(ctx, {
+          roomId: host.room.roomId,
+          actor: await resolvePlayer(ctx),
+          authorization: "member",
+        }),
+      );
+      const state1 = await bea.authT.query(roomStateRef, { roomId: host.room.roomId });
+      expect(state1.activeMatch?.participantIds).toEqual([
+        host.room.playerId,
+        bea.playerId,
+        cy.playerId,
+      ]);
+      expect(state1.members.find((m) => m.playerId === bea.playerId)?.lastSeenAt).toBe(cycle1At);
+      await bea.authT.run(async (ctx) => {
+        await completeMatch(ctx, { matchId: first.id, actor: await resolvePlayer(ctx) });
+      });
+
+      // Cycle 2: Ari (remote host) ages 30,001 ms while Bea (starter) and Cy are fresh ->
+      // Ari is a remote peer here and must still be excluded.
+      const cycle2At = cycle1At + 30_001;
+      clock.mockReturnValue(cycle2At);
+      await cy.authT.mutation(heartbeatRef, { roomId: host.room.roomId });
+      await bea.authT.mutation(async (ctx) =>
+        beginMatch(ctx, {
+          roomId: host.room.roomId,
+          actor: await resolvePlayer(ctx),
+          authorization: "member",
+        }),
+      );
+      const state2 = await bea.authT.query(roomStateRef, { roomId: host.room.roomId });
+      expect(state2.activeMatch?.participantIds).toEqual([bea.playerId, cy.playerId]);
+      expect(state2.activeMatch?.participantIds).not.toContain(host.room.playerId);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("enforces maxPlayers, monotonic timestamps, and corrupt-row rejection when refreshing the starter", async () => {
+    const joinedAt = 2_000_000_000_000;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(joinedAt);
+    try {
+      const t = testContext();
+      const host = await createRoom(t, "Ari");
+      const bea = await joinRoom(t, host.room.code, "Bea");
+      const cy = await joinRoom(t, host.room.code, "Cy");
+      const startAt = joinedAt + 30_001;
+      clock.mockReturnValue(startAt);
+      await bea.authT.mutation(heartbeatRef, { roomId: host.room.roomId });
+      await cy.authT.mutation(heartbeatRef, { roomId: host.room.roomId });
+      // Host + 2 fresh peers = 3 present players -> exceeds maxPlayers: 2 (must not drop host).
+      await expect(
+        host.authT.mutation(async (ctx) =>
+          beginMatch(ctx, {
+            roomId: host.room.roomId,
+            actor: await resolvePlayer(ctx),
+            maxPlayers: 2,
+          }),
+        ),
+      ).rejects.toThrow("TOO_MANY_PRESENT_PLAYERS");
+      // Failed start must not persist a partial lastSeenAt update.
+      const stateAfterFail = await host.authT.query(roomStateRef, { roomId: host.room.roomId });
+      expect(stateAfterFail.activeMatch).toBeNull();
+      expect(
+        stateAfterFail.members.find((m) => m.playerId === host.room.playerId)?.lastSeenAt,
+      ).toBeUndefined();
+
+      // Future host lastSeenAt must never move backwards when beginMatch runs at an earlier nowMs.
+      const futureSeenAt = startAt + 10_000;
+      await t.mutation(async (ctx) => {
+        const row = await ctx.db
+          .query("roomMembers")
+          .withIndex("by_room_player", (q) =>
+            q.eq("roomId", host.room.roomId).eq("playerId", host.room.playerId),
+          )
+          .unique();
+        if (!row) throw new Error("host missing in test setup");
+        await ctx.db.patch(row._id, { lastSeenAt: futureSeenAt });
+      });
+      const match = await host.authT.mutation(async (ctx) =>
+        beginMatch(ctx, {
+          roomId: host.room.roomId,
+          actor: await resolvePlayer(ctx),
+          nowMs: startAt,
+        }),
+      );
+      const stateAfterStart = await host.authT.query(roomStateRef, { roomId: host.room.roomId });
+      expect(stateAfterStart.activeMatch?.participantIds).toEqual([
+        host.room.playerId,
+        bea.playerId,
+        cy.playerId,
+      ]);
+      expect(
+        stateAfterStart.members.find((m) => m.playerId === host.room.playerId)?.lastSeenAt,
+      ).toBe(futureSeenAt);
+      await host.authT.run(async (ctx) => {
+        await completeMatch(ctx, {
+          matchId: match.id,
+          actor: await resolvePlayer(ctx),
+          nowMs: startAt + 1,
+        });
+      });
+
+      // Corrupt host lastSeenAt (< joinedAt) must still be rejected as ROOM_DATA_INVALID.
+      await t.mutation(async (ctx) => {
+        const row = await ctx.db
+          .query("roomMembers")
+          .withIndex("by_room_player", (q) =>
+            q.eq("roomId", host.room.roomId).eq("playerId", host.room.playerId),
+          )
+          .unique();
+        if (!row) throw new Error("host missing in test setup");
+        await ctx.db.patch(row._id, { lastSeenAt: joinedAt - 1 });
+      });
+      await expect(
+        host.authT.mutation(startMatchRef, { roomId: host.room.roomId }),
+      ).rejects.toThrow("ROOM_DATA_INVALID");
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it.each([30_001, 45_000, 45_001, 60_001])(
     "excludes an unresponsive peer after %i ms and a departed peer immediately",
     async (age) => {
