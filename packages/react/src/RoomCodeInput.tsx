@@ -17,12 +17,15 @@ export const ROOM_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 /** Normalize user-entered room-code text at the UI boundary. */
 export function normalizeRoomCode(value: string): string {
   let normalized = "";
-  for (const character of value.toUpperCase()) {
+  for (const raw of value) {
+    if (!/[A-Za-z0-9]/u.test(raw)) continue;
+    const character = raw.toUpperCase();
     if (ROOM_CODE_ALPHABET.includes(character)) {
       normalized += character;
+      if (normalized.length === ROOM_CODE_LENGTH) break;
     }
   }
-  return normalized.slice(0, ROOM_CODE_LENGTH);
+  return normalized;
 }
 
 export interface RoomCodeInputProps {

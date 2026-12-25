@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import { ABANDON_AFTER_MS, HARD_DEADLINE_MS, classifyPresence } from "@parlor/core";
+import * as core from "@parlor/core";
 import { defineSchema, defineTable, makeFunctionReference } from "convex/server";
 import type { GenericId } from "convex/values";
 import { v } from "convex/values";
@@ -117,6 +117,8 @@ const roomStateRef = makeFunctionReference<"query", RoomIdentityArgs, RoomState>
 const heartbeatRef = makeFunctionReference<"mutation", HeartbeatArgs, HeartbeatResult>(
   "rooms:heartbeat",
 );
+
+const { ABANDON_AFTER_MS, HARD_DEADLINE_MS, classifyPresence } = core;
 
 const modules = {
   ...import.meta.glob("../convex/**/*.ts"),
@@ -303,6 +305,23 @@ describe("private Convex room and match reference integration", () => {
     expect(
       (await t.run((ctx) => ctx.db.query("players").collect())).map((p) => p.identityKey),
     ).toEqual(["linejam:user:trusted", "linejam:user:other", "app:guest:trusted-guest"]);
+  });
+
+  it("rejects ß23 even when SS23 is open and leaves the seat available", async () => {
+    const t = testContext();
+    const { room } = await createRoom(t, "host");
+    await t.mutation((ctx) => ctx.db.patch(room.roomId, { code: "SS23" }));
+    const guest = t.withIdentity(identity("guest"));
+    await expect(
+      guest.mutation(joinRoomRef, { code: "ß23", displayName: "Guest" }),
+    ).resolves.toEqual({
+      ok: false,
+      code: "INVALID_ROOM_CODE",
+    });
+    expect(await joinRoom(t, " ss23 ", "another")).toMatchObject({
+      roomId: room.roomId,
+      seatIndex: 1,
+    });
   });
 
   it("generates unique codes, keeps joins idempotent, and enforces twelve seats", async () => {
@@ -861,6 +880,75 @@ describe("private Convex room and match reference integration", () => {
         displayName: "Renamed",
       }),
     ).resolves.toMatchObject({ ok: true, roomId: host.room.roomId });
+  });
+
+  it("agrees with core on starts racing the heartbeat that replaces a departed host", async () => {
+    const t = testContext();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+    try {
+      // Fuzzer seed 1: everyone is stale at departure, so Mira remains the recorded host.
+      const mira = await createRoom(t, "Mira");
+      const { roomId, code } = mira.room;
+      await joinRoom(t, code, "Theo");
+      clock.mockReturnValue(1_060_001);
+      await mira.authT.mutation(leaveRoomRef, { roomId });
+      const jules = await joinRoom(t, code, "Jules");
+      const nico = await joinRoom(t, code, "Nico");
+
+      // Check both policies against the same transaction snapshot before any match exists.
+      const start = (
+        client: AuthenticatedTestContext,
+        expected: core.BeginMatchError["_tag"] | "OK",
+      ) =>
+        client.mutation(async (ctx) => {
+          const actor = await resolvePlayer(ctx);
+          const room = await ctx.db.get(roomId);
+          if (!room) throw new Error("Missing room");
+          const members = await ctx.db.query("roomMembers").collect();
+          const decision = core.decideBeginMatch({
+            room: {
+              id: core.RoomId.make(roomId),
+              code: core.RoomCode.make(code),
+              hostPlayerId: core.PlayerId.make(room.hostPlayerId),
+              createdAt: core.TimestampMs.make(room.createdAt),
+            },
+            members: members.map((m) => ({
+              roomId: core.RoomId.make(m.roomId),
+              playerId: core.PlayerId.make(m.playerId),
+              displayName: core.DisplayName.make(m.displayName),
+              seatIndex: core.SeatIndex.make(m.seatIndex),
+              joinedAt: core.TimestampMs.make(m.joinedAt),
+              lastSeenAt: core.TimestampMs.make(m.lastSeenAt ?? m.joinedAt),
+              eligibleFromCycle: core.Cycle.make(m.eligibleFromCycle),
+            })),
+            actorPlayerId: core.PlayerId.make(actor.playerId),
+            matchId: core.MatchId.make("next"),
+            matches: [],
+            now: core.TimestampMs.make(Date.now()),
+            minPlayers: 2,
+            maxPlayers: 12,
+          });
+          expect(decision.ok ? "OK" : decision.error._tag).toBe(expected);
+          return beginMatch(ctx, { roomId, actor });
+        });
+
+      // convex-test serializes concurrent requests in submission order.
+      await Promise.all([
+        expect(start(mira.authT, "NotRoomMember")).rejects.toThrow("NOT_A_ROOM_MEMBER"),
+        expect(start(jules.authT, "NotHost")).rejects.toThrow("HOST_REQUIRED"),
+        expect(
+          jules.authT.mutation(async (ctx) =>
+            recordHeartbeat(ctx, { roomId, actor: await resolvePlayer(ctx), now: Date.now() }),
+          ),
+        ).resolves.toMatchObject({ hostPlayerId: jules.playerId }),
+        expect(start(mira.authT, "NotRoomMember")).rejects.toThrow("NOT_A_ROOM_MEMBER"),
+        expect(start(jules.authT, "OK")).resolves.toMatchObject({ cycle: 1 }),
+      ]);
+      const state = await jules.authT.query(roomStateRef, { roomId });
+      expect(state.activeMatch?.participantIds).toEqual([jules.playerId, nico.playerId]);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("rejects non-host and duplicate/concurrent begins", async () => {
