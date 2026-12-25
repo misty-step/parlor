@@ -95,6 +95,20 @@ describe("core boundaries", () => {
     expect(parseRoomCode("AB10").ok).toBe(false);
   });
 
+  it.each(["ß23", " ß23 ", "ſS23", "ıA23", "éA23", "ﬀ23", "S 23", "    ", "SS2", "SS234"])(
+    "rejects invalid room code %j before case conversion",
+    (input) => {
+      expect(parseRoomCode(input)).toMatchObject({
+        ok: false,
+        error: { _tag: "InvalidInput", field: "roomCode" },
+      });
+    },
+  );
+
+  it("accepts mixed ASCII case and surrounding whitespace", () => {
+    expect(parseRoomCode("\t sS23 \n")).toEqual({ ok: true, value: "SS23" });
+  });
+
   it("uses unbiased byte conversion and reports exhausted allocation", async () => {
     const code = roomCodeFromBytes(new Uint8Array([0, 31, 32, 63]));
     expect(code.ok && code.value).toBe("2Z2Z");
@@ -295,6 +309,26 @@ describe("match decisions", () => {
       startedAt: timestamp(100),
     });
     expect(begun.ok && begun.value.participants).toHaveLength(2);
+  });
+
+  it("requires membership in this room even while the departed host ID is retained", () => {
+    const input = {
+      room: room("mira"),
+      actorPlayerId: playerId("mira"),
+      matchId: matchId("delayed"),
+      members: [member("jules", 0, 60_001), member("theo", 1), member("nico", 2, 60_001)],
+      matches: [],
+      now: timestamp(60_001),
+      minPlayers: 2,
+      maxPlayers: 12,
+    };
+    const denied = { ok: false, error: { _tag: "NotRoomMember" } };
+    expect(decideBeginMatch(input)).toEqual(denied);
+    const elsewhere = { ...member("mira", 0), roomId: roomId("other") };
+    expect(decideBeginMatch({ ...input, members: [...input.members, elsewhere] })).toEqual(denied);
+    expect(decideBeginMatch({ ...input, room: room("jules"), matches: [activeMatch()] })).toEqual(
+      denied,
+    );
   });
 
   it("includes an aged calling host at 30,001 ms while still excluding aged remote peers", () => {

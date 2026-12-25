@@ -22,7 +22,8 @@ identity requirement.
    its host identity, the first seat, and a code unique among open rooms. Guest
    proof comes from the game's trusted issuer, not from room creation itself.
 2. Codes contain four characters from `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`.
-   Surrounding whitespace and lowercase codes are accepted. Names are compatibility
+   Trim surrounding whitespace, then require four ASCII letters or digits before
+   uppercasing and checking the alphabet. Names are compatibility
    normalized, trimmed, and internal whitespace collapsed; the result must contain
    1–24 Unicode code points. Invalid names and codes are rejected.
 3. Joining an open room with valid proof allocates its lowest free seat. Retrying
@@ -89,8 +90,9 @@ without silently becoming a new player.
 As a player, I can trust that a late arrival or reconnect cannot rewrite who was
 playing, and that a rematch starts a genuinely new cycle.
 
-1. A default start requires the room's host, an open room, no active match, and
-   enough eligible present members within the game's player bounds. Bounds must
+1. A default start requires an open room and a current member who is also the
+   recorded host. A departed host cannot start while a handoff is pending.
+   There must be no active match and enough eligible present members. Bounds must
    satisfy 1 ≤ minimum ≤ maximum ≤ 12; the default integration requires 2–12.
    Selection is ordered by seat and freezes player identities and seats.
 2. A mid-match newcomer joins the room but not that match's frozen lineup. They
@@ -224,8 +226,9 @@ As a player, I can hear interaction/game cues, mute them, and retain my preferen
 As a phone or keyboard user, I have reusable controls that expose their meaning
 without relying solely on color or sound.
 
-1. Room-code entry is one labeled controlled field. Typing/pasting uppercases,
-   filters to the room alphabet in US-001, and truncates to four characters;
+1. Room-code entry is one labeled controlled field. Typing and pasting discard
+   non-ASCII characters before uppercasing, then filter to the room alphabet
+   in US-001 and truncate to four characters;
    `a!b2c` becomes `AB2C`. Paste replaces the selected range. Completing a code or
    pressing Enter calls completion once for that unchanged code, not on every
    rerender; editing permits another completion. Disabled/read-only and associated

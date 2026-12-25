@@ -51,6 +51,10 @@ export interface RoomClosedError {
   readonly _tag: "RoomClosed";
 }
 
+export interface NotRoomMemberError {
+  readonly _tag: "NotRoomMember";
+}
+
 export interface NotHostError {
   readonly _tag: "NotHost";
   readonly hostPlayerId: PlayerId;
@@ -88,6 +92,7 @@ export type CoreError =
   | NoParticipantError
   | ActiveMatchError
   | RoomClosedError
+  | NotRoomMemberError
   | NotHostError
   | PlayerCountOutOfBoundsError
   | NoEligibleHostError
@@ -221,8 +226,12 @@ export function parseRoomCode(input: unknown): Result<RoomCode, InvalidInputErro
   if (typeof input !== "string") {
     return failure(invalid("roomCode", "must be a string"));
   }
-  const normalized = input.trim().toUpperCase();
-  return decodeSchema(RoomCode, normalized, "roomCode");
+  const code = input.trim();
+  // Unicode uppercasing can turn a single character into two valid letters (ß → SS).
+  if (code.length !== ROOM_CODE_LENGTH || !/^[A-Za-z0-9]+$/u.test(code)) {
+    return failure(invalid("roomCode", `must contain ${ROOM_CODE_LENGTH} ASCII letters or digits`));
+  }
+  return decodeSchema(RoomCode, code.toUpperCase(), "roomCode");
 }
 
 export interface Room {
@@ -798,6 +807,7 @@ export interface BeginMatchDecision {
 export type BeginMatchError =
   | InvalidInputError
   | RoomClosedError
+  | NotRoomMemberError
   | NotHostError
   | ActiveMatchError
   | NoParticipantError
@@ -809,6 +819,11 @@ export function decideBeginMatch(
 ): Result<BeginMatchDecision, BeginMatchError> {
   if (input.room.closedAt !== undefined) {
     return failure({ _tag: "RoomClosed" });
+  }
+  // A departed host's ID can remain until a heartbeat finds a successor.
+  const roomMembers = input.members.filter((member) => member.roomId === input.room.id);
+  if (!roomMembers.some((member) => member.playerId === input.actorPlayerId)) {
+    return failure({ _tag: "NotRoomMember" });
   }
   if (input.actorPlayerId !== input.room.hostPlayerId) {
     return failure({
@@ -829,7 +844,6 @@ export function decideBeginMatch(
     return cycleResult;
   }
   const cycle = cycleResult.value;
-  const roomMembers = input.members.filter((member) => member.roomId === input.room.id);
   const validNow = Number.isSafeInteger(input.now) && input.now >= 0;
   const refreshedMembers = validNow
     ? roomMembers.map((member) => {

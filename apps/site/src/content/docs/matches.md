@@ -42,6 +42,8 @@ Import `beginMatch` from `@parlor/convex`. Initialize your game state using `mat
 4. Refreshes the calling actor's presence at `now` (never moving `lastSeenAt` backwards) and selects members with `eligibleFromCycle <= cycle` and presence classified `present`, sorted by seat.
 5. Validates player bounds, then persists the actor's refreshed `lastSeenAt` (when advanced) along with the envelope and `{ matchId, playerId, seatIndex }` participant rows in the caller's transaction.
 
+The core helper `decideBeginMatch` checks the current room roster before checking host authority. A departed host gets `NotRoomMember` even if the room still lists them as host while waiting for a handoff. A current member without host authority gets `NotHost`.
+
 Convex helper defaults are **2–12 players**. Overrides must be integers satisfying `1 <= minPlayers <= maxPlayers <= 12`. Too many eligible players is an error rather than an arbitrary subset selection. The lower-level core selector has a separate **1–12** default.
 
 `nowMs?: number` is a trusted-server input, not a browser-selected timestamp. The calling actor's presence is refreshed before participant selection so an active host or authorized starter with an aged heartbeat cannot launch a match that excludes themselves, while remote peers still obey the 30-second present window. If a game uses `authorization: "member"` or custom eligibility and still requires the host to play, enforce that in the game.

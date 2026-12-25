@@ -39,7 +39,7 @@ All six accept `guestToken?: string`. Omit it only when your application has con
 
 Creating or joining establishes the durable player if necessary. Other operations require that the player already exists. Display names are NFKC-normalized, trimmed, and whitespace-collapsed, then checked for 1–24 Unicode code points. Duplicate names are not identity collisions; authorize by player ID.
 
-Codes contain four characters from `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`. The server trims and uppercases a code, but does not strip arbitrary punctuation. `RoomCodeInput` does more forgiving input filtering on the client; the server remains authoritative.
+Codes contain four characters from `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`. The server trims surrounding whitespace and requires four ASCII letters or digits before uppercasing and checking the alphabet. For example, `ss23` matches `SS23`, while `ß23` returns `INVALID_ROOM_CODE`. `RoomCodeInput` does more forgiving input filtering on the client; the server remains authoritative.
 
 ## Join failures
 

@@ -40,6 +40,17 @@ describe("RoomCodeInput", () => {
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
   });
 
+  it.each(["ß23", "ſS23", "ﬀ23"])("does not complete a pasted Unicode alias %s", (text) => {
+    const onChange = vi.fn();
+    const onComplete = vi.fn();
+    render(<RoomCodeInput value="" onChange={onChange} onComplete={onComplete} />);
+    fireEvent.paste(screen.getByRole("textbox", { name: "Room code" }), {
+      clipboardData: { getData: () => text },
+    });
+    expect(onChange).toHaveBeenCalledWith(text.slice(1));
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
   it("emits normalized changes and completion once the code is full", async () => {
     const onComplete = vi.fn();
     function ControlledInput() {
