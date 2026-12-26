@@ -1,4 +1,1 @@
-declare module "*.css" {
-  const stylesheet: string;
-  export default stylesheet;
-}
+/// <reference types="vite/client" />

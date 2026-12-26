@@ -10,6 +10,7 @@
     "dev": "pnpm --filter @parlor/playground dev",
     "dev:site": "pnpm --filter @parlor/site dev",
     "build:site": "pnpm --filter @parlor/site build",
+    "build:practice": "pnpm --filter @parlor/site exec astro build --mode practice --outDir ../../dist/practice && pnpm --filter @parlor/playground run build --mode practice --base /rehearsal/ --outDir ../../dist/practice/rehearsal --emptyOutDir",
     "deploy:site": "pnpm --filter @parlor/site run deploy",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",

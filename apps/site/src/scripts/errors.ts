@@ -10,7 +10,7 @@ const release = import.meta.env.PUBLIC_SITE_RELEASE ?? "development";
 let client: ReturnType<typeof init>;
 
 export function reportDocsFailure(operation: keyof typeof messages) {
-  if (reported.has(operation)) return;
+  if (import.meta.env.MODE === "practice" || reported.has(operation)) return;
   reported.add(operation);
   try {
     client ??= init({
