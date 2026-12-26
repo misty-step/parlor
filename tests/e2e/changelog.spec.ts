@@ -4,6 +4,18 @@ import project from "../../package.json" with { type: "json" };
 
 test.use({ baseURL: process.env.CHANGELOG_BASE_URL ?? "http://127.0.0.1:4174" });
 
+test("serves the changelog with the media type advertised by OpenAPI", async ({ request }) => {
+  const spec = await request.get("/openapi.json");
+  expect(spec.status()).toBe(200);
+  const { paths } = await spec.json();
+  const content = paths["/changelog.md"].get.responses["200"].content;
+
+  const markdown = await request.get("/changelog.md");
+  expect(markdown.status()).toBe(200);
+  const mediaType = markdown.headers()["content-type"]?.split(";")[0]?.trim();
+  expect(Object.keys(content)).toContain(mediaType);
+});
+
 async function expectLoadedChangelogHeading(page: Page) {
   // Navigation can commit before CSS hides the canonical Markdown's duplicate h1.
   await page.waitForLoadState("load");
