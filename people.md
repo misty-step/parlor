@@ -2,8 +2,7 @@
 
 Use invented rooms and separate browser identities in a practice copy. Give each person only their situation. Match observations to promises afterwards.
 
-<!-- After hosted verification, uncomment the following line (see docs/verification.md). -->
-<!-- They live at: https://parlor-practice.misty-step.workers.dev -->
+They live at: https://parlor-practice.misty-step.workers.dev
 
 It cannot have: Shared rooms, real guest credentials, a Convex backend or a local checkout. The room rehearsal runs in one tab and resets on reload. External games and source repositories are outside the copy.
 
