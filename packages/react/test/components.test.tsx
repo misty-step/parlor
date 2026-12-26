@@ -51,6 +51,43 @@ describe("RoomCodeInput", () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
+  it.each(["readOnly", "disabled"] as const)("ignores edits and completion when %s", (mode) => {
+    const onChange = vi.fn();
+    const onComplete = vi.fn();
+    render(
+      <RoomCodeInput
+        value="ABCD"
+        onChange={onChange}
+        onComplete={onComplete}
+        {...{ [mode]: true }}
+      />,
+    );
+    const input = screen.getByRole("textbox", { name: "Room code" });
+    fireEvent.paste(input, { clipboardData: { getData: () => "EFGH" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("replaces only the selection and completes once until edited", () => {
+    const onComplete = vi.fn();
+    function ControlledInput() {
+      const [value, setValue] = useState("AXYC");
+      return <RoomCodeInput value={value} onChange={setValue} onComplete={onComplete} />;
+    }
+    const { rerender } = render(<ControlledInput />);
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Room code" });
+    input.setSelectionRange(1, 3);
+    fireEvent.paste(input, { clipboardData: { getData: () => "ß!b2" } });
+    expect(input.value).toBe("AB2C");
+    rerender(<ControlledInput />);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    fireEvent.change(input, { target: { value: "AB2" } });
+    fireEvent.change(input, { target: { value: "AB2C" } });
+    expect(onComplete).toHaveBeenCalledTimes(2);
+  });
+
   it("emits normalized changes and completion once the code is full", async () => {
     const onComplete = vi.fn();
     function ControlledInput() {

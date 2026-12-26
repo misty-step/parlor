@@ -117,6 +117,7 @@ export function RoomCodeInput({
     .join(" ");
 
   const commit = (nextValue: string) => {
+    if (disabled || readOnly) return;
     const prevLength = committedValue.current.length;
     const next = normalizeRoomCode(nextValue);
     committedValue.current = next;
@@ -160,7 +161,12 @@ export function RoomCodeInput({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== "Enter" || normalizedValue.length !== ROOM_CODE_LENGTH) {
+    if (
+      disabled ||
+      readOnly ||
+      event.key !== "Enter" ||
+      normalizedValue.length !== ROOM_CODE_LENGTH
+    ) {
       return;
     }
 

@@ -815,29 +815,18 @@ export class WakeLockController {
   private desired = false;
   private visibilityAttached = false;
   private sentinel: WakeLockSentinelLike | undefined;
-  private requestInFlight: Promise<void> | undefined;
+  private operation: Promise<void> | undefined;
   private statusValue: WakeLockStatus;
   private reasonValue: WakeLockFailureReason | undefined;
-  private wasHidden = false;
+  // A grant belongs to one uninterrupted visible interval, even if it arrives late.
+  private needsFreshLock = false;
   private readonly onVisibilityChange = (): void => {
-    if (!this.desired) {
-      return;
-    }
+    if (!this.desired) return;
     if (this.isHidden()) {
-      this.wasHidden = true;
+      this.needsFreshLock = true;
       this.setStatus("paused");
-      return;
-    }
-    if (this.wasHidden) {
-      this.wasHidden = false;
-      // A browser normally releases a screen lock as a document is hidden.
-      // Release a still-live sentinel too, so the visible transition always
-      // performs a fresh, observable acquisition.
-      void this.reacquireAfterVisibility();
-      return;
-    }
-    if (this.sentinel === undefined || this.sentinel.released === true) {
-      void this.acquire();
+    } else if (this.needsFreshLock) {
+      void this.syncLock();
     }
   };
 
@@ -872,37 +861,27 @@ export class WakeLockController {
   /** Requests a lock once while visible. Repeated calls are idempotent. */
   start(): Promise<void> {
     this.desired = true;
-    this.attachVisibilityListener();
     if (!this.hasWakeLockCapability()) {
       this.setStatus("unsupported");
       return Promise.resolve();
     }
+    this.attachVisibilityListener();
     if (this.isHidden()) {
-      this.wasHidden = true;
+      this.needsFreshLock = true;
       this.setStatus("paused");
       return Promise.resolve();
     }
-    return this.acquire();
+    return this.syncLock();
   }
 
   /** Releases the current lock and disables future reacquisition. */
   stop(): Promise<void> {
     this.desired = false;
-    this.wasHidden = false;
+    this.needsFreshLock = true;
     this.detachVisibilityListener();
-    const pending = this.requestInFlight;
-    const sentinel = this.sentinel;
-    this.sentinel = undefined;
-    if (sentinel !== undefined) {
-      this.detachSentinelListener(sentinel);
-    }
     this.setStatus(this.statusValue === "unsupported" ? "unsupported" : "inactive");
-
-    const release = sentinel === undefined ? Promise.resolve() : this.releaseSentinel(sentinel);
-    if (pending === undefined) {
-      return release;
-    }
-    return Promise.allSettled([pending, release]).then(() => undefined);
+    if (!this.sentinel && !this.operation) return Promise.resolve();
+    return this.syncLock();
   }
 
   private hasWakeLockCapability(): boolean {
@@ -929,76 +908,53 @@ export class WakeLockController {
     this.visibilityAttached = false;
   }
 
-  private acquire(): Promise<void> {
-    if (!this.desired || this.isHidden() || !this.hasWakeLockCapability()) {
-      if (!this.hasWakeLockCapability()) {
-        this.setStatus("unsupported");
-      }
-      return Promise.resolve();
-    }
-    if (this.requestInFlight !== undefined) {
-      return this.requestInFlight;
-    }
-    if (this.sentinel !== undefined && this.sentinel.released !== true) {
-      this.setStatus("active");
-      return Promise.resolve();
-    }
-
-    const wakeLock = this.navigator?.wakeLock;
-    if (wakeLock === undefined) {
-      this.setStatus("unsupported");
-      return Promise.resolve();
-    }
-    this.reasonValue = undefined;
-    this.setStatus("acquiring");
-    let requestResult: MaybePromise<WakeLockSentinelLike>;
-    try {
-      requestResult = wakeLock.request("screen");
-    } catch {
-      this.setUnavailable("request-failed");
-      return Promise.resolve();
-    }
-
-    const operation = Promise.resolve(requestResult).then(
-      (sentinel) => {
-        if (!this.desired) {
-          return this.releaseSentinel(sentinel);
-        }
-        this.sentinel = sentinel;
-        this.attachSentinelListener(sentinel);
-        if (this.isHidden()) {
-          this.wasHidden = true;
-          this.setStatus("paused");
-        } else {
-          this.reasonValue = undefined;
-          this.setStatus("active");
-        }
-        return undefined;
-      },
-      () => {
-        this.setUnavailable("request-failed");
-      },
-    );
-    this.requestInFlight = operation;
-    void operation.then(() => {
-      if (this.requestInFlight === operation) {
-        this.requestInFlight = undefined;
-      }
-    });
-    return operation;
+  // Share the entire release/request sequence, including with listeners that
+  // call start again while handling an "acquiring" notification.
+  private syncLock(): Promise<void> {
+    if (this.operation) return this.operation;
+    const { promise, resolve, reject } = Promise.withResolvers<void>();
+    this.operation = promise;
+    void this.updateLock().then(resolve, reject);
+    return promise;
   }
 
-  private async reacquireAfterVisibility(): Promise<void> {
-    const sentinel = this.sentinel;
-    if (sentinel !== undefined && sentinel.released !== true) {
-      this.sentinel = undefined;
-      this.detachSentinelListener(sentinel);
-      await this.releaseSentinel(sentinel);
-    } else {
-      this.sentinel = undefined;
-    }
-    if (this.desired && !this.isHidden()) {
-      await this.acquire();
+  private async updateLock(): Promise<void> {
+    try {
+      while (true) {
+        const sentinel = this.sentinel;
+        if (sentinel) {
+          if (!this.needsFreshLock && !sentinel.released) return;
+          this.detachSentinelListener(sentinel);
+          if (!sentinel.released) {
+            try {
+              await sentinel.release();
+            } catch {
+              // Keep the handle so a retry cannot stack another lock on it.
+              this.setUnavailable("release-failed");
+              return;
+            }
+          }
+          this.sentinel = undefined;
+        }
+        const wakeLock = this.navigator?.wakeLock;
+        if (!this.desired || this.isHidden() || !wakeLock) return;
+        this.needsFreshLock = false;
+        this.setStatus("acquiring");
+        try {
+          this.sentinel = await wakeLock.request("screen");
+        } catch {
+          if (this.needsFreshLock) continue;
+          this.setUnavailable("request-failed");
+          return;
+        }
+        // Stop or a visibility change during the request invalidates its grant.
+        if (this.needsFreshLock) continue;
+        this.attachSentinelListener(this.sentinel);
+        this.setStatus("active");
+        if (!this.needsFreshLock) return;
+      }
+    } finally {
+      this.operation = undefined;
     }
   }
 
@@ -1019,28 +975,12 @@ export class WakeLockController {
     if (!this.desired) {
       this.setStatus(this.statusValue === "unsupported" ? "unsupported" : "inactive");
     } else if (this.isHidden()) {
-      this.wasHidden = true;
+      this.needsFreshLock = true;
       this.setStatus("paused");
     } else {
       this.setStatus("released");
     }
   };
-
-  private releaseSentinel(sentinel: WakeLockSentinelLike): Promise<void> {
-    let result: MaybePromise<void>;
-    try {
-      result = sentinel.release();
-    } catch {
-      this.setUnavailable("release-failed");
-      return Promise.resolve();
-    }
-    return Promise.resolve(result).then(
-      () => undefined,
-      () => {
-        this.setUnavailable("release-failed");
-      },
-    );
-  }
 
   private setUnavailable(reason: WakeLockFailureReason): void {
     this.reasonValue = reason;

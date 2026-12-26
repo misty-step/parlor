@@ -167,6 +167,45 @@ describe("AudioController", () => {
     expect(storage.getItem(AUDIO_VOLUME_STORAGE_KEY)).toBe("0");
   });
 
+  it.each([NaN, Infinity, -Infinity])(
+    "uses full volume for %s on creation and update",
+    (volume) => {
+      const mock = createMockEngine();
+      const controller = createAudioController({ engine: mock.engine, storage: null, volume });
+      expect(controller.getSnapshot().volume).toBe(1);
+      controller.setVolume(0.5);
+      controller.setVolume(volume);
+      expect(mock.volumeCalls).toEqual([1, 0.5, 1]);
+    },
+  );
+
+  it("ignores a corrupt volume and still notifies when saving fails", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(AUDIO_VOLUME_STORAGE_KEY, "0.2broken");
+    vi.spyOn(storage, "setItem").mockImplementation(() => {
+      throw new Error("storage full");
+    });
+    const controller = createAudioController({ storage, engine: createMockEngine().engine });
+    expect(controller.getSnapshot().volume).toBe(1);
+    const changed = vi.fn();
+    controller.subscribe(changed);
+    controller.setVolume(0.3);
+    expect(controller.toggleEnabled()).toBe(false);
+    expect(controller.getSnapshot()).toEqual({ volume: 0.3, enabled: false });
+    expect(changed).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps cues optional when playback is denied", () => {
+    const { engine } = createMockEngine();
+    engine.play = () => {
+      throw new Error("audio unavailable");
+    };
+    const controller = createAudioController({ engine, storage: null });
+    controller.play("join");
+    controller.playRaw("sparkle");
+    expect(controller.toggleEnabled()).toBe(false);
+  });
+
   it("restores preferences from storage upon initialization", () => {
     const mock = createMockEngine();
     const storage = new MemoryStorage();
