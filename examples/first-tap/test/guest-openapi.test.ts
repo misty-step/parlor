@@ -97,7 +97,7 @@ function validateSchema(
     for (const sub of schema["allOf"]) {
       errors.push(...validateSchema(doc, sub as JsonSchema, value, path));
     }
-    return errors;
+    if (errors.length > 0) return errors;
   }
   if (Array.isArray(schema["oneOf"])) {
     const matches = (schema["oneOf"] as JsonSchema[]).filter(
@@ -135,6 +135,9 @@ function validateSchema(
     }
   }
   if (typeof value === "string") {
+    if (typeof schema["pattern"] === "string" && !new RegExp(schema["pattern"]).test(value)) {
+      return [`${path}: string does not match pattern ${schema["pattern"]}`];
+    }
     if (typeof schema["minLength"] === "number" && value.length < schema["minLength"]) {
       return [`${path}: string shorter than minLength ${schema["minLength"]}`];
     }
@@ -249,7 +252,19 @@ describe("First Tap /openapi.json and /llms.txt vs real POST /api/guest route", 
     expect(guestPost.security).toEqual([{}, { GuestContinuityCookie: [] }]);
     expect(guestPost.responses["200"]?.headers).toHaveProperty("Set-Cookie");
     expect(guestPost.responses["200"]?.headers).toHaveProperty("Cache-Control");
-    expect(guestPost.responses["200"]?.headers).toHaveProperty("Vary");
+    const expectGuestVary = (response: Response) => {
+      const header = guestPost.responses[response.status]?.headers?.["Vary"] as {
+        schema: JsonSchema;
+      };
+      const vary = response.headers.get("vary");
+      expect(validateSchema(spec, header.schema, vary)).toEqual([]);
+      // Next.js adds routing fields when serving the handler over HTTP.
+      const routed = `rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, ${vary}`;
+      expect(validateSchema(spec, header.schema, routed)).toEqual([]);
+      expect(validateSchema(spec, header.schema, "cookie, RSC, ORIGIN")).toEqual([]);
+      expect(validateSchema(spec, header.schema, "X-Origin, Cookie")).not.toEqual([]);
+      expect(validateSchema(spec, header.schema, "Origin, Cookie-Extra")).not.toEqual([]);
+    };
 
     // 2. Follow ONLY the required header parameters from /openapi.json to call real POST /api/guest.
     const specHeaders: Record<string, string> = { "Content-Type": "application/json" };
@@ -268,7 +283,7 @@ describe("First Tap /openapi.json and /llms.txt vs real POST /api/guest route", 
     );
     expect(acquireRes.status).toBe(200);
     expect(acquireRes.headers.get("cache-control")).toBe("no-store");
-    expect(acquireRes.headers.get("vary")).toBe("Origin, Cookie");
+    expectGuestVary(acquireRes);
     const acquireBody = (await acquireRes.json()) as { token: string; expiresAt: number };
     expect(validateSchema(spec, getGuestResponseSchema(spec, 200), acquireBody)).toEqual([]);
 
@@ -332,7 +347,7 @@ describe("First Tap /openapi.json and /llms.txt vs real POST /api/guest route", 
       const res = await postGuest(request);
       expect(res.status).toBe(expectedStatus);
       expect(res.headers.get("cache-control")).toBe("no-store");
-      expect(res.headers.get("vary")).toBe("Origin, Cookie");
+      expectGuestVary(res);
       const body = (await res.json()) as { code: string };
       expect(body).toEqual({ code: expectedCode });
       expect(validateSchema(spec, getGuestResponseSchema(spec, expectedStatus), body)).toEqual([]);
