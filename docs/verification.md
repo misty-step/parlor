@@ -9,11 +9,43 @@ exclude that peer. The actor starting the match refreshes their own presence.
 Use [people.md](../people.md) for a fresh, independent visit. Give the visitor
 only their situation and an isolated copy with invented data. Overmind needs
 a practice address and the `Practice-Copy: invented data` header on every response
-before automated visits can start. No such hosted copy is declared here. Use
-local role play where appropriate and label it. Record the version and observed
+before automated visits can start. Until the hosted check passes, label visits
+as local role play. Record the version and observed
 journey. Leave missing, stale or partial evidence unproven. A simulated visit
 cannot establish a universal invariant. For a formal claim, record the rule,
 its checked scope and the implementation revision it covers.
+
+## Practice visits
+
+The practice Worker serves the site and the one-tab rehearsal from a separate
+build. It uses no database, account or guest issuer. The browser check limits
+requests to that host and plays through host transfer and the rematch.
+
+After installing dependencies and Chromium as below, run from the repository root:
+
+```sh
+pnpm build:practice
+pnpm --filter @parlor/site exec wrangler dev --env practice --local --ip 127.0.0.1 --port 4175
+# In another terminal
+node scripts/verify-practice.mjs http://127.0.0.1:4175
+```
+
+For the dedicated publish step, use the reviewed revision and the key scoped
+to `parlor-practice`. Build and check it as above, then stop the local server.
+Record the previous Worker version if one exists.
+
+```sh
+pnpm --filter @parlor/site exec wrangler deploy --env practice --tag "$(git rev-parse HEAD)"
+# Use the exact workers.dev origin returned by Wrangler, without a trailing slash.
+node scripts/verify-practice.mjs https://parlor-practice.misty-step.workers.dev "$(git rev-parse HEAD)"
+```
+
+Only after the hosted check passes, enable the `They live at:` line in
+[people.md](../people.md) with that verified origin. To suspend visits,
+comment it out. If a replacement fails verification, restore the previous
+version with `wrangler rollback <version-id> --env practice` from `apps/site`
+and check the restored revision. On a first deployment with no prior version,
+keep visits disabled and disable the practice Worker’s workers.dev route.
 
 ## Existing executable checks
 

@@ -57,6 +57,7 @@ const { poppycock } = catalog;
             <a class="mb-pill mb-pill-secondary" href="#in-the-wild">Play a game</a>
           </div>
           <p class="hero-footnote">
+            {import.meta.env.MODE === "practice" && <span><a href="/rehearsal/">Try a room</a></span>}
             <a href="/license.txt">MIT license</a>
             <span><a href="/docs/installation/">Install from source</a></span>
           </p>
