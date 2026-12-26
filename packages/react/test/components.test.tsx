@@ -88,6 +88,15 @@ describe("RoomCodeInput", () => {
     expect(onComplete).toHaveBeenCalledTimes(2);
   });
 
+  it("filters a single multi-character input before limiting the code length", () => {
+    const onComplete = vi.fn();
+    render(<RoomCodeInput value="" onChange={vi.fn()} onComplete={onComplete} />);
+    const input = screen.getByRole("textbox", { name: "Room code" });
+    expect(input.hasAttribute("maxlength")).toBe(false);
+    fireEvent.input(input, { target: { value: "a!b2cd" } });
+    expect(onComplete).toHaveBeenCalledWith("AB2C");
+  });
+
   it("emits normalized changes and completion once the code is full", async () => {
     const onComplete = vi.fn();
     function ControlledInput() {
