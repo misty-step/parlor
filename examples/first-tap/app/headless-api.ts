@@ -169,8 +169,15 @@ function buildFirstTapGuestSpec(appOrigin: string, secure: boolean): ParlorGuest
         schema: { const: "no-store" },
       },
       Vary: {
-        description: "Always Origin, Cookie.",
-        schema: { const: "Origin, Cookie" },
+        description:
+          "Includes Origin and Cookie in any order. Next.js may add routing fields. Compare comma-separated field names case-insensitively.",
+        schema: {
+          type: "string",
+          allOf: [
+            { pattern: "(^|,)[ \\t]*[Oo][Rr][Ii][Gg][Ii][Nn][ \\t]*(,|$)" },
+            { pattern: "(^|,)[ \\t]*[Cc][Oo][Oo][Kk][Ii][Ee][ \\t]*(,|$)" },
+          ],
+        },
       },
     },
     errorResponses: {
