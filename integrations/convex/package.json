@@ -14,7 +14,8 @@
     "./matches": "./dist/convex/matches.js",
     "./presence": "./dist/convex/presence.js",
     "./abandonment": "./dist/convex/abandonment.js",
-    "./helpers": "./dist/convex/helpers.js"
+    "./helpers": "./dist/convex/helpers.js",
+    "./http": "./dist/src/http.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"

@@ -45,3 +45,27 @@ export type {
   RoomId,
   RoomMemberDoc,
 } from "../convex/policy.js";
+
+export {
+  createParlorHeadlessApi,
+  sanitizeHealthEnvironment,
+  sanitizeHealthRelease,
+  statusForErrorCode,
+} from "./http.js";
+export type {
+  ParlorActiveMatchProjection,
+  ParlorCreateRoomResult,
+  ParlorGuestContinuityCookieSpec,
+  ParlorGuestErrorResponseSpec,
+  ParlorGuestOpenApiSpec,
+  ParlorHeadlessApi,
+  ParlorHeadlessApiOptions,
+  ParlorHeadlessBackend,
+  ParlorHeadlessGuestResponse,
+  ParlorHealthEnv,
+  ParlorHeartbeatResult,
+  ParlorMemberProjection,
+  ParlorRoomProjection,
+  ParlorRoomStateProjection,
+  ParlorRouteDescriptor,
+} from "./http.js";
