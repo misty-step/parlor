@@ -74,7 +74,41 @@ export interface ParlorHeadlessGuestResponse {
   readonly guestId?: string;
 }
 
+export interface ParlorGuestContinuityCookieSpec {
+  readonly name: string;
+  readonly productionName?: string;
+  readonly maxLength?: number;
+  readonly description?: string;
+  readonly setCookieDescription?: string;
+}
+
+export interface ParlorGuestErrorResponseSpec {
+  readonly description: string;
+  readonly codes?: readonly string[];
+}
+
+export interface ParlorGuestOpenApiSpec {
+  /** When true, POST /api/guest documents a required exact-match Origin header. */
+  readonly requireOriginHeader?: boolean;
+  readonly originExample?: string;
+  readonly originDescription?: string;
+  /** Signed HttpOnly continuity/renewal cookie set on 200 and sent back in Cookie for renewals. */
+  readonly continuityCookie?: ParlorGuestContinuityCookieSpec;
+  readonly description?: string;
+  readonly requestSchema?: Record<string, unknown>;
+  readonly responseSchema?: Record<string, unknown>;
+  readonly errorSchema?: Record<string, unknown>;
+  readonly responseHeaders?: Record<string, unknown>;
+  readonly errorResponses?: Record<string, ParlorGuestErrorResponseSpec>;
+}
+
 export interface ParlorHeadlessBackend {
+  /**
+   * Direct passthrough for an application-owned HTTP guest issuer route
+   * (such as Next.js app/api/guest/route.ts). Receives the untouched Request
+   * so the route owns Origin checks, body limits, continuity cookies, and errors.
+   */
+  readonly handleGuestRequest?: (request: Request) => Promise<Response>;
   readonly issueGuest?: (input: {
     readonly request: Request;
     readonly mode: "acquire" | "refresh";
@@ -148,6 +182,7 @@ export interface ParlorHeadlessApiOptions {
   readonly gameStateSchema?: Record<string, unknown>;
   readonly actionSummary?: string;
   readonly actionExample?: Record<string, unknown>;
+  readonly guestSpec?: ParlorGuestOpenApiSpec;
   readonly notes?: readonly string[];
 }
 
@@ -657,11 +692,115 @@ function buildOpenApiDocument(
     },
   };
 
+  const guestSpec = options.guestSpec;
+  const guestResponseHeaders = guestSpec?.responseHeaders;
+  const hasGuestErrorSchema = guestSpec?.errorSchema !== undefined;
+
   if (hasGuest) {
+    const guestParameters: Array<Record<string, unknown>> = [];
+    if (guestSpec?.requireOriginHeader) {
+      guestParameters.push({
+        name: "Origin",
+        in: "header",
+        required: true,
+        description:
+          guestSpec.originDescription ??
+          "Required exact-match application origin (PARLOR_APP_ORIGIN). Missing or mismatched Origin returns 403 SAME_ORIGIN_REQUIRED.",
+        schema: {
+          type: "string",
+          format: "uri",
+          example: guestSpec.originExample ?? serverUrl,
+        },
+      });
+    }
+    if (guestSpec?.continuityCookie) {
+      const cookie = guestSpec.continuityCookie;
+      guestParameters.push({
+        name: cookie.name,
+        in: "cookie",
+        required: false,
+        description:
+          cookie.description ??
+          `Signed HttpOnly continuity cookie (${cookie.name}). Returned via Set-Cookie on 200; required when mode is "refresh" or when token is supplied, and optional on "acquire" to preserve the same guest identity.`,
+        schema: {
+          type: "string",
+          minLength: 1,
+          ...(cookie.maxLength === undefined ? {} : { maxLength: cookie.maxLength }),
+        },
+      });
+    }
+
+    const okHeaders: Record<string, unknown> = {
+      ...guestResponseHeaders,
+      ...(guestSpec?.continuityCookie
+        ? {
+            "Set-Cookie": {
+              description:
+                guestSpec.continuityCookie.setCookieDescription ??
+                `Sets the signed HttpOnly SameSite=Lax Path=/ continuity cookie (${guestSpec.continuityCookie.name}) for guest identity renewal.`,
+              schema: { type: "string", minLength: 1 },
+            },
+          }
+        : {}),
+    };
+
+    const guestResponses: Record<string, unknown> = {
+      "200": {
+        description: "Issued guest credential.",
+        ...(Object.keys(okHeaders).length > 0 ? { headers: okHeaders } : {}),
+        content: {
+          "application/json": {
+            schema: { $ref: "#/components/schemas/GuestTokenResponse" },
+          },
+        },
+      },
+    };
+
+    if (guestSpec?.errorResponses) {
+      const baseErrorRef = hasGuestErrorSchema
+        ? { $ref: "#/components/schemas/GuestErrorResponse" }
+        : errorRef;
+      for (const [statusCode, spec] of Object.entries(guestSpec.errorResponses)) {
+        const schema =
+          spec.codes && spec.codes.length > 0 && hasGuestErrorSchema
+            ? {
+                allOf: [
+                  baseErrorRef,
+                  {
+                    type: "object",
+                    properties: {
+                      code: { enum: [...spec.codes] },
+                    },
+                  },
+                ],
+              }
+            : baseErrorRef;
+        guestResponses[statusCode] = {
+          description: spec.description,
+          ...(guestResponseHeaders && Object.keys(guestResponseHeaders).length > 0
+            ? { headers: guestResponseHeaders }
+            : {}),
+          content: {
+            "application/json": {
+              schema,
+            },
+          },
+        };
+      }
+    } else {
+      guestResponses["400"] = errorResponseObj("Malformed guest credential request.");
+      guestResponses["401"] = errorResponseObj("Missing or invalid continuity credential.");
+      guestResponses["403"] = errorResponseObj("Same-origin check failed.");
+      guestResponses["415"] = errorResponseObj("JSON Content-Type required.");
+    }
+
     paths["/api/guest"] = {
       post: {
         operationId: "issueGuestCredential",
         summary: "Acquire or refresh an HMAC-SHA256 guest token.",
+        ...(guestSpec?.description ? { description: guestSpec.description } : {}),
+        ...(guestParameters.length > 0 ? { parameters: guestParameters } : {}),
+        ...(guestSpec?.continuityCookie ? { security: [{}, { GuestContinuityCookie: [] }] } : {}),
         requestBody: {
           required: true,
           content: {
@@ -670,20 +809,7 @@ function buildOpenApiDocument(
             },
           },
         },
-        responses: {
-          "200": {
-            description: "Issued guest credential.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/GuestTokenResponse" },
-              },
-            },
-          },
-          "400": errorResponseObj("Malformed guest credential request."),
-          "401": errorResponseObj("Missing or invalid continuity credential."),
-          "403": errorResponseObj("Same-origin check failed."),
-          "415": errorResponseObj("JSON Content-Type required."),
-        },
+        responses: guestResponses,
       },
     };
   }
@@ -919,6 +1045,18 @@ function buildOpenApiDocument(
           description:
             "Signed guest token issued by POST /api/guest. Pass as `Authorization: Bearer <token>`.",
         },
+        ...(guestSpec?.continuityCookie
+          ? {
+              GuestContinuityCookie: {
+                type: "apiKey",
+                in: "cookie",
+                name: guestSpec.continuityCookie.name,
+                description:
+                  guestSpec.continuityCookie.description ??
+                  `Signed HttpOnly continuity cookie set by POST /api/guest. Required on mode="refresh" or whenever token is provided; optional on mode="acquire" to preserve the same guest identity.`,
+              },
+            }
+          : {}),
       },
       schemas: {
         HealthResponse: {
@@ -951,7 +1089,8 @@ function buildOpenApiDocument(
             },
           },
         },
-        GuestTokenRequest: {
+        ...(guestSpec?.errorSchema ? { GuestErrorResponse: guestSpec.errorSchema } : {}),
+        GuestTokenRequest: guestSpec?.requestSchema ?? {
           type: "object",
           required: ["mode"],
           additionalProperties: false,
@@ -960,7 +1099,7 @@ function buildOpenApiDocument(
             token: { type: "string", minLength: 1 },
           },
         },
-        GuestTokenResponse: {
+        GuestTokenResponse: guestSpec?.responseSchema ?? {
           type: "object",
           required: ["token", "expiresAt"],
           properties: {
@@ -1156,7 +1295,14 @@ function buildLlmsTxt(
     "",
     "## Authentication",
     "",
-    '- Acquire a signed guest token via `POST /api/guest` with `{"mode":"acquire"}`.',
+    options.guestSpec?.requireOriginHeader
+      ? `- Acquire a signed guest token via \`POST /api/guest\` with \`Content-Type: application/json\`, \`Origin: ${options.guestSpec.originExample ?? base}\`, and \`{"mode":"acquire"}\`.`
+      : '- Acquire a signed guest token via `POST /api/guest` with `{"mode":"acquire"}`.',
+    ...(options.guestSpec?.continuityCookie
+      ? [
+          `- Persist the \`Set-Cookie\` continuity cookie (\`${options.guestSpec.continuityCookie.name}\`${options.guestSpec.continuityCookie.productionName && options.guestSpec.continuityCookie.productionName !== options.guestSpec.continuityCookie.name ? `, or \`${options.guestSpec.continuityCookie.productionName}\` in production` : ""}) and send it in \`Cookie\` when calling \`POST /api/guest\` with \`{"mode":"refresh"}\` or supplying \`token\`, or on \`acquire\` to keep the same guest identity.`,
+        ]
+      : []),
     "- Pass the token on every room/match call via `Authorization: Bearer <token>` (or `guestToken` in JSON POST bodies).",
     "- Optional-body POST routes (`heartbeat`, `start`, `leave`, `close`) accept an empty body.",
     "",
@@ -1193,7 +1339,8 @@ function buildLlmsTxt(
  * room/match backend, with zero-drift OpenAPI 3.1.0 and `/llms.txt` endpoints.
  */
 export function createParlorHeadlessApi(options: ParlorHeadlessApiOptions): ParlorHeadlessApi {
-  const hasGuest = options.backend.issueGuest !== undefined;
+  const hasGuest =
+    options.backend.handleGuestRequest !== undefined || options.backend.issueGuest !== undefined;
   const hasActions = options.backend.performAction !== undefined;
   const routes = buildRoutes(hasGuest, hasActions);
 
@@ -1262,13 +1409,20 @@ export function createParlorHeadlessApi(options: ParlorHeadlessApiOptions): Parl
         return method === "HEAD" ? new Response(null, response) : response;
       }
 
-      if (path === "/api/guest" && options.backend.issueGuest) {
+      if (path === "/api/guest" && hasGuest) {
         if (method !== "POST") {
           return new Response(null, {
             status: 405,
             headers: { ...NO_STORE_HEADERS, Allow: "POST" },
           });
         }
+        if (options.backend.handleGuestRequest) {
+          return await options.backend.handleGuestRequest(request);
+        }
+        if (!options.backend.issueGuest) {
+          return errorResponse(404, "NOT_FOUND", "Guest issuer is not enabled on this server.");
+        }
+        const rawRequest = request.clone();
         const body = await readJsonBody(request, { required: true });
         const mode = body["mode"];
         if (mode !== "acquire" && mode !== "refresh") {
@@ -1287,7 +1441,7 @@ export function createParlorHeadlessApi(options: ParlorHeadlessApiOptions): Parl
           );
         }
         const issued = await options.backend.issueGuest({
-          request,
+          request: rawRequest,
           mode,
           ...(token === undefined ? {} : { token }),
         });

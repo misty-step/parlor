@@ -29,7 +29,7 @@ export async function GET() {
     "- `GET /api/health` (`HEAD` supported): Service health, environment, and release SHA/version.",
     "- `GET /openapi.json`: OpenAPI 3.1.0 specification generated from the live routes.",
     "- `GET /llms.txt`: Plain-text game discovery guide.",
-    "- `POST /api/guest`: Acquire or refresh an HMAC-SHA256 guest token.",
+    "- `POST /api/guest`: Acquire or refresh an HMAC-SHA256 guest token (in First Tap, requires `Origin: <PARLOR_APP_ORIGIN>` and uses the signed HttpOnly continuity cookie for renewals).",
     "- `POST /api/rooms`: Create an open room as host (`Authorization: Bearer <token>`).",
     "- `POST /api/rooms/join`: Join an open room by 4-character room code (idempotent on retry).",
     "- `GET /api/rooms/{roomId}`: Read authenticated room, member, active match, and game state.",

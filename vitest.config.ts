@@ -12,6 +12,7 @@ export default defineConfig({
       "integrations/*/test/**/*.test.ts",
       "apps/*/src/**/*.test.ts",
       "apps/*/src/**/*.test.tsx",
+      "examples/*/test/**/*.test.ts",
     ],
   },
 });

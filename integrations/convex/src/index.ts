@@ -55,6 +55,9 @@ export {
 export type {
   ParlorActiveMatchProjection,
   ParlorCreateRoomResult,
+  ParlorGuestContinuityCookieSpec,
+  ParlorGuestErrorResponseSpec,
+  ParlorGuestOpenApiSpec,
   ParlorHeadlessApi,
   ParlorHeadlessApiOptions,
   ParlorHeadlessBackend,
