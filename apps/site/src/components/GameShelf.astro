@@ -166,6 +166,10 @@ import ExternalLink from "./ExternalLink.astro";
     font: 400 .925rem/1.4 var(--body);
     text-wrap: pretty;
   }
+  @media (min-width: 441px) {
+    /* Keep Play and Source aligned when a caption wraps to a third line. */
+    .role { min-block-size: 3lh; }
+  }
   .box p {
     margin: 0 auto 1.125rem;
     padding: 0 7%;

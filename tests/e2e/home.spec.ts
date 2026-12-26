@@ -127,6 +127,12 @@ for (const width of [320, 1440]) {
       await expect(destination).toHaveURL(new URL(game.href).href);
       await destination.close();
     }
+    if (width === 1440) {
+      const heights = await page
+        .locator("#in-the-wild .box")
+        .evaluateAll((boxes) => boxes.map((box) => (box as HTMLElement).offsetHeight));
+      expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
