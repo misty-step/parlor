@@ -64,6 +64,7 @@ test("US-012: caught docs failures are private, bounded, and recoverable", async
   await page.unroute("**/docs/getting-started.md");
   await page.locator("[data-copy-page]").click();
   await expect(page.locator("[data-copy-status]")).toHaveText("Page copied as Markdown");
+  await expect(page.locator("[data-copy-page]")).toHaveAccessibleName(/Copied/);
   const markdown = await (await page.request.get("/docs/getting-started.md")).text();
   expect(
     await page.evaluate(
@@ -79,6 +80,7 @@ test("US-012: caught docs failures are private, bounded, and recoverable", async
   await expect(page.locator("[data-copy-status]")).toHaveText(
     "Copy failed. Select the text instead.",
   );
+  await expect(page.getByRole("button", { name: "Select code" })).toBeVisible();
   expect(await page.evaluate(() => Boolean(window.getSelection()?.toString()))).toBe(true);
   expect(envelopes).toHaveLength(2);
   for (const body of envelopes) {

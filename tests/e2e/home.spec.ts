@@ -3,6 +3,9 @@ import catalog from "../../apps/site/src/data/games.json" with { type: "json" };
 
 test("explore a room, find the example and reach the games in the catalog", async ({ page }) => {
   await page.goto("http://127.0.0.1:4174/");
+  await expect(page.locator(".hero-posture")).toContainText("Convex + React");
+  await expect(page.locator(".hero-posture")).toContainText("v0 APIs");
+  await expect(page.locator(".hero-posture")).toBeInViewport();
   await page.getByRole("button", { name: "Search documentation" }).click();
   const query = page.getByRole("searchbox");
   await query.fill("first tap");
@@ -24,6 +27,7 @@ test("explore a room, find the example and reach the games in the catalog", asyn
   await expect(code).toHaveAttribute("aria-label", dealt!);
 
   const gallery = page.locator("#in-the-wild");
+  await expect(gallery).toContainText("Each game runs its own rooms.");
   await expect(gallery).not.toContainText("Double Take");
   for (const game of Object.values(catalog)) {
     for (const href of [game.href, game.source]) {
@@ -106,6 +110,7 @@ for (const width of [320, 1440]) {
       const box = page.getByRole("article", { name: game.name });
       const art = box.getByRole("heading", { name: game.name });
       await art.evaluate((node) => node.scrollIntoView({ block: "center" }));
+      await expect(box.getByText(game.parlor, { exact: true })).toBeVisible();
       await expect(box.getByText(game.players)).toBeVisible();
       await expect(box.getByRole("link", { name: /source/i })).toHaveAttribute("href", game.source);
       await expect(

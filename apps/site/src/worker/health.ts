@@ -13,7 +13,10 @@ const environments = new Map([
   ["local", "local"],
 ]);
 const commit = /^[0-9a-fA-F]{7,40}$/;
-const semver = /^v?[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$/;
+// Numeric version and prerelease identifiers cannot have leading zeros.
+// Build metadata may, and may follow a prerelease on the same tag.
+const semver =
+  /^v?(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 
 export interface HealthEnv {
   APP_ENV?: unknown;
@@ -32,7 +35,8 @@ export function healthRelease(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const release = value.trim();
   if (commit.test(release)) return release.toLowerCase();
-  if (semver.test(release)) return release;
+  const match = semver.exec(release);
+  if (match && !match[1]?.split(".").some((id) => /^0\d+$/.test(id))) return release;
   return undefined;
 }
 

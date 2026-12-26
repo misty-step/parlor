@@ -4,34 +4,39 @@
     "pitch": "Same letters. Same clock. Find the words your friends miss.",
     "players": "1–24 players",
     "href": "https://frantic.mistystep.io",
-    "source": "https://github.com/misty-step/frantic"
+    "source": "https://github.com/misty-step/frantic",
+    "parlor": "Parlor assigns seats and picks a new host if yours drops out."
   },
   "tripwire": {
     "name": "Tripwire",
     "pitch": "Eight seconds. Three answers. Dodge your friends’ guesses.",
     "players": "4–8 players",
     "href": "https://tripwire.mistystep.io",
-    "source": "https://github.com/misty-step/tripwire"
+    "source": "https://github.com/misty-step/tripwire",
+    "parlor": "Parlor locks in the lineup before the first prediction."
   },
   "poppycock": {
     "name": "Poppycock",
     "href": "https://poppycock.mistystep.io",
     "source": "https://github.com/misty-step/poppycock",
     "pitch": "Make up a lie so good your friends pick it over the truth.",
-    "players": "3–12 players"
+    "players": "3–12 players",
+    "parlor": "Parlor checks guest identities and starts each match."
   },
   "linejam": {
     "name": "Linejam",
     "pitch": "Pass the poem, one line at a time. Hear the whole glorious mess.",
     "players": "2–8 players",
     "href": "https://linejam.mistystep.io",
-    "source": "https://github.com/misty-step/linejam"
+    "source": "https://github.com/misty-step/linejam",
+    "parlor": "Parlor deals room codes and picks the writers for each game."
   },
   "chrondle": {
     "name": "Chrondle",
     "pitch": "Place events in time. Bank your points or risk one more.",
     "players": "2–12 players",
     "href": "https://chrondle.app/table",
-    "source": "https://github.com/misty-step/chrondle"
+    "source": "https://github.com/misty-step/chrondle",
+    "parlor": "Parlor tracks who’s present and hands off the host seat."
   }
 }

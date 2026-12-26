@@ -5,7 +5,10 @@ import ExternalLink from "./ExternalLink.astro";
 ---
 <section class="games container" id="in-the-wild" aria-labelledby="games-title">
   <div class="shelf-head">
-    <h2 id="games-title">Pick a game.</h2>
+    <div>
+      <h2 id="games-title">Pick a game.</h2>
+      <p>Each game runs its own rooms.</p>
+    </div>
     <span class="overline">Made with Parlor</span>
   </div>
   <div class="shelf">
@@ -42,6 +45,7 @@ import ExternalLink from "./ExternalLink.astro";
             <CodeXml size={16} aria-hidden="true" /> Source
           </ExternalLink>
         </div>
+        <p class="role">{game.parlor}</p>
       </article>
     ))}
   </div>
@@ -153,7 +157,16 @@ import ExternalLink from "./ExternalLink.astro";
     text-align: center;
     font: 400 2rem/1.1 var(--display);
   }
-  p {
+  .shelf-head p {
+    margin: .5rem 0 0;
+    color: var(--muted);
+  }
+  .role {
+    margin: 0 .15rem;
+    font: 400 .925rem/1.4 var(--body);
+    text-wrap: pretty;
+  }
+  .box p {
     margin: 0 auto 1.125rem;
     padding: 0 7%;
     text-align: center;
@@ -215,9 +228,10 @@ import ExternalLink from "./ExternalLink.astro";
     h3 { grid-row: 1/3; border-radius: 0; align-self: stretch; }
     .back { height: 100%; mask-image: linear-gradient(90deg,black 84%,transparent); }
     .piece, .title { margin-block: auto; }
-    p { padding: .85rem .7rem 0 .35rem; margin-bottom: .6rem; font-size: .925rem; }
+    .box p { padding: .85rem .7rem 0 .35rem; margin-bottom: .6rem; font-size: .925rem; }
     .box .play-game { justify-self: center; margin: 0 .25rem .8rem 0; }
     .credits { margin: .38rem .25rem 0; }
+    .role { margin-inline: .25rem; }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .box {

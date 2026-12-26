@@ -111,6 +111,10 @@ describe("health helpers", () => {
     expect(healthRelease("v1.2.3")).toBe("v1.2.3");
     expect(healthRelease("1.2.3-rc.1")).toBe("1.2.3-rc.1");
     expect(healthRelease("1.2.3+build.5")).toBe("1.2.3+build.5");
+    expect(healthRelease("1.2.3-rc.1+build.05")).toBe("1.2.3-rc.1+build.05");
+    for (const invalid of ["01.2.3", "1.02.3", "1.2.03", "1.2.3-01", "1.2.3-rc..1", "1.2.3+."]) {
+      expect(healthRelease(invalid)).toBeUndefined();
+    }
     for (const value of [
       "abc123",
       "g123456789",
