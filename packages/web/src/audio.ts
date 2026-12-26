@@ -109,6 +109,10 @@ export interface AudioControllerOptions {
   engine?: AudioEngineLike;
 }
 
+function clampVolume(volume: number): number {
+  return Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1;
+}
+
 const SERVER_SNAPSHOT: AudioSnapshot = Object.freeze({
   enabled: true,
   volume: 1,
@@ -152,8 +156,8 @@ export class AudioController {
     if (initialVolume === undefined && this.storage !== null) {
       try {
         const stored = this.storage.getItem(this.volumeStorageKey);
-        if (stored !== null) {
-          const parsed = Number.parseFloat(stored);
+        if (stored !== null && stored.trim() !== "") {
+          const parsed = Number(stored);
           if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1) {
             initialVolume = parsed;
           }
@@ -164,7 +168,7 @@ export class AudioController {
     }
 
     this.enabled = initialEnabled ?? true;
-    this.volume = Math.max(0, Math.min(1, initialVolume ?? 1));
+    this.volume = clampVolume(initialVolume ?? 1);
     this.snapshot = Object.freeze({ enabled: this.enabled, volume: this.volume });
 
     this.engine.setEnabled(this.enabled);
@@ -175,11 +179,7 @@ export class AudioController {
    * Plays a semantic party-game sound cue if audio is enabled.
    */
   play(cue: ParlorSoundCue, options?: AudioPlayOptions): void {
-    if (!this.enabled) {
-      return;
-    }
-    const soundName = this.soundMap[cue] ?? DEFAULT_PARLOR_SOUNDS[cue];
-    this.engine.play(soundName, options);
+    this.playRaw(this.soundMap[cue] ?? DEFAULT_PARLOR_SOUNDS[cue], options);
   }
 
   /**
@@ -189,7 +189,11 @@ export class AudioController {
     if (!this.enabled) {
       return;
     }
-    this.engine.play(sound, options);
+    try {
+      this.engine.play(sound, options);
+    } catch {
+      // A browser can deny audio during a game action. The action still runs.
+    }
   }
 
   /**
@@ -217,7 +221,7 @@ export class AudioController {
    * Sets the global volume multiplier (clamped to 0–1) and persists the setting.
    */
   setVolume(volume: number): void {
-    const clamped = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 1));
+    const clamped = clampVolume(volume);
     if (this.volume === clamped) {
       return;
     }

@@ -65,6 +65,10 @@ for (const block of document.querySelectorAll<HTMLPreElement>(".prose pre, pre[d
       checkIcon?.removeAttribute("hidden");
     } else {
       label.textContent = "Select code";
+      button.setAttribute("aria-label", "Select code");
+      delete button.dataset.copied;
+      copyIcon?.removeAttribute("hidden");
+      checkIcon?.setAttribute("hidden", "");
       const range = document.createRange();
       range.selectNodeContents(code);
       window.getSelection()?.removeAllRanges();
@@ -86,8 +90,16 @@ const copyPage = document.querySelector<HTMLButtonElement>("[data-copy-page]");
 if (copyPage) {
   copyPage.hidden = false;
   const copyPageLabel = copyPage.querySelector<HTMLElement>("[data-copy-label]");
+  const originalLabel = copyPage.getAttribute("aria-label") ?? "Copy page";
+  let resetPageTimer: number | undefined;
   const originalText = copyPageLabel?.textContent ?? "Copy page for your agent";
+  const resetPageLabel = () => {
+    copyPage.setAttribute("aria-label", originalLabel);
+    if (copyPageLabel) copyPageLabel.textContent = originalText;
+  };
   copyPage.addEventListener("click", async () => {
+    window.clearTimeout(resetPageTimer);
+    resetPageLabel();
     const path = copyPage.dataset.copyPage;
     if (!path) return;
     try {
@@ -95,9 +107,8 @@ if (copyPage) {
       if (!response.ok) throw new Error("unavailable");
       if (await copyText(await response.text(), "Page copied as Markdown")) {
         if (copyPageLabel) copyPageLabel.textContent = "Copied";
-        window.setTimeout(() => {
-          if (copyPageLabel) copyPageLabel.textContent = originalText;
-        }, 2500);
+        copyPage.setAttribute("aria-label", "Copied as Markdown");
+        resetPageTimer = window.setTimeout(resetPageLabel, 2500);
       }
     } catch {
       announce("Could not copy this page. Open the Markdown link instead.");

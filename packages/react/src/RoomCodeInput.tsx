@@ -117,6 +117,7 @@ export function RoomCodeInput({
     .join(" ");
 
   const commit = (nextValue: string) => {
+    if (disabled || readOnly) return;
     const prevLength = committedValue.current.length;
     const next = normalizeRoomCode(nextValue);
     committedValue.current = next;
@@ -145,6 +146,7 @@ export function RoomCodeInput({
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    // Native maxLength would truncate multi-character input before filtering it.
     commit(event.currentTarget.value);
   };
 
@@ -160,7 +162,12 @@ export function RoomCodeInput({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== "Enter" || normalizedValue.length !== ROOM_CODE_LENGTH) {
+    if (
+      disabled ||
+      readOnly ||
+      event.key !== "Enter" ||
+      normalizedValue.length !== ROOM_CODE_LENGTH
+    ) {
       return;
     }
 
@@ -198,7 +205,6 @@ export function RoomCodeInput({
         autoCorrect="off"
         spellCheck={false}
         inputMode="text"
-        maxLength={ROOM_CODE_LENGTH}
         pattern={`[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}`}
         placeholder={placeholder}
         disabled={disabled}

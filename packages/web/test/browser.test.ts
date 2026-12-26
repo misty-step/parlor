@@ -535,6 +535,64 @@ describe("WakeLockController", () => {
     expect(controller.getSnapshot()).toEqual({ status: "unsupported" });
   });
 
+  it("waits for a retained lock to release before a repeated start and reports release failure", async () => {
+    const document = new FakeDocument();
+    const release = deferred<void>();
+    const request = vi.fn(() => ({ release: () => release.promise }));
+    const controller = new WakeLockController({ navigator: { wakeLock: { request } }, document });
+    await controller.start();
+    document.setVisibility(true);
+    document.setVisibility(false);
+    const retry = controller.start();
+    expect(request).toHaveBeenCalledTimes(1);
+    release.reject(new Error("still locked"));
+    await retry;
+    expect(controller.getSnapshot()).toEqual({ status: "unavailable", reason: "release-failed" });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("replaces a request that crossed a hidden interval before its grant", async () => {
+    const document = new FakeDocument();
+    const pending = deferred<WakeLockSentinelLike>();
+    const release = vi.fn();
+    const request = vi
+      .fn()
+      .mockReturnValueOnce(pending.promise)
+      .mockReturnValue({ release: vi.fn() });
+    const controller = new WakeLockController({ navigator: { wakeLock: { request } }, document });
+    const first = controller.start();
+    document.setVisibility(true);
+    document.setVisibility(false);
+    pending.resolve({ release });
+    await first;
+    await controller.start();
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(controller.status).toBe("active");
+    await controller.stop();
+  });
+
+  it("exposes denial and releases a late grant after stopping", async () => {
+    const pending = deferred<WakeLockSentinelLike>();
+    const release = vi.fn();
+    const request = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("denied"))
+      .mockReturnValueOnce(pending.promise);
+    const controller = new WakeLockController({
+      navigator: { wakeLock: { request } },
+      document: new FakeDocument(),
+    });
+    await controller.start();
+    expect(controller.getSnapshot()).toEqual({ status: "unavailable", reason: "request-failed" });
+    void controller.start();
+    const stopped = controller.stop();
+    pending.resolve({ release });
+    await stopped;
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(controller.status).toBe("inactive");
+  });
+
   it("releases and reacquires a wake lock across visibility changes", async () => {
     const document = new FakeDocument();
     const sentinels: Array<WakeLockSentinelLike & { fireRelease(): void }> = [];

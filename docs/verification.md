@@ -75,11 +75,9 @@ Inspect the smoke JSON's `ok`, `backendVersion`, and `proved` fields. A nonzero
 exit or missing proof is not a pass. Keep `pnpm check:all` as the one full gate,
 not another synchronized wrapper.
 
-US-008.3's denied-request nonblocking UI is sampled only by disposable browser
-fault injection, not these unit checks. Its failure-reason snapshot, failed
-release, and late-granted-lock cleanup remain verification gaps, as do US-009.2's
-nonfinite volume and US-009.3's storage failures. Passing the named checks does
-not certify these unexercised clauses.
+US-008.3 and US-009 use injected browser capabilities to check denied requests,
+failed releases, late grants, nonfinite volume, playback errors and failed
+preference writes. They cannot establish physical wake lock or audible output.
 
 ## Real issuer and multiplayer browser
 
