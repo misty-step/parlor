@@ -169,6 +169,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(tile).toHaveCSS("box-shadow", /0px 3px 0px 0px$/);
     await page.locator('[data-phase-button="match"]').press("Enter");
     await expect(tile).toHaveCSS("box-shadow", /0px 1px 0px 0px$/);
+    const eye = await page.locator("[data-late-player] svg").evaluate((icon) => {
+      const style = getComputedStyle(icon);
+      return { stroke: style.stroke, background: style.backgroundColor };
+    });
+    expect(contrast(eye.stroke, eye.background)).toBeGreaterThanOrEqual(3);
     await page.locator('[data-phase-button="rematch"]').press("Enter");
     await expect(tile).toHaveCSS("box-shadow", /0px 3px 0px 0px$/);
   });
