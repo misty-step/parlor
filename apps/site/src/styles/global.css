@@ -704,6 +704,7 @@ summary:focus-visible {
   padding: 0.3rem;
   border-radius: 50%;
   background: var(--rose);
+  color: var(--navy);
 }
 
 /* Match: the lineup is frozen and Jo watches from the door. */
