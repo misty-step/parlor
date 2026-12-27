@@ -138,3 +138,38 @@ for (const width of [320, 1440]) {
     );
   });
 }
+
+for (const [width, height] of [
+  [320, 700],
+  [390, 844],
+  [1440, 900],
+  [1600, 1000],
+] as const) {
+  test(`invitation controls stay put through a deal and rematch at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("http://127.0.0.1:4174/");
+    await page.evaluate(() => document.fonts.ready);
+    const sketch = page.locator("[data-room-sketch]");
+    const controls = sketch.getByRole("group");
+    // Keep both the deal button and phase controls in view before measuring.
+    await sketch.evaluate((card) => card.scrollIntoView({ block: "center", behavior: "instant" }));
+    const position = () =>
+      controls.evaluate((bar) => ({
+        documentStart: performance.timeOrigin,
+        scroll: window.scrollY,
+        top: bar.getBoundingClientRect().top,
+      }));
+    const start = await position();
+    await sketch.getByRole("button", { name: "Deal a new room code" }).click();
+    await expect(sketch.locator("[data-room-status]")).toHaveText(/^Dealt /);
+    expect(await position()).toEqual(start);
+    for (const phase of ["Play", "Again", "Gather"]) {
+      const button = controls.getByRole("button", { name: phase });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      expect(await position()).toEqual(start);
+    }
+  });
+}

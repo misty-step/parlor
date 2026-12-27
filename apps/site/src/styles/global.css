@@ -491,11 +491,15 @@ summary:focus-visible {
   color: var(--muted);
 }
 
-.room-invite h2 {
+.section-heading .room-invite h2 {
   margin: 0.15rem 0 0;
-  font-size: 1.45rem;
+  /* Cap the title at two lines even when the section headline grows. */
+  font-size: clamp(2.7rem, 4.6vw, 4.1rem);
+  line-height: 1;
   letter-spacing: -0.03em;
-  min-height: 1.2em;
+  /* Reserve the wrapped match title so Play stays under the visitor's thumb. */
+  min-height: 2.1em;
+  align-content: center;
 }
 
 .invite-code-row {
@@ -599,6 +603,13 @@ summary:focus-visible {
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.4;
+}
+
+@media (max-width: 365px) {
+  .invite-status {
+    /* The deal announcement and late arrival need a third line here. */
+    min-height: 3lh;
+  }
 }
 
 .invite-seats {
@@ -2439,10 +2450,6 @@ body .not-found {
     0 3px 0 var(--ink);
   gap: 0.8rem;
 }
-.room-invite h2 {
-  font-size: 2.3rem;
-  line-height: 1;
-}
 .room-art-back {
   border-radius: 13px;
   box-shadow: 0 10px 20px #231e1526;
@@ -2570,9 +2577,6 @@ body .prose h3 {
   .hero-actions :is(.button, .mb-pill) {
     padding: 0 0.9rem;
     font-size: 0.95rem;
-  }
-  .room-invite h2 {
-    font-size: 1.82rem;
   }
   .field-stage .room-table {
     padding-inline: 0;
