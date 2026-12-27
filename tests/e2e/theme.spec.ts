@@ -130,3 +130,46 @@ test("dark mode PLAY tiles and copy confirmation maintain clear WCAG contrast", 
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`Four Seats specimens match the invitation in ${colorScheme} mode`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/design/");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+
+    const ink = await page.locator("h1").evaluate((title) => getComputedStyle(title).color);
+    const mark = page.locator(".kit-scale-specimens .brand-mark").first();
+    await expect(mark).toHaveCSS("color", ink);
+    await expect(mark.locator("circle").nth(1)).not.toHaveCSS("fill", ink);
+    await expect(page.locator(".kit-display-sample")).toHaveCSS("font-weight", "400");
+
+    const motion = await page.locator(".kit-motion-list > div").evaluateAll((rows) => {
+      const styles = getComputedStyle(document.documentElement);
+      return rows.map((row) => ({
+        value: row.querySelector("dd span")!.textContent,
+        token: styles.getPropertyValue(row.querySelector("dt code")!.textContent).trim(),
+      }));
+    });
+    expect(motion).toHaveLength(4);
+    for (const { value, token } of motion) {
+      expect(token).not.toBe("");
+      expect(value).toBe(token);
+    }
+
+    const tile = page.locator(".code-tile").first();
+    await expect(tile).toHaveCSS("box-shadow", /0px 3px 0px 0px$/);
+    await tile.hover();
+    await expect(tile).toHaveCSS("box-shadow", /0px 1px 0px 0px$/);
+
+    await page.goto("/");
+    await expect(tile).toHaveCSS("box-shadow", /0px 3px 0px 0px$/);
+    await page.locator('[data-phase-button="match"]').press("Enter");
+    await expect(tile).toHaveCSS("box-shadow", /0px 1px 0px 0px$/);
+    await page.locator('[data-phase-button="rematch"]').press("Enter");
+    await expect(tile).toHaveCSS("box-shadow", /0px 3px 0px 0px$/);
+  });
+}

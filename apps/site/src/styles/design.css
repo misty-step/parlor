@@ -27,7 +27,7 @@
   margin: 0;
   font-family: var(--display);
   font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.06;
   letter-spacing: -0.055em;
 }
@@ -84,7 +84,7 @@
   margin: 0;
   font-family: var(--display);
   font-size: clamp(1.75rem, 3vw, 2.3rem);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.04em;
 }
@@ -100,7 +100,7 @@
   margin: 0 0 0.875rem;
   font-family: var(--display);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.4;
   letter-spacing: -0.015em;
 }
@@ -172,7 +172,7 @@
   flex-wrap: wrap;
   gap: 1.5rem 2rem;
   margin-block: 1.25rem;
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .kit-scale-specimens > div {
@@ -345,7 +345,7 @@
 }
 
 .kit-palette-grid--accents {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 1rem;
 }
 
@@ -409,7 +409,7 @@
   margin: 1rem 0;
   font-family: var(--display);
   font-size: clamp(2rem, 3.7vw, 3rem);
-  font-weight: 650;
+  font-weight: 400;
   line-height: 1.14;
   letter-spacing: -0.045em;
 }
@@ -571,17 +571,6 @@
   margin-block: 1.5rem 1.75rem;
 }
 
-.kit-piece-row .code-tile {
-  transition:
-    transform var(--quick) var(--ease-out),
-    box-shadow var(--quick) var(--ease-out);
-}
-
-.kit-piece-row .code-tile:hover {
-  transform: translateY(2px);
-  box-shadow: var(--tile-edge-pressed) #cdd5e7;
-}
-
 .kit-motion-list {
   display: grid;
   margin: 1.5rem 0;
@@ -621,10 +610,6 @@
 @media (max-width: 960px) {
   .kit-palette-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .kit-palette-grid--accents {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .kit-type-space-grid {

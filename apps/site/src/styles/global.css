@@ -272,20 +272,11 @@ summary:focus-visible {
   color: var(--ink);
   display: inline-flex;
   align-items: center;
+  transition: color var(--quick) var(--ease-out);
 }
 
-/* The open door swings a little when you reach for it. */
-.brand-link .brand-mark {
-  transform-origin: 15% 50%;
-  transition:
-    transform var(--settle) var(--ease-spring),
-    color var(--quick) ease;
-}
-
-.brand-link:hover .brand-mark,
-.brand-link:focus-visible .brand-mark {
+.brand-link:is(:hover, :focus-visible) {
   color: var(--accent);
-  transform: perspective(120px) rotateY(-28deg);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -521,18 +512,16 @@ summary:focus-visible {
   height: 3.35rem;
   display: grid;
   place-items: center;
-  border: 1.5px solid #d3dae9;
+  border: 1px solid var(--line);
   border-radius: var(--radius-control);
-  background: linear-gradient(#ffffff, #f4f6fc);
-  box-shadow: var(--tile-edge) #cdd5e7;
+  background: var(--paper);
+  box-shadow: var(--tile-edge) var(--line);
   color: var(--ink);
-  font: 600 1.55rem/1 var(--body);
+  font: 500 1.6rem/1 var(--mono);
   font-variant-numeric: tabular-nums;
   transition:
-    background-color 300ms ease,
-    color 300ms ease,
-    box-shadow 300ms ease,
-    transform 300ms var(--ease-out);
+    box-shadow var(--quick) var(--ease-out),
+    transform var(--quick) var(--ease-out);
 }
 
 .code-tile.is-flipping {
@@ -574,7 +563,7 @@ summary:focus-visible {
 }
 
 .deal-button svg {
-  transition: transform 420ms var(--ease-spring);
+  transition: transform var(--settle) var(--ease-spring);
 }
 
 .deal-button:hover {
@@ -662,7 +651,7 @@ summary:focus-visible {
   place-items: center;
   transition:
     opacity 200ms ease,
-    transform 420ms var(--ease-spring);
+    transform var(--settle) var(--ease-spring);
 }
 
 .seat-jo {
@@ -706,7 +695,7 @@ summary:focus-visible {
   transform: translateY(12px) scale(0.9);
   transition:
     opacity 220ms ease,
-    transform 420ms var(--ease-spring);
+    transform var(--settle) var(--ease-spring);
   pointer-events: none;
 }
 
@@ -718,10 +707,9 @@ summary:focus-visible {
 }
 
 /* Match: the lineup is frozen and Jo watches from the door. */
-[data-phase="match"] .code-tile {
-  background: var(--soft);
-  color: #7a859a;
-  box-shadow: var(--tile-edge-pressed) #cdd5e7;
+[data-phase="match"] .code-tile,
+.kit-piece-row .code-tile:is(:hover, :active) {
+  box-shadow: var(--tile-edge-pressed) var(--line);
   transform: translateY(2px);
 }
 
@@ -852,7 +840,7 @@ summary:focus-visible {
   }
 
   .seat {
-    animation: seat-in 420ms calc(var(--i) * 70ms + 760ms) var(--ease-spring) both;
+    animation: seat-in var(--settle) calc(var(--i) * 70ms + 760ms) var(--ease-spring) both;
   }
 }
 
@@ -2240,21 +2228,8 @@ kbd {
     border-color: #4f5d7c;
   }
 
-  .code-tile,
   .path-steps li::before {
     border-color: #3a4762;
-  }
-
-  .code-tile {
-    background: linear-gradient(#253049, #1d263b);
-    box-shadow: var(--tile-edge) #090e18;
-  }
-
-  [data-phase="match"] .code-tile {
-    box-shadow: var(--tile-edge-pressed) #090e18;
-  }
-
-  .path-steps li::before {
     box-shadow: 0 2px 0 #090e18;
   }
 
@@ -2466,15 +2441,6 @@ body .not-found {
 .room-art-back span {
   font-size: 1.5rem;
   font-weight: 400;
-}
-body .room-invite .code-tile,
-body .kit-section .code-tile {
-  border: 1px solid var(--line);
-  background: var(--paper);
-  box-shadow: 0 2px 0 var(--line);
-  font: 500 1.6rem/1 var(--mono);
-  color: var(--ink);
-  border-radius: 6px;
 }
 body .sketch-controls {
   margin-top: -1rem;
