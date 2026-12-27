@@ -8,6 +8,18 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+/rehearsal/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/manaburn/src/fonts/*
+  Cache-Control: public, max-age=86400
+
+/games/*
+  Cache-Control: public, max-age=3600
+
+/film/whos-in.webp
+  Cache-Control: public, max-age=3600
+
 /changelog.md
   Content-Type: text/plain; charset=utf-8
 

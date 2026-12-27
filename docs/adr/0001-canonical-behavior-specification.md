@@ -15,7 +15,7 @@ unindented list can change what Overmind reads. Keep indexes outside this folder
 
 - [Room](../../intent/rooms.md), [play](../../intent/play.md) and [site](../../intent/site.md) promises own stories and hard limits together. State what must hold even on failure, who can act and which side of a boundary counts.
 - [Product](../../intent/product.md) owns business boundaries, preferences, exclusions, visual anchors and release conditions. Link to the actual tokens and catalog. Keep design choices distinct from safety limits.
-- [People](../../people.md) pairs situations with promises and names checks for outcomes nobody sees. The [verification guide](../verification.md) maps checks and gaps. Change intent and affected checks together. Keep run receipts with the run.
+- [Visitor walks](../../automations/simulacra/) pair situations with promises. [Local orders](../../automations/) check outcomes nobody sees. The [design contract](../../intent/design/contract.md) can change without renumbering promises. The [verification guide](../verification.md) maps checks and gaps. Change intent and affected checks together. Keep run receipts with the run.
 
 The [story pointer](../../USER_STORIES.md) and [owner skill](../../skills/parlor/SKILL.md) lead here. Tutorials and API references explain usage. Technical choices stay in decision records.
 

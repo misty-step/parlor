@@ -47,7 +47,7 @@ pnpm check:gallery-links   # public destinations, checked separately
 pnpm dev:site
 ```
 
-[Intent](intent/) owns Parlor's behavior. Start with [product boundaries, design and release](intent/product.md), then open [rooms and matches](intent/rooms.md), [phone controls and examples](intent/play.md) or [the website](intent/site.md). [People](people.md) gives the situations to try. [Verification](docs/verification.md) maps stories to checks.
+[Intent](intent/) owns Parlor's behavior. Start with [product boundaries, design and release](intent/product.md), then open [rooms and matches](intent/rooms.md), [phone controls and examples](intent/play.md) or [the website](intent/site.md). The [design contract](intent/design/contract.md) describes the look. [Automations](automations/) select studio packs and local checks. [Visitor walks](automations/simulacra/) map situations to promise IDs. [Verification](docs/verification.md) maps stories to checks.
 
 For agent-led verification of this repository, read the canonical [`skills/parlor/SKILL.md`](skills/parlor/SKILL.md#inside-the-parlor-repository) directly; no self-import is needed. It selects the existing checks by changed surface. The [First Tap verification procedure](apps/site/src/content/docs/first-game.md#isolated-repository-verification) covers a fresh anonymous local backend, the real HTTP issuer and multiplayer browser journey, failure probes, and owned cleanup.
 

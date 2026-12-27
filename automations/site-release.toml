@@ -1,0 +1,4 @@
+trigger = "release"
+action = "Verify site/15 and product/5 using docs/verification.md and the site deployment record. Compare GET and HEAD /api/health with the actual release and check hostile metadata in the local Worker suite. Inspect independent review, exact candidate gates, prior version and artifact readback."
+fence = "Read-only on the deployed site. Never promote, roll back, change access or send malformed inputs to a hosted site. A local pass cannot establish deployment."
+proof = "Record revision, status, no-store, GET environment and release, empty HEAD, review and check references, saved version and artifact comparisons. If rollback occurred verify the restored artifacts. Report any gaps."
