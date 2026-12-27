@@ -1,0 +1,4 @@
+trigger = "0 6 * * mon"
+action = "Check the separate Parlor practice Worker against its last reviewed deployment SHA using scripts/verify-practice.mjs as described in docs/verification.md. Confirm every response is marked, host transfer and the rematch work, and reload clears the room."
+fence = "Use only https://parlor-practice.misty-step.workers.dev and invented data in a fresh browser. The copy has no shared rooms, real guest credentials, Convex backend or local checkout. The rehearsal runs in one tab. External games and source repositories are outside the copy. Stop on unknown revision, missing marker or off-origin request. Never publish or substitute production."
+proof = "Record the expected and observed practice revisions, marker, host, late seat and reset result. Flag stale builds or missing evidence before relying on visitor reports."

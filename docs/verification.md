@@ -6,8 +6,10 @@ observations with its numbered criteria. For example, a remote peer last seen
 30,000 ms ago qualifies under US-006.1. At 30,001 ms the default start must
 exclude that peer. The actor starting the match refreshes their own presence.
 
-Use [people.md](../people.md) for a fresh, independent visit. Give the visitor
-only their situation and an isolated copy with invented data. Overmind needs
+Use the [scheduled walks](../automations/simulacra/) for a fresh, independent visit. Give the visitor
+only their situation, device and practice limits. Use separate browser identities
+and invented rooms. Match observations to the `verifies` IDs afterwards.
+Keep observer notes private. A scheduled walk alone proves nothing. Overmind needs
 a practice address and the `Practice-Copy: invented data` header on every response
 before automated visits can start. Until the hosted check passes, label visits
 as local role play. Record the version and observed
@@ -18,7 +20,9 @@ its checked scope and the implementation revision it covers.
 ## Practice visits
 
 The practice Worker serves the site and the one-tab rehearsal from a separate
-build. It uses no database, account or guest issuer. The browser check limits
+build. It uses no database, account or guest issuer. The copy has no shared
+rooms, real guest credentials, Convex backend or local checkout. The rehearsal
+resets on reload. External games and source repositories are outside the copy. The browser check limits
 requests to that host and plays through host transfer and the rematch.
 
 After installing dependencies and Chromium as below, run from the repository root:
@@ -40,9 +44,11 @@ pnpm --filter @parlor/site exec wrangler deploy --env practice --tag "$(git rev-
 node scripts/verify-practice.mjs https://parlor-practice.misty-step.workers.dev "$(git rev-parse HEAD)"
 ```
 
-Only after the hosted check passes, enable the `They live at:` line in
-[people.md](../people.md) with that verified origin. To suspend visits,
-comment it out. If a replacement fails verification, restore the previous
+Use the verified origin in each walk’s `told` field. Compare the health release
+to the reviewed practice deployment, which can differ from production. Run
+the hosted check before enabling visits. Suspend dispatch in Overmind if
+the origin or marker fails verification. If a replacement fails verification,
+restore the previous
 version with `wrangler rollback <version-id> --env practice` from `apps/site`
 and check the restored revision. On a first deployment with no prior version,
 keep visits disabled and disable the practice Worker’s workers.dev route.
@@ -127,6 +133,22 @@ target. They collect observations; assert those observations against the current
 intent (some original runners only log), and retain the assertion results with the
 run. Additional capability probes and screenshots belong in the same evidence
 bundle. Do not count an old audit receipt as a fresh candidate check.
+
+## Live Feel and waterfall
+
+Use the Foundations probe from the pinned Supercortex checkout against the
+reviewed HTTPS preview. Record its health revision first. Use the invitation’s
+reversible Play control and return to Gather after inspection.
+
+```sh
+node scripts/live-feel-probe.mjs "$PREVIEW_URL" --selector '[data-phase-button=match]'
+```
+
+Save cold and warm TTFB, overlapping asset requests, cache headers, ETags,
+conditional responses and the five-second click trace. Require zero document
+reloads and zero scroll movement even if the probe tolerates a small shift.
+Check that the controls themselves stay put at 1440×900 and 390×844.
+A local browser run cannot establish the deployed candidate’s performance.
 
 ## Site review and release
 

@@ -2,9 +2,15 @@
 
 The four dots stand for seats around one table. The guest who just joined is red. Keep half a dot of clear space on each side. The wordmark uses lowercase Instrument Serif. Use the matching SVG in downloads and the same mark on the invitation, masthead, site icon and sharing image.
 
+## Changing the look
+
+The [Four Seats kit](https://parlor.mistystep.io/design/) shows the current direction. Compare the [tokens](../../apps/site/src/styles/tokens.css), [specimens](../../apps/site/src/pages/design.astro) and the original five covers in `overmind look thing-06havd9edslivitf`. Open the [Marmalade](https://marmalade.mistystep.io/) favorite `overmind look ref-cloudflare` alongside the ticket. Borrow the way one solid, high-contrast action stands out over a fine dotted field. Here the play button gets the vermilion and the dots stay behind the invitation.
+
+When replacing this direction, update the kit and tokens together. Keep the [product boundaries](../product.md), [site journeys](../site.md), URLs, game art, keyboard paths, motion preferences and legibility guarantees intact. Switch Gather, Play and Again with a thumb resting on one spot. Both the page and the controls should stay put as the guest changes seats.
+
 ## Manaburn
 
-The kit in `public/manaburn` is pinned to its upstream revision. Use canvas behind the invitation and surface for the page of a handbook. Use the kit's Ink, Muted and Accent Text roles in both appearances. Preserve the high contrast between ink and paper on primary actions. Keep fixed colors for physical objects such as the back cards and printed mark samples. The appearance control starts with the system, cycles through light and dark and remembers a choice across pages. The organic field stays local to the invitation and responds to the pointer.
+The kit in [apps/site/public/manaburn](../../apps/site/public/manaburn) is pinned to its upstream revision. Use canvas behind the invitation and surface for the page of a handbook. Use the kit's Ink, Muted and Accent Text roles in both appearances. Preserve the high contrast between ink and paper on primary actions. Keep fixed colors for physical objects such as the back cards and printed mark samples. The appearance control starts with the system, cycles through light and dark and remembers a choice across pages. The organic field stays local to the invitation and responds to the pointer.
 
 Use Instrument Serif at weight 400 for the title and section headings. One italic phrase picks up the vermilion seat. Use IBM Plex Sans for prose and controls. Set metadata and codes in IBM Plex Mono. Self-host the full set needed for the site. Use Manaburn’s pill actions, tab controls and accordion on the homepage. Keep main actions large enough for a thumb. Every standalone link and control is at least 44px; links inside running text keep their line height.
 

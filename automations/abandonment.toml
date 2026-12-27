@@ -1,0 +1,4 @@
+trigger = "release"
+action = "Check rooms/7 against the matching Convex lifecycle suite and disposable backend smoke receipt. Exercise deadline equality, stale participants, opt-out, page continuation and cleanup rollback. Inspect a scheduled sweep."
+fence = "Reuse the revision's pnpm check:all results. For missing evidence run only the affected checks in an isolated checkout with a disposable local Convex backend. Never touch shared rooms."
+proof = "Record the revision, time boundary outcomes, continuation counts, page state after rollback and the scheduled abandonment with history intact. Identify any missing evidence."
