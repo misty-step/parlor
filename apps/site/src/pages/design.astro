@@ -2,7 +2,6 @@
 import {
   ArrowRight,
   BookOpen,
-  Check,
   DoorOpen,
   Download,
   Radio,
@@ -16,16 +15,17 @@ import Base from "../layouts/Base.astro";
 import "../styles/design.css";
 
 const foundationColors = [
-  { name: "Charcoal", token: "--felt", role: "Brand & primary actions" },
+  { name: "Charcoal", token: "--felt", role: "Printed wordmark" },
   { name: "Slate", token: "--felt-deep", role: "Strong brand surfaces" },
-  { name: "Ink", token: "--ink", role: "Headings & body text" },
+  { name: "Ink", token: "--ink", role: "Text & primary actions" },
   { name: "Muted ink", token: "--muted", role: "Supporting text" },
   { name: "Paper", token: "--paper", role: "Page background" },
-  { name: "Card", token: "--cream", role: "Cards & inverse text" },
+  { name: "Card", token: "--cream", role: "Cards & handbook pages" },
   { name: "Line", token: "--line", role: "Borders & dividers" },
   { name: "Wash", token: "--soft", role: "Quiet emphasis" },
 ];
 const accentColors = [
+  { name: "Vermilion", token: "--accent", role: "Links & emphasis" },
   { name: "Mint", token: "--mint", role: "A little welcome" },
   { name: "Mustard", token: "--mustard", role: "A little energy" },
   { name: "Lilac", token: "--lilac", role: "A little possibility" },
@@ -33,10 +33,10 @@ const accentColors = [
   { name: "Rose", token: "--rose", role: "A new arrival" },
 ];
 const motion = [
-  { token: "--quick", value: "140ms", role: "Feedback: hover, press, color" },
-  { token: "--settle", value: "420ms", role: "A piece landing in place" },
-  { token: "--ease-out", value: "cubic-bezier(0.22, 1, 0.36, 1)", role: "Everything that moves by default" },
-  { token: "--ease-spring", value: "cubic-bezier(0.34, 1.56, 0.64, 1)", role: "Tiles, seats, and marks that pop in" },
+  { token: "--quick", role: "Hover, press and color feedback" },
+  { token: "--settle", role: "A piece landing in place" },
+  { token: "--ease-out", role: "Everything that moves by default" },
+  { token: "--ease-spring", role: "Tiles and seats landing in place" },
 ];
 const spaces = [4, 8, 12, 16, 24, 32, 48, 64];
 ---
@@ -128,7 +128,7 @@ const spaces = [4, 8, 12, 16, 24, 32, 48, 64];
             </div>
           ))}
         </div>
-        <p class="kit-note">These specimens use the live CSS tokens. Pair ink with paper and cards, and paper with charcoal or slate.</p>
+        <p class="kit-note">Ink, paper and vermilion follow your appearance setting. The printed wordmarks and pastel game pieces keep their colors.</p>
       </section>
 
       <section class="kit-section" id="type-and-space" aria-labelledby="type-title">
@@ -209,7 +209,7 @@ const spaces = [4, 8, 12, 16, 24, 32, 48, 64];
       <section class="kit-section" id="pieces" aria-labelledby="pieces-title">
         <div class="kit-section-heading">
           <h2 id="pieces-title">Pieces you can press.</h2>
-          <p>Parlor borrows from the game box. Tiles, buttons, and seats are printed pieces with one flat edge beneath them, and they press down when you use them.</p>
+          <p>Parlor borrows from the game box. The room code sits on four tiles. Watch their edges shorten when the lineup locks.</p>
         </div>
         <div class="kit-interface-grid">
           <div>
@@ -217,7 +217,7 @@ const spaces = [4, 8, 12, 16, 24, 32, 48, 64];
             <div class="kit-piece-row" aria-hidden="true">
               <span class="code-tile">P</span><span class="code-tile">L</span><span class="code-tile">A</span><span class="code-tile">Y</span>
             </div>
-            <p>Pieces use <code>--tile-edge</code>: a 3px offset with no blur, one shade deeper than the piece. Pressing moves the piece 2px down onto <code>--tile-edge-pressed</code>. Cards lifted off the table keep a soft shadow; pieces never get both.</p>
+            <p>Each tile rests on a flat <code>--tile-edge</code>. When you choose Play on the invitation, the tiles settle onto <code>--tile-edge-pressed</code>.</p>
             <p>Room codes use IBM Plex Mono so every tile holds the same width. Codes leave out zero, one, and the letters O and I, so no tile can be misread.</p>
             <div class="kit-button-row">
               <a href="/docs/first-game/" class="button">Run the example <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" /></a>
@@ -227,8 +227,8 @@ const spaces = [4, 8, 12, 16, 24, 32, 48, 64];
           <div>
             <h3>Motion with a job</h3>
             <dl class="kit-motion-list">
-              {motion.map(({ token, value, role }) => (
-                <div><dt><code>{token}</code></dt><dd><strong>{role}</strong><span>{value}</span></dd></div>
+              {motion.map(({ token, role }) => (
+                <div><dt><code>{token}</code></dt><dd><strong>{role}</strong><span data-motion-token={token}></span></dd></div>
               ))}
             </dl>
             <p>Each page gets one orchestrated moment. On the home page, the invitation lands and its room code is dealt tile by tile. Everything else moves only in answer to a person: a press, an opened question, a new round.</p>
@@ -238,4 +238,10 @@ const spaces = [4, 8, 12, 16, 24, 32, 48, 64];
       </section>
     </div>
   </main>
+  <script>
+    const styles = getComputedStyle(document.documentElement);
+    for (const sample of document.querySelectorAll<HTMLElement>("[data-motion-token]")) {
+      sample.textContent = styles.getPropertyValue(sample.dataset.motionToken!).trim();
+    }
+  </script>
 </Base>
